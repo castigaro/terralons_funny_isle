@@ -10,7 +10,8 @@ Errors:
 - a referenced file does not exist;
 - a referenced asset file name contains a token of the deny list data/assets/deny_list.json;
 - an image (png, jpg, jpeg, webp, svg) lies outside assets/ (git-tracked files, or every file without git); only
-  the project icon (application/config/icon) is excepted.
+  the project icon (application/config/icon) and documentation images below docs/ (excluded from the export)
+  are excepted.
 Warnings (listed, exit code stays 0): imported asset files that nothing references, and imported files whose
 name matches the deny list. Folders with a .gdignore file are not imported by Godot and are skipped.
 A reference with a format placeholder (%s, %d, {name}) counts as a pattern: its fixed folder must follow the
@@ -220,10 +221,11 @@ def candidate_images(root: Path) -> list:
 
 
 def check_images_outside_assets(root: Path) -> list:
-    """Every sprite lives below assets/ (R-39); only the project icon may lie elsewhere."""
+    """Every sprite lives below assets/ (R-39); only the project icon and docs/ images may lie elsewhere."""
     icon = project_icon(root)
     return ["image outside assets/ (sprites must come from the asset packs): %s" % rel
-            for rel in candidate_images(root) if not rel.startswith("assets/") and rel != icon]
+            for rel in candidate_images(root)
+            if not rel.startswith(("assets/", "docs/")) and rel != icon]
 
 
 def validate(root: Path):
