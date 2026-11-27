@@ -8,7 +8,7 @@ const MarkerTool := preload("res://tools/derive_zone_marker.gd")
 ## target kinds that are zone ids, minus the area zones beach and lagoon of L4).
 const ACTION_ZONES := {"l1_beach_camp": ["cage"], "l2_farm_meadow": ["pond", "pig_pen", "trough"],
 		"l3_jungle": ["pond", "perch", "goat_pen"], "l4_lagoon": ["sandcastle"],
-		"l5_volcano_cliffs": ["shelter", "mud_pool"]}
+		"l5_volcano_cliffs": ["shelter", "mud_pool"], "l6_mangrove_marsh": ["tide_pool", "lily_pads", "boardwalk"]}
 const AREA_ZONES := {"l4_lagoon": ["beach", "lagoon"]}
 const LEVEL_DIR := "res://scenes/levels/"
 const RECT_TOLERANCE := 16.0

@@ -62,3 +62,19 @@ level.l5_volcano_cliffs.hat_on_pig.fail,The pig has no hat!,Das Schwein hat kein
 level.l5_volcano_cliffs.feed_penguin.title,Feed the penguin,Füttere den Pinguin
 level.l5_volcano_cliffs.feed_penguin.hint,Bring the bucket to the penguin twice.,Bring den Eimer zweimal zum Pinguin.
 level.l5_volcano_cliffs.feed_penguin.fail,The penguin is still hungry!,Der Pinguin hat noch Hunger!
+level.l6_mangrove_marsh.title,Mangrove Marsh,Mangrovensumpf
+level.l6_mangrove_marsh.crabs_to_tide_pool.title,Crabs to the pool,Krabben ins Becken
+level.l6_mangrove_marsh.crabs_to_tide_pool.hint,Crabs pinch! Grab them from the front or dash past – 3 into the tide pool.,Krabben zwicken! Pack sie von vorn oder sprinte vorbei – 3 ins Gezeitenbecken.
+level.l6_mangrove_marsh.crabs_to_tide_pool.fail,The crabs are still pinching around the marsh!,Die Krabben zwicken noch im Sumpf herum!
+level.l6_mangrove_marsh.frogs_to_lily_pads.title,Frogs to lily pads,Frösche zu Seerosen
+level.l6_mangrove_marsh.frogs_to_lily_pads.hint,Carry 2 frogs to the lily pads.,Trag 2 Frösche zu den Seerosen.
+level.l6_mangrove_marsh.frogs_to_lily_pads.fail,The frogs never reached their lily pads!,Die Frösche sind nie bei den Seerosen angekommen!
+level.l6_mangrove_marsh.goat_to_boardwalk.title,Goat to boardwalk,Ziege auf den Steg
+level.l6_mangrove_marsh.goat_to_boardwalk.hint,Get the goat out of the mud and onto the boardwalk.,Hol die Ziege aus dem Matsch auf den Steg.
+level.l6_mangrove_marsh.goat_to_boardwalk.fail,The goat is still stuck in the mud!,Die Ziege steckt noch im Matsch!
+level.l6_mangrove_marsh.hat_on_crab.title,Hat on a crab,Hut auf eine Krabbe
+level.l6_mangrove_marsh.hat_on_crab.hint,Put the hat on a crab before the parrot grabs it.,"Setz einer Krabbe den Hut auf, bevor der Papagei ihn klaut."
+level.l6_mangrove_marsh.hat_on_crab.fail,No crab got the hat!,Keine Krabbe hat den Hut bekommen!
+level.l6_mangrove_marsh.coconut_to_monkey.title,Coconut for monkey,Nuss für den Affen
+level.l6_mangrove_marsh.coconut_to_monkey.hint,Bring the monkey one coconut.,Bring dem Affen eine Kokosnuss.
+level.l6_mangrove_marsh.coconut_to_monkey.fail,The monkey never got its coconut!,Der Affe hat keine Kokosnuss bekommen!

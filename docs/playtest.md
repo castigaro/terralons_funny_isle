@@ -13,13 +13,14 @@ Bot times come from the headless completion tests (`tests/levels/test_complete_*
 | `l3_jungle` | 200 s | 150 s (2:30) | 38.6 s | 131.2 s | about 116 s (estimate) |
 | `l4_lagoon` | 260 s | 195 s (3:15) | 63.0 s | 191.4 s | about 189 s (estimate) |
 | `l5_volcano_cliffs` | 250 s | 187 s (3:07) | 61.6 s | 114.2 s | about 185 s (estimate) |
-| Total | 1160 s (19:20) | 870 s (14:30) | about 208 s | 642.9 s | about 625 s, 10:25 (estimate) |
+| `l6_mangrove_marsh` | 260 s | 195 s (3:15) | 65.6 s | 97.9 s | about 197 s (estimate) |
+| Total | 1420 s (23:40) | 1065 s (17:45) | about 274 s | 740.8 s | about 822 s, 13:42 (estimate) |
 
 ## Reading
 
 - The bot knows every target, never misses a grab and walks shortest paths, so the × 3 estimate is a lower bound. It puts L4 and L5 at about 3 minutes (inside the 3–5 minute range) and L1–L3 below it; the estimated total of about 10 minutes is below the 20–30 minute target.
 - The upper bound of a first run without restarts is the sum of the timers, 19:20. Restarts for missed optional tasks (sandcastle, goat before the stampede, feeding before the rain) and replays for 3 stars add to it. Whether the real first run reaches 20–30 minutes needs a human run; it is handed to the windowed smoke run of BI-14 as an open point, and the timers (180–300 s rule) stay as they are until then.
-- Escalation holds in the data: seconds per work unit fall from 48 (L1) to 35.7 (L5), L5 has four tasks and three events (L1: three and two), two of which always overlap (the bot test sees two active events at once), and the first event window of L4 and L5 opens at 20 s.
+- Escalation holds in the data: seconds per work unit fall from 48 (L1) to 35.7 (L5), L5 has four tasks and three events (L1: three and two), two of which always overlap (the bot test sees two active events at once), and the first event window of L4 and L5 opens at 20 s. L6 (BI-28) continues the ramp: 32.5 s per unit, five tasks of which three are required (L5: four and two), four events (L5: three) with the first window at 18 s, and the crab pinch slows every careless approach.
 
 ## Decision on the L1 and L2 event windows
 
