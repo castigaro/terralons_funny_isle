@@ -12,6 +12,7 @@ menu.best_time,Best {time},Bestzeit {time}
 menu.new_level,Not won yet,Noch offen
 menu.locked,Locked,Gesperrt
 menu.coming_soon,Coming soon,Demnächst
+menu.stars_a11y,{n} of {max} stars,{n} von {max} Sternen
 menu.settings.title,Settings,Einstellungen
 menu.settings.language,Language,Sprache
 menu.settings.music,Music,Musik
