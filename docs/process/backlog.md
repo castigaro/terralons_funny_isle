@@ -5,12 +5,12 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | BI-28 | L6 Mangrove Marsh with the crab, plus ten-level select and progression | large | clear | no | yes | planned for 1.3.0 |
-| 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | planned for 1.3.0 |
+| 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | done in 1.3.0 |
 | 3 | BI-29 | L7 Shipwreck Cove with the cannon volley event | large | clear | no | yes | planned for 1.3.0 |
 | 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | planned for 1.3.0 |
 | 5 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | planned for 1.3.0 |
 | 6 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | planned for 1.3.0 |
-| 7 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | planned for 1.3.0 (rides along in BI-33) |
+| 7 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage) |
 | 1 | BI-15 | Readable display font with full EN/DE glyphs and one-line HUD task names | small | clear | no | yes | done in 1.1.0 |
 | 2 | BI-16 | Result screen with one headline and one star animation | small | clear | no | yes | done in 1.1.0 |
 | 3 | BI-17 | Clear HUD 3-star target with live reachability | small | clear | no | yes | done in 1.1.0 |
@@ -65,7 +65,7 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 
 ### BI-33 – Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24)
 
-- Status: planned for 1.3.0
+- Status: done in 1.3.0
 - Priority: 2
 - Size: large
 - Clarity: clear
@@ -444,7 +444,7 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 
 ### BI-24 – Clean exit without leaked-instance warnings
 
-- Status: planned for 1.3.0 (rides along in BI-33)
+- Status: done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage)
 - Priority: 7
 - Size: small
 - Clarity: unclear

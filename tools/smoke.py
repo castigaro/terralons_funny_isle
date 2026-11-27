@@ -4,7 +4,8 @@ Opens the game window with the windowed Godot binary and runs res://tests/scenes
 flow. smoke: title and every level with music, effects, an animation check and a screenshot sequence; perf: a 60 s
 bot run on one level with the frame times (fails on any frame above 33 ms after the first second) per size plus one
 run of perf_menu_seconds on the title with the live menu backdrop at 1920x1080 (perf_title_1920x1080.json); clip: German clip
-check of every screen, the overlong fixture and the castaway height at 1920x1080. Fails on any engine error line and
+check of every screen (settings, the reset dialog and controls also in English), the overlong fixture and the
+castaway height at 1920x1080. Fails on any engine error line and
 on any warning about audio or rendering. Output: <testdata>/smoke/<WxH>/*.png, perf_<WxH>.json, logs/*.log.
 Exit codes: 0 ok, 1 failure, 2 windowed Godot binary missing.
 """
@@ -26,6 +27,7 @@ PERF_TITLE_SIZE = "1920x1080"
 PERF_TITLE_ARGS = ("--perf-screen=title",)
 PROBE_CONFIG = REPO / "tests" / "fixtures" / "smoke" / "smoke.json"
 SEED = 12345
+DISPLAY_KEEP = "--display=keep"
 WARN_KEYWORDS = ("Audio", "WASAPI", "Vulkan", "D3D12", "RenderingDevice", "RenderingServer", "OpenGL", "GLES",
                  "shader", "texture")
 WARMUP_S = 1.0
@@ -100,10 +102,13 @@ def parse_probe(text: str) -> dict:
 
 
 def probe_cmd(godot, mode: str, size: str, out: Path, data_dir: Path, log_file: Path, extra=()) -> list:
-    """Command line of one windowed probe run (no --headless, no --fixed-fps); extra adds user arguments."""
+    """Command line of one windowed probe run (no --headless, no --fixed-fps); extra adds user arguments.
+
+    --display=keep stops the Settings autoload from switching the probe window to the saved display mode.
+    """
     return [str(godot), "--path", str(REPO), "--resolution", size, "--log-file", Path(log_file).as_posix(),
             PROBE_SCENE, "--", "--mode=%s" % mode, "--size=%s" % size, "--out=%s" % Path(out).as_posix(),
-            "--data-dir=%s" % Path(data_dir).as_posix(), "--seed=%d" % SEED] + list(extra)
+            "--data-dir=%s" % Path(data_dir).as_posix(), "--seed=%d" % SEED, DISPLAY_KEEP] + list(extra)
 
 
 def castaway_ok(px_1080: float) -> bool:
@@ -176,9 +181,11 @@ def clip_checks(size: str, parsed: dict, measure_castaway: bool) -> list:
     checks = []
     if not parsed["clip"]:
         checks.append(("clip %s" % size, False, "no CLIP lines"))
-    for screen, csize, _locale, errors in parsed["clip"]:
-        detail = "\n".join(e for e in parsed["clip_errors"] if ("%s@%s" % (screen, csize)) in e) or errors
-        checks.append(("clip %s %s" % (csize, screen), errors == "0", detail))
+    for screen, csize, locale, errors in parsed["clip"]:
+        where = "%s@%s [%s]" % (screen, csize, locale)
+        detail = "\n".join(e for e in parsed["clip_errors"] if where in e) or errors
+        name = "clip %s %s" % (csize, screen) + ("" if locale == "de" else " " + locale)
+        checks.append((name, errors == "0", detail))
     detected = int(parsed["fixture"][-1][0]) if parsed["fixture"] else 0
     checks.append(("clip %s overlong fixture detected" % size, detected > 0, "detected=%d" % detected))
     for prompts, cue, hud_cue, together in parsed["hud_state"]:

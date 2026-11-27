@@ -53,5 +53,14 @@
 	"backdrop_critter_scale": 1.5,
 	"backdrop_hop_hz": 2.0,
 	"backdrop_hop_px": 6,
-	"backdrop_walk_min_speed": 1.0
+	"backdrop_walk_min_speed": 1.0,
+	"window_width": 1280,
+	"window_height": 720,
+	"window_screen_margin": 0.9,
+	"toast_s": 2.0,
+	"confirm_button_min_width": 200,
+	"controls_row_height": 48,
+	"controls_row_separation": 6,
+	"controls_label_width": 420,
+	"controls_cap_separation": 8
 }

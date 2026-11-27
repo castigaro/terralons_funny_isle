@@ -33,6 +33,15 @@ func test_back_targets() -> void:
 	check_eq(FlowRules.back_target(S.CREDITS, S.NONE), S.TITLE, "credits default")
 	check_eq(FlowRules.back_target(S.PAUSE, S.NONE), S.PLAYING, "pause")
 	check_eq(FlowRules.back_target(S.INTRO, S.NONE), S.NONE, "intro")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.PAUSE), S.PAUSE, "controls from pause")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.TITLE), S.TITLE, "controls from title")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.NONE), S.TITLE, "controls default")
+
+
+func test_controls_is_appended_to_the_screen_enum() -> void:
+	check_eq(S.RESULT, 8, "existing values unchanged")
+	check_eq(S.CONTROLS, 9, "controls appended")
+	check_eq(S.CONTROLS, S.values().max(), "controls is the last value")
 
 
 func test_time_helpers() -> void:

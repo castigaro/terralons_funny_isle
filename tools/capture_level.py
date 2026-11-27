@@ -46,7 +46,7 @@ def main(argv=None) -> int:
     out = base / capture_name(opts.level, opts.size, opts.focus)
     cmd = [str(godot), "--path", str(REPO), "--resolution", opts.size, "res://tests/scenes/capture_probe.tscn", "--",
            "--level=%s" % opts.level, "--size=%s" % opts.size, "--out=%s" % out.as_posix(),
-           "--data-dir=%s" % (base / "data").as_posix()]
+           "--data-dir=%s" % (base / "data").as_posix(), "--display=keep"]
     if opts.focus:
         cmd.append("--focus=%s" % opts.focus)
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,

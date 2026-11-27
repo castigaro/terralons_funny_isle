@@ -3,6 +3,7 @@
 Usage: python tools/run_tests.py [-k <substring>] [--windowed]
 Exit codes: 0 all green, 1 any failure, 2 Godot binary missing.
 
+The smoke stage also runs tools/exit_check.py (15 headless start-to-quit runs, no leak warnings at exit).
 The default run starts no window. --windowed adds the opt-in stages smoke-windowed, perf and clip (tools/smoke.py,
 windowed Godot binary) and export (tools/export.py) after the headless smoke stage; they ignore -k.
 
@@ -24,6 +25,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import exit_check  # noqa: E402
 from common import (  # noqa: E402
     BOT_REPORT_SUBDIR, REPO, TESTDATA, find_godot, godot_env, load_allowlist, parse_results,
     real_app_userdata, run_godot, scan_output,
@@ -366,6 +368,15 @@ def stage_smoke(stage, godot, base, allowlist):
         stage.ok()
     else:
         stage.fail("smoke (rc=%s)" % code, "\n".join(hits) or out[-3000:])
+    stage_exit_check(stage, godot, base, run_godot)
+
+
+def stage_exit_check(stage, godot, base, runner):
+    """Clean exit (BI-24): 5 headless runs each of title, level and pause menu to quit, no leak warnings."""
+    checks = exit_check.run(godot, Path(base), runner=runner)
+    bad = sum(1 for _name, ok, _detail in checks if not ok)
+    print("  exit check: %d runs, %d failed" % (len(checks), bad))
+    _record_checks(stage, checks)
 
 
 def stage_names(windowed: bool) -> list:

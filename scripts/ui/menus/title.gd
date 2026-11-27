@@ -1,9 +1,10 @@
 extends MenuScreen
-## Title screen: game title, a row of island animals and the buttons Play, Settings, language toggle (shows the
-## other language by its own name), Credits and Quit. Esc does nothing here.
+## Title screen: game title, a row of island animals and the buttons Play, Settings, Controls, language toggle (shows
+## the other language by its own name), Credits and Quit. Esc does nothing here.
 
 signal play_pressed
 signal settings_pressed
+signal controls_pressed
 signal language_pressed
 signal credits_pressed
 signal quit_pressed
@@ -16,6 +17,7 @@ const ANIMAL_DIR := "res://assets/graphics/animals/PNG/Round (outline)/"
 
 var play_button: Button
 var settings_button: Button
+var controls_button: Button
 var language_button: Button
 var credits_button: Button
 var quit_button: Button
@@ -40,6 +42,7 @@ func _build() -> void:
 	var column := make_button_column(box)
 	play_button = _add(column, make_button("menu.play", ICON_PLAY), play_pressed)
 	settings_button = _add(column, make_button("menu.settings"), settings_pressed)
+	controls_button = _add(column, make_button("menu.controls"), controls_pressed)
 	language_button = _add(column, make_button(""), language_pressed)
 	credits_button = _add(column, make_button("menu.credits", ICON_CREDITS), credits_pressed)
 	quit_button = _add(column, make_button("menu.quit", ICON_QUIT), quit_pressed)

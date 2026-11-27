@@ -17,6 +17,10 @@ class PlaytestArgsTest(unittest.TestCase):
         self.assertEqual(args[args.index("--") - 1], playtest.SCRIPT)
         self.assertGreater(args.index("--locale=de"), args.index("--"))
 
+    def test_display_mode_is_kept(self):
+        args = playtest.build_args(Path("out"), "", 9.0)
+        self.assertGreater(args.index("--display=keep"), args.index("--"))
+
     def test_default_locale_is_english(self):
         self.assertIn("--locale=en", playtest.build_args(Path("out"), "l1", 9.0))
 

@@ -2,7 +2,7 @@ class_name FlowRules
 extends RefCounted
 ## Pure decisions of the game flow: screens, where Next and Back lead, input guards and time formatting.
 
-enum Screen { NONE, TITLE, LEVEL_SELECT, SETTINGS, CREDITS, INTRO, PLAYING, PAUSE, RESULT }
+enum Screen { NONE, TITLE, LEVEL_SELECT, SETTINGS, CREDITS, INTRO, PLAYING, PAUSE, RESULT, CONTROLS }
 
 const TARGET_LEVEL := "level"
 const TARGET_CREDITS := "credits"
@@ -28,7 +28,7 @@ static func back_target(screen: int, came_from: int) -> int:
 	match screen:
 		Screen.LEVEL_SELECT, Screen.CREDITS:
 			return came_from if came_from != Screen.NONE else Screen.TITLE
-		Screen.SETTINGS:
+		Screen.SETTINGS, Screen.CONTROLS:
 			return Screen.PAUSE if came_from == Screen.PAUSE else Screen.TITLE
 		Screen.PAUSE:
 			return Screen.PLAYING

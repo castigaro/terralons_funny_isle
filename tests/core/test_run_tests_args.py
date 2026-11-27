@@ -19,7 +19,7 @@ class RunTestsArgsTest(unittest.TestCase):
 
         def fake_run_godot(godot, args, env, timeout=120):
             self.calls.append(list(args))
-            return 0, "SMOKE OK\nRESULT %s passed=1 failed=0\n" % RES
+            return 0, "SMOKE OK\nEXIT_PROBE scenario=x\nRESULT %s passed=1 failed=0\n" % RES
 
         run_tests.run_godot = fake_run_godot
 
@@ -109,10 +109,20 @@ class RunTestsArgsTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             run_tests.stage_smoke(stage, "godot", common.TESTDATA / "run_tests" / "args_smoke", [])
             run_tests.stage_import(stage, "godot", {}, [])
-        self.assertEqual(len(self.calls), 2)
-        for call in self.calls:
-            self.assertNotIn("--fixed-fps", call)
+        self.assertEqual(len(self.calls), 17)
+        self.assertNotIn("--fixed-fps", self.calls[0])
+        self.assertNotIn("--fixed-fps", self.calls[-1])
         self.assertIn("--smoke", self.calls[0])
+        self.assertIn("--import", self.calls[-1])
+
+    def test_smoke_stage_runs_the_exit_check(self):
+        stage = run_tests.Stage("args")
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_tests.stage_smoke(stage, "godot", common.TESTDATA / "run_tests" / "args_smoke", [])
+        probes = [c for c in self.calls if "res://tests/scenes/exit_probe.tscn" in c]
+        self.assertEqual(len(probes), 15)
+        self.assertEqual(stage.failed, 0)
+        self.assertEqual(stage.passed, 16)
 
 
 class WindowedFlagTest(unittest.TestCase):

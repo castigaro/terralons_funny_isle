@@ -47,6 +47,7 @@ const EXPECTED_KEYS := {
 	"restart": [KEY_R],
 	"hint": [KEY_H],
 	"finish": [KEY_ENTER, KEY_KP_ENTER, KEY_F],
+	"toggle_fullscreen": [KEY_F11],
 }
 const EXPECTED_LAYERS := ["world_solid", "water", "bounds", "castaway", "animals", "items", "zones"]
 
