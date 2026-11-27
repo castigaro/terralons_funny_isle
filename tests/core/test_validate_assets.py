@@ -156,6 +156,10 @@ class ValidateAssetsTest(unittest.TestCase):
         code, out = run(make_tree({"icon.svg": "<svg/>", "project.godot": 'config/icon="res://icon.svg"\n'}))
         self.assertEqual(code, 0, out)
 
+    def test_docs_images_may_lie_outside_assets(self):
+        code, out = run(make_tree({"docs/splash.png": b"png"}))
+        self.assertNotIn("image outside assets/", out)
+
     def test_images_below_assets_pass(self):
         code, out = run(make_tree({"assets/graphics/animals/cow.webp": b"webp"}))
         self.assertNotIn("image outside assets/", out)
