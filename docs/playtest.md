@@ -55,6 +55,7 @@ Results of the BI-12 run (elapsed game seconds until the win, 3-star limit in br
 | `l3_jungle` (150 s) | 38.0 / 37.2 / 37.9 | 98.4 | 118.4 | 53.5 (2, frogs skipped) |
 | `l4_lagoon` (195 s) | 62.6 / 59.6 / 65.7 | 158.4 | 178.4 | 81.2 (3) |
 | `l5_volcano_cliffs` (187 s) | 63.0 / 63.0 / 63.0 | 98.2 | 101.0 | 145.8 (6) |
+| `l6_mangrove_marsh` (195 s) | 68.2 / 65.2 / 63.1 | 87.6 | 92.6 | 91.1 |
 | Total | – | – | – | about 3.5 min wall time for all 32 runs |
 
 L4 latest is the tightest case: the big wave ends at 178 s, the staged hold wins at 178.4 s, 16.6 s inside the 3-star limit. L1 and L5 finish their plain runs before or between the events, so their seeds give the same times. All runs end with 3 stars, the injection runs included.
