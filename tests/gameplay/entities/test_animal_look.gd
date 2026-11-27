@@ -11,7 +11,8 @@ func test_sprites_shadows_and_no_placeholders() -> void:
 		var a := animal(kind)
 		var tex := a.visual.body.texture
 		check_eq(tex.resource_path, a.def["sprite"], "%s sprite" % kind)
-		check(tex.resource_path.contains("Round (outline)"), "%s round animal sprite" % kind)
+		var folder := "mangrove-derived" if kind == "crab" else "Round (outline)"
+		check(tex.resource_path.contains(folder), "%s round animal sprite" % kind)
 		var side := minf(tex.get_width(), tex.get_height()) * a.visual.body.scale.x * 720.0 / 1080.0
 		check(side >= MIN_SIDE_720P, "%s on-screen size %.1f" % [kind, side])
 		check(a.shadow is Sprite2D and a.shadow.texture != null, "%s shadow" % kind)

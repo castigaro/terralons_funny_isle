@@ -117,7 +117,7 @@ func bonk(cause: String, from_direction: Vector2) -> bool:
 
 
 ## A pinch by an animal of kind cause; params is its "pinch" block (slow_factor, slow_seconds, hop_s). The castaway
-## hops, walks slower for a moment and says ouch; nothing is dropped. Returns false when ignored (dashing, dizzy,
+## hops, walks slower for a moment and yelps; nothing is dropped. Returns false when ignored (dashing, dizzy,
 ## immune or already slowed).
 func pinch(cause: String, params: Dictionary) -> bool:
 	if not _logic.apply_pinch(float(params.get("slow_factor", 1.0)), float(params.get("slow_seconds", 0.0))):

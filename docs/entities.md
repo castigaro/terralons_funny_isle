@@ -106,7 +106,7 @@ An entity that is free (not carried, flying or worn) and unreachable for `respaw
 
 ## Signals
 
-`castaway_pinched(cause)` (the cause is the pinching kind; feedback: an OUCH popup above the castaway, sound `pinch`), `animal_fled(kind)`, `animal_bonked(kind, cause)` (the cause is the thrown kind), `animal_panicked(kind)`, `animal_caught(kind)`, `animal_lured(kind)`, `entity_lost(kind, reason)` and `entity_respawned(kind, position)`. Animals do not use `object_bonked`, which stays the castaway's BONK hook (D9). Before each reaction signal and before `animal_caught` the animal emits `fx_anchor_node(kind, self)`, so the feedback can follow it. Animals and items implement the feedback hooks `fx_squash(sx, sy, seconds)` and `fx_recoil(offset, seconds)`, which are composed into their own sprite animation.
+`castaway_pinched(cause)` (the cause is the pinching kind; feedback: a PINCH popup above the castaway, sound `pinch`), `animal_fled(kind)`, `animal_bonked(kind, cause)` (the cause is the thrown kind), `animal_panicked(kind)`, `animal_caught(kind)`, `animal_lured(kind)`, `entity_lost(kind, reason)` and `entity_respawned(kind, position)`. Animals do not use `object_bonked`, which stays the castaway's BONK hook (D9). Before each reaction signal and before `animal_caught` the animal emits `fx_anchor_node(kind, self)`, so the feedback can follow it. Animals and items implement the feedback hooks `fx_squash(sx, sy, seconds)` and `fx_recoil(offset, seconds)`, which are composed into their own sprite animation.
 
 ## Test arena
 

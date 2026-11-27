@@ -64,7 +64,7 @@ level.l5_volcano_cliffs.feed_penguin.hint,Bring the bucket to the penguin twice.
 level.l5_volcano_cliffs.feed_penguin.fail,The penguin is still hungry!,Der Pinguin hat noch Hunger!
 level.l6_mangrove_marsh.title,Mangrove Marsh,Mangrovensumpf
 level.l6_mangrove_marsh.crabs_to_tide_pool.title,Crabs to the pool,Krabben ins Becken
-level.l6_mangrove_marsh.crabs_to_tide_pool.hint,Crabs pinch! Grab them from the front or dash past – 3 into the tide pool.,Krabben zwicken! Pack sie von vorn oder sprinte vorbei – 3 ins Gezeitenbecken.
+level.l6_mangrove_marsh.crabs_to_tide_pool.hint,Crabs pinch! Grab them from the front – 3 into the tide pool.,Krabben zwicken! Pack sie von vorn – 3 ins Becken.
 level.l6_mangrove_marsh.crabs_to_tide_pool.fail,The crabs are still pinching around the marsh!,Die Krabben zwicken noch im Sumpf herum!
 level.l6_mangrove_marsh.frogs_to_lily_pads.title,Frogs to lily pads,Frösche zu Seerosen
 level.l6_mangrove_marsh.frogs_to_lily_pads.hint,Carry 2 frogs to the lily pads.,Trag 2 Frösche zu den Seerosen.

@@ -1,6 +1,6 @@
 extends "res://tests/support/entity_scene_case.gd"
 ## The crab pinches a castaway who touches it while it is free: one castaway_pinched per cooldown, a short walk
-## slowdown, the hop, an OUCH popup and the pinch sound; never while it is carried, flying or on the grab frame, and
+## slowdown, the hop, a PINCH popup and the pinch sound; never while it is carried, flying or on the grab frame, and
 ## never while the castaway dashes. Grab, carry, throw and drop work like any animal.
 
 
@@ -25,7 +25,7 @@ func test_touching_a_free_crab_pinches_once_per_cooldown() -> void:
 	check_eq(events("castaway_pinched"), [["castaway_pinched", ["crab"]]], "one pinch with the crab as cause")
 	check_true(castaway.get_logic().is_slowed(), "castaway slowed")
 	check_true(castaway.visual.is_hopping(), "castaway hops")
-	check_eq(director.last_popup_text(), tr("fx.ouch"), "OUCH popup")
+	check_eq(director.last_popup_text(), tr("fx.pinch"), "PINCH popup")
 	check_has(Audio.sfx_requests(), "pinch", "pinch sound requested")
 	var slow: float = crab.def["pinch"]["slow_seconds"]
 	check(castaway.get_logic().slow_left <= minf(slow, castaway.cfg.pinch_max_seconds), "slowdown within 1.5 s")

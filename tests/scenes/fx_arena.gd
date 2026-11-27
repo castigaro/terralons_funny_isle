@@ -120,6 +120,7 @@ func _build_steps() -> void:
 	_add("object_used", _anchored(items["bucket"], "object_used", ["bucket", "sandcastle"]))
 	_add("object_bonked", _anchored(cast, "object_bonked", ["castaway", "coconut"]))
 	_add("castaway_dizzy_started", _anchored(cast, "castaway_dizzy_started", ["coconut"]))
+	_add("castaway_pinched", _anchored(cast, "castaway_pinched", ["crab"]))
 	_add("animal_fled", _anchored(animals["chicken"], "animal_fled", ["chicken"]))
 	_add("animal_panicked", _anchored(animals["chicken"], "animal_panicked", ["chicken"]))
 	_add("animal_lured", _anchored(animals["monkey"], "animal_lured", ["monkey"]))

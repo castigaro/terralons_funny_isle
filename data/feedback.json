@@ -352,7 +352,7 @@
 			"default": [
 				{
 					"effect": "popup",
-					"word": "fx.ouch",
+					"word": "fx.pinch",
 					"strength": "small"
 				}
 			]
