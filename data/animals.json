@@ -136,6 +136,30 @@
 			"carry_weight": 0.6,
 			"pitch": 1.3,
 			"name_key": "entities.name_frog"
+		},
+		"crab": {
+			"sprite": "res://assets/graphics/mangrove-derived/crab.png",
+			"sprite_scale": 0.5,
+			"speed": 150,
+			"wander_radius": 170,
+			"flee_radius": 170,
+			"flee_speed_factor": 2.0,
+			"panic_duration": 1.4,
+			"lure_item": "",
+			"lure_radius": 340,
+			"follow_distance": 90,
+			"herdable": true,
+			"swims": false,
+			"carry_weight": 0.9,
+			"pitch": 1.3,
+			"name_key": "entities.name_crab",
+			"gait": "sideways",
+			"pinch": {
+				"cooldown_s": 2.5,
+				"slow_factor": 0.5,
+				"slow_seconds": 1.2,
+				"hop_s": 0.3
+			}
 		}
 	}
 }

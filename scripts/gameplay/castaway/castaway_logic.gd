@@ -1,6 +1,7 @@
 class_name CastawayLogic
 extends RefCounted
-## Pure real-time castaway rules: movement, dash, interact (grab, use, throw), bonk, dizzy and immunity.
+## Pure real-time castaway rules: movement, dash, interact (grab, use, throw), bonk, dizzy, immunity and the short
+## walk slowdown of a pinch.
 ## Gets its config injected and never touches autoloads or the scene tree, so it runs in pure tests.
 ## Rules: dash cooldown counts from the dash start; input is never buffered; while dizzy or knocked back
 ## all input is ignored; the castaway carries at most one object.
@@ -31,6 +32,9 @@ var throw_pose_left := 0.0
 var dizzy_left := 0.0
 var immunity_left := 0.0
 var knock_left := 0.0
+## Seconds of walk slowdown left after a pinch and the walk speed share while it runs.
+var slow_left := 0.0
+var slow_factor := 1.0
 var dash_dir := Vector2.ZERO
 var knock_dir := Vector2.ZERO
 var _verb := VERB_NONE
@@ -53,6 +57,7 @@ func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld
 	cooldown_left = _dec(cooldown_left, delta)
 	throw_pose_left = _dec(throw_pose_left, delta)
 	immunity_left = _dec(immunity_left, delta)
+	slow_left = _dec(slow_left, delta)
 	if dizzy_left > 0.0:
 		dizzy_left = _dec(dizzy_left, delta)
 		if dizzy_left == 0.0:
@@ -105,6 +110,7 @@ func _walk(move: Vector2, delta: float, surface: String = Grabbable.SURFACE_SAND
 	var target := move * cfg.move_speed
 	if carried != null:
 		target *= cfg.carry_speed_factor / _carry_weight()
+	target *= speed_factor()
 	var rate := cfg.move_accel if move != Vector2.ZERO else cfg.move_decel
 	if surface == Grabbable.SURFACE_MUD:
 		rate *= cfg.slippery_accel_factor if move != Vector2.ZERO else cfg.slippery_friction_factor
@@ -249,6 +255,25 @@ func bonk(from_direction: Vector2) -> Dictionary:
 	return {"accepted": true, "dropped": dropped}
 
 
+## A pinch: the walk runs at factor of its speed for seconds (clamped to pinch_max_seconds). Dash, grab and throw
+## stay unaffected. Returns false (ignored) while dashing, dizzy, immune or already slowed, so pinches never stack.
+func apply_pinch(factor: float, seconds: float) -> bool:
+	if is_dashing() or is_dizzy() or immunity_left > 0.0 or slow_left > 0.0 or seconds <= 0.0:
+		return false
+	slow_factor = clampf(factor, 0.0, 1.0)
+	slow_left = minf(seconds, cfg.pinch_max_seconds)
+	return true
+
+
+func is_slowed() -> bool:
+	return slow_left > 0.0
+
+
+## Share of the walk speed: the pinch factor while slowed, else 1.
+func speed_factor() -> float:
+	return slow_factor if slow_left > 0.0 else 1.0
+
+
 ## Empties the carry slot without a bonk (an event snatched the object); returns the object or null.
 func release_carried() -> Object:
 	var dropped := carried
@@ -285,6 +310,8 @@ func reset_to(facing: float) -> void:
 	dizzy_left = 0.0
 	immunity_left = 0.0
 	knock_left = 0.0
+	slow_left = 0.0
+	slow_factor = 1.0
 	dash_dir = Vector2.ZERO
 	knock_dir = Vector2.ZERO
 	_verb = VERB_NONE

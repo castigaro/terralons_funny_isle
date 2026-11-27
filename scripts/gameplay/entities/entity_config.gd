@@ -13,7 +13,7 @@ const KEYS := [
 	"corner_escape_degrees", "waddle_degrees", "waddle_frequency", "hop_height", "hop_seconds",
 	"idle_hop_interval", "panic_hop_interval", "wiggle_degrees", "wiggle_frequency", "star_count", "star_scale",
 	"star_orbit_radius", "star_orbit_speed", "star_height", "speed_line_amount", "shadow_scale",
-	"item_bob_amplitude", "item_bob_frequency",
+	"item_bob_amplitude", "item_bob_frequency", "sideways_vertical_share", "pinch_contact_px",
 ]
 
 var respawn_delay := 0.0
@@ -62,6 +62,10 @@ var speed_line_amount := 0.0
 var shadow_scale := 0.0
 var item_bob_amplitude := 0.0
 var item_bob_frequency := 0.0
+## Vertical share of a wander target for kinds with the sideways gait.
+var sideways_vertical_share := 1.0
+## Contact distance (beyond the animal body radius) at which a pinching animal pinches the castaway.
+var pinch_contact_px := 0.0
 ## Keys that were missing in the source dictionary.
 var missing: Array = []
 

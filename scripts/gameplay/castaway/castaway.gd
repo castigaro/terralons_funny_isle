@@ -116,6 +116,23 @@ func bonk(cause: String, from_direction: Vector2) -> bool:
 	return true
 
 
+## A pinch by an animal of kind cause; params is its "pinch" block (slow_factor, slow_seconds, hop_s). The castaway
+## hops, walks slower for a moment and says ouch; nothing is dropped. Returns false when ignored (dashing, dizzy,
+## immune or already slowed).
+func pinch(cause: String, params: Dictionary) -> bool:
+	if not _logic.apply_pinch(float(params.get("slow_factor", 1.0)), float(params.get("slow_seconds", 0.0))):
+		return false
+	visual.play_hop(float(params.get("hop_s", 0.0)))
+	visual.set_slowed_tint(_logic.slow_left)
+	EventBus.fx_anchor_node.emit(GROUP, self)
+	EventBus.castaway_pinched.emit(cause)
+	return true
+
+
+func is_dashing() -> bool:
+	return _logic.is_dashing()
+
+
 ## Drops the carried thing at the castaway's feet without a bonk (an event snatched it); returns it or null.
 func drop_carried() -> Node2D:
 	var dropped: Object = _logic.release_carried()

@@ -73,3 +73,6 @@ signal fx_anchor_node(kind: String, node: Node2D)
 # Announcer caption (BI-9): emitted by the Audio autoload when a line starts; seconds is how long to show it.
 @warning_ignore("unused_signal")
 signal announcer_line(line_id: String, caption_key: String, seconds: float)
+# Pinch (BI-28): an animal with a "pinch" block pinched the castaway; cause is its kind.
+@warning_ignore("unused_signal")
+signal castaway_pinched(cause: String)

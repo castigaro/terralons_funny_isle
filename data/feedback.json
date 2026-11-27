@@ -348,6 +348,15 @@
 				}
 			]
 		},
+		"castaway_pinched": {
+			"default": [
+				{
+					"effect": "popup",
+					"word": "fx.ouch",
+					"strength": "small"
+				}
+			]
+		},
 		"animal_fled": {
 			"default": [
 				{
