@@ -121,8 +121,10 @@ func _shots(screen_name: String) -> Array:
 	return images
 
 
+## Campaign ids whose level scene exists; levels not built yet are skipped.
 func _campaign_ids() -> Array:
-	return Progress.campaign().ids()
+	var campaign: Campaign = Progress.campaign()
+	return campaign.ids().filter(func(level_id): return bool(campaign.entry(level_id)["available"]))
 
 
 func _unlock_all() -> void:

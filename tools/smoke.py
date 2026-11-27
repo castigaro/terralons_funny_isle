@@ -222,9 +222,12 @@ def perf_menu_seconds() -> float:
     return float(cfg.get("perf_menu_seconds", 10.0))
 
 
-def campaign_ids() -> list:
-    data = json.loads((REPO / "data" / "campaign.json").read_text(encoding="utf-8"))
-    return [entry["id"] for entry in data.get("levels", []) if entry.get("available", True)]
+def campaign_ids(repo: Path = None) -> list:
+    """Campaign ids in order whose level scene exists (levels not built yet are skipped)."""
+    repo = Path(repo or REPO)
+    data = json.loads((repo / "data" / "campaign.json").read_text(encoding="utf-8"))
+    return [entry["id"] for entry in data.get("levels", [])
+            if (repo / "scenes" / "levels" / ("%s.tscn" % entry["id"])).is_file()]
 
 
 def run_stage(stage: str, base: Path = None, sizes=DEFAULT_SIZES, godot=None) -> list:
