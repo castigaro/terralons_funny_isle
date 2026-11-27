@@ -1,7 +1,8 @@
 extends "res://tests/support/flow_case.gd"
 ## No clipped, trimmed, off-screen or overlapping menu text in English and German at 1280x720 and 1920x1080:
-## title, level select (five tiles with long titles, stars, best time, Locked, Coming soon), settings, pause, intro
-## card (most tasks with long texts), result (loss with many missing tasks) and credits.
+## title, level select (five tiles with long titles, stars, best time, Locked, Coming soon), settings (from the title
+## with the toast, with the open reset dialog and from pause), pause, intro card (most tasks with long texts), result
+## (loss with many missing tasks), credits and controls (over the title and dimmed over a level).
 
 const ClipCheck := preload("res://tests/support/clip_check.gd")
 const SIZES := [Vector2(1280, 720), Vector2(1920, 1080)]
@@ -13,6 +14,10 @@ const SCENES := {
 	"intro": "res://scenes/ui/menus/intro_card.tscn",
 	"result": "res://scenes/ui/menus/result_screen.tscn",
 	"credits": "res://scenes/ui/menus/credits.tscn",
+	"settings_confirm": "res://scenes/ui/menus/settings_panel.tscn",
+	"settings_pause": "res://scenes/ui/menus/settings_panel.tscn",
+	"controls": "res://scenes/ui/menus/controls.tscn",
+	"controls_pause": "res://scenes/ui/menus/controls.tscn",
 }
 
 
@@ -33,6 +38,14 @@ func _fill(screen_name: String, node: MenuScreen) -> void:
 					"next_enabled": false})
 			(node.get("best_label") as Label).visible = true
 			node.advance_time(node.guard_s)
+		"settings_confirm":
+			node.call("open_confirm")
+		"settings_pause":
+			node.call("set_opened_from", FlowRules.Screen.PAUSE)
+			node.set_dimmed(true)
+			node.overflow_sample()
+		"controls_pause":
+			node.set_dimmed(true)
 		_:
 			node.overflow_sample()
 

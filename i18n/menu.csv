@@ -37,3 +37,25 @@ menu.credits.title,Credits,Mitwirkende
 menu.credits.intro,Thanks to the artists whose free assets bring the isle to life:,"Danke an die Künstler, deren freie Assets die Insel lebendig machen:"
 menu.credits.licence,Licence: {licence},Lizenz: {licence}
 menu.credits.return,Press any key to return,Drück eine Taste für zurück
+menu.controls,Controls,Steuerung
+menu.controls.title,Controls,Steuerung
+menu.controls.move,Move,Laufen
+menu.controls.dash,Dash,Sprinten
+menu.controls.grab,Grab / throw,Packen / werfen
+menu.controls.use,Use,Benutzen
+menu.controls.pause,Pause menu,Pausemenü
+menu.controls.restart,Restart level,Level neu starten
+menu.controls.hint,Show a hint,Tipp zeigen
+menu.controls.finish,Finish level,Level beenden
+menu.controls.fullscreen,Fullscreen / window,Vollbild / Fenster
+menu.controls.arrows,Arrow keys,Pfeiltasten
+menu.settings.display,Display,Anzeige
+menu.display.fullscreen,Fullscreen,Vollbild
+menu.display.window,Window,Fenster
+menu.settings.reset,Reset progress,Fortschritt zurücksetzen
+menu.reset.title,Reset progress?,Fortschritt zurücksetzen?
+menu.reset.body,"All unlocked levels, stars and best times are deleted and the game starts again at the first island. Language, volume and display stay as they are.","Alle freigeschalteten Level, Sterne und Bestzeiten werden gelöscht und das Spiel beginnt wieder auf der ersten Insel. Sprache, Lautstärke und Anzeige bleiben, wie sie sind."
+menu.reset.cancel,Cancel,Abbrechen
+menu.reset.confirm,Reset,Zurücksetzen
+menu.reset.done,Progress reset,Fortschritt zurückgesetzt
+menu.reset.failed,Could not save – please try again,Speichern fehlgeschlagen – bitte nochmal versuchen
