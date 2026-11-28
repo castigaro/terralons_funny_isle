@@ -18,6 +18,9 @@ var _squash_total := 0.0
 var _recoil := Vector2.ZERO
 var _recoil_left := 0.0
 var _recoil_total := 0.0
+var _hop_left := 0.0
+var _hop_total := 0.0
+var _tint_left := 0.0
 
 @onready var body: Sprite2D = $Body
 @onready var hold_point: Marker2D = $HoldPoint
@@ -48,7 +51,8 @@ func apply_pose(pose: String, velocity: Vector2, facing: float, delta: float) ->
 		_bob_phase = 0.0
 	if pose == CastawayLogic.POSE_DIZZY:
 		lean = deg_to_rad(cfg.dizzy_wobble_degrees) * sin(_time * cfg.dizzy_wobble_frequency)
-	position = Vector2(0.0, -hop)
+	position = Vector2(0.0, -hop - _pinch_hop_step(delta))
+	_tint_step(delta)
 	body.rotation = lean
 	body.position = Vector2(punch, 0.0) + _recoil_step(delta).rotated(-rotation)
 	body.scale = Vector2.ONE * cfg.sprite_scale * stretch * _squash_step(delta)
@@ -68,10 +72,45 @@ func play_throw() -> void:
 	_tween.tween_property(self, "punch", 0.0, cfg.throw_pose_seconds / 2.0)
 
 
+## A pinch hop: the sprite jumps up by pinch_hop_height on a sine arc over seconds.
+func play_hop(seconds: float) -> void:
+	if seconds > 0.0:
+		_hop_total = seconds
+		_hop_left = seconds
+
+
+## A light pinch tint on the body for seconds (no flashing), back to normal afterwards.
+func set_slowed_tint(seconds: float) -> void:
+	_tint_left = maxf(seconds, 0.0)
+	body.modulate = ArtPalette.color("pinch_tint") if _tint_left > 0.0 else Color.WHITE
+
+
+func is_hopping() -> bool:
+	return _hop_left > 0.0
+
+
+func _pinch_hop_step(delta: float) -> float:
+	if _hop_left <= 0.0:
+		return 0.0
+	_hop_left = maxf(0.0, _hop_left - delta)
+	return sin(PI * (1.0 - _hop_left / _hop_total)) * cfg.pinch_hop_height
+
+
+func _tint_step(delta: float) -> void:
+	if _tint_left <= 0.0:
+		return
+	_tint_left = maxf(0.0, _tint_left - delta)
+	if _tint_left == 0.0:
+		body.modulate = Color.WHITE
+
+
 func reset_look(facing: float) -> void:
 	if _tween != null:
 		_tween.kill()
 		_tween = null
+	_hop_left = 0.0
+	_tint_left = 0.0
+	body.modulate = Color.WHITE
 	stretch = Vector2.ONE
 	punch = 0.0
 	_squash_left = 0.0

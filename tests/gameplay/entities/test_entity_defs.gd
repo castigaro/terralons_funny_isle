@@ -5,7 +5,7 @@ const I18nScript := preload("res://scripts/autoload/i18n.gd")
 const FIXTURES := "res://tests/fixtures/entities"
 ## Fixtures only the Python validator rejects (deny list and on-screen size need the PNG files and the deny list).
 const PYTHON_ONLY := ["invalid_denied_sprite.json", "invalid_small_sprite.json"]
-const REQUIRED_ANIMALS := ["chicken", "duck", "goat", "pig", "monkey", "parrot", "penguin", "frog"]
+const REQUIRED_ANIMALS := ["chicken", "duck", "goat", "pig", "monkey", "parrot", "penguin", "frog", "crab"]
 const REQUIRED_ITEMS := ["coconut", "hat", "bucket", "sand_pail"]
 
 
@@ -76,3 +76,25 @@ func test_castaway_carry_limits() -> void:
 	var cfg := CastawayConfig.from_balance()
 	check_eq(cfg.carry_weight_min, 0.5, "min")
 	check_eq(cfg.carry_weight_max, 2.0, "max")
+
+
+func _crab_errors(changes: Dictionary) -> Array:
+	var animals: Dictionary = EntityDefs.read_json(EntityDefs.ANIMALS_PATH)["data"]
+	var items: Dictionary = EntityDefs.read_json(EntityDefs.ITEMS_PATH)["data"]
+	var crab: Dictionary = animals["animals"]["crab"]
+	for key in changes:
+		if key == "gait":
+			crab["gait"] = changes[key]
+		else:
+			crab["pinch"][key] = changes[key]
+	return EntityDefs.parse(animals, items, _ctx())["errors"]
+
+
+func test_crab_gait_and_pinch_are_validated() -> void:
+	check_eq(_crab_errors({}), [], "real crab valid")
+	var cases := {"gait": ["hopping", "crab.gait"], "slow_seconds": [1.6, "crab.pinch.slow_seconds"],
+			"slow_factor": [1.0, "crab.pinch.slow_factor"], "hop_s": [0.5, "crab.pinch.hop_s"]}
+	for key in cases:
+		var errors := _crab_errors({key: cases[key][0]})
+		check(str(errors).contains(cases[key][1]), "%s rejected: %s" % [key, str(errors)])
+	check(str(_crab_errors({"hop_s": 0.1})).contains("crab.pinch.hop_s"), "hop_s below 0.2 rejected")

@@ -540,7 +540,7 @@ func _size_backdrop() -> void:
 	backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	backdrop.global_position = rect.position
 	backdrop.region_rect = Rect2(Vector2.ZERO, rect.size)
-	ArtPalette.apply_to(backdrop.material)
+	backdrop.material = ArtPalette.apply_level_water(backdrop.material, self)
 
 
 # --- Surfaces and walkable cells ----------------------------------------------------------------------

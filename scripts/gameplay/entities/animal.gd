@@ -3,7 +3,8 @@ extends CharacterBody2D
 ## Scene shell of every animal kind: runs the generic AnimalBrain on the perception from the EntityRegistry, moves
 ## the body, respawns it home when it became unreachable (A5) and reports reactions on the EventBus. Implements
 ## the Grabbable contract, so the castaway can grab, carry and throw it. Animals are never harmed: a hit only
-## pushes them and makes them dizzy for a moment.
+## pushes them and makes them dizzy for a moment. A kind with a "pinch" block pinches the castaway when he touches
+## it while it is free (never while carried or flying); the castaway decides whether the pinch lands.
 
 const GROUP := "level_entity"
 const REGISTRY_GROUP := "entity_registry"
@@ -109,6 +110,23 @@ func _physics_process(delta: float) -> void:
 	_move(intent, delta)
 	_emit(intent)
 	_present(intent, delta)
+	_try_pinch(reg)
+
+
+## Pinches the castaway in contact (not dashing, not carrying this animal); only an accepted pinch starts the
+## cooldown.
+func _try_pinch(reg: Node) -> void:
+	if reg == null or not brain.can_pinch():
+		return
+	var castaway: Node2D = reg.call("get_castaway")
+	if castaway == null or not castaway.has_method("pinch"):
+		return
+	if castaway.call("get_carried") == self or bool(castaway.call("is_dashing")):
+		return
+	if castaway.global_position.distance_to(global_position) > cfg.pinch_contact_px + body_radius():
+		return
+	if castaway.call("pinch", kind, def["pinch"]):
+		brain.note_pinch()
 
 
 func _move(intent: Dictionary, delta: float) -> void:

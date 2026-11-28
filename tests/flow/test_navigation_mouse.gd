@@ -93,3 +93,23 @@ func test_result_and_credits_by_click() -> void:
 	check_eq(I18n.get_locale(), "de", "language by click")
 	await click(screen_node().get("back_button"))
 	check_eq(screen(), FlowRules.Screen.TITLE, "settings closed")
+
+
+func test_click_each_of_ten_tiles() -> void:
+	var ids := ["valid_sample_level", "valid_small_level", "third_level", "fourth_level", "fifth_level",
+			"sixth_level", "seventh_level", "eighth_level", "ninth_level", "tenth_level"]
+	await open_flow("nav_mouse_ten", "res://tests/fixtures/flow/campaign_ten.json")
+	Progress.model().record_win(SAMPLE, 3, 100.0)
+	for i in range(ids.size() - 1, -1, -1):
+		var select: MenuScreen = flow.call("show_screen", FlowRules.Screen.LEVEL_SELECT, FlowRules.Screen.TITLE)
+		await frames(2)
+		var state := String(select.call("tile_state", ids[i]))
+		await click(select.call("tile_button", ids[i]))
+		if state == "open":
+			check_eq(screen(), FlowRules.Screen.INTRO, "click on open %s starts it" % ids[i])
+			flow.call("abandon_to_level_select")
+			await frames(2)
+		else:
+			check_eq(screen(), FlowRules.Screen.LEVEL_SELECT, "click on %s %s does nothing" % [state, ids[i]])
+			check_true(select.call("is_flashing"), "%s note pulses" % ids[i])
+			check_eq(level(), null, "no level for %s" % ids[i])

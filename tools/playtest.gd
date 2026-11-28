@@ -100,9 +100,12 @@ func _run() -> void:
 	main.call("show_screen", 3, 1)  # settings
 	await _frames(10)
 	await _shot("settings")
-	var levels: Array = root.get_node("Progress").call("campaign").call("ids")
+	var campaign = root.get_node("Progress").call("campaign")
+	var levels: Array = campaign.call("ids")
 	var played: Array = []
 	for id in levels:
+		if not campaign.call("entry", id)["available"]:
+			continue
 		if only.is_empty() or only.any(func(o): return id.begins_with(o)):
 			await _play(id)
 			played.append(id)

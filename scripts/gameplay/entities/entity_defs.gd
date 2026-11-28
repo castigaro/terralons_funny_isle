@@ -17,6 +17,13 @@ const ANIMAL_FIELDS := {
 	"lure_radius": "number", "follow_distance": "number", "herdable": "bool", "swims": "bool",
 	"carry_weight": "number", "pitch": "number", "name_key": "key",
 }
+## Optional animal fields (BI-28): the gait and the pinch block with its bounds.
+const ANIMAL_OPTIONAL := ["gait", "pinch"]
+const GAITS := ["normal", "sideways"]
+const PINCH_KEYS := ["cooldown_s", "slow_factor", "slow_seconds", "hop_s"]
+const PINCH_MAX_SLOW_SECONDS := 1.5  # balance-exempt: validation bound of the brief
+const PINCH_HOP_MIN := 0.2  # balance-exempt: validation bound
+const PINCH_HOP_MAX := 0.4  # balance-exempt: validation bound
 const ITEM_FIELDS := {
 	"sprite": "sprite", "sprite_scale": "number", "carry_weight": "number", "wearable": "bool", "swims": "bool",
 	"name_key": "key",
@@ -57,7 +64,7 @@ static func parse(animals_data: Variant, items_data: Variant, ctx: Dictionary) -
 		var path := "animals.json: animals.%s" % kind
 		if item_kinds.has(kind):
 			errors.append("%s: kind %s is both an animal and an item" % [path, kind])
-		if not _check_entry(entry, ANIMAL_FIELDS, path, item_kinds, ctx, errors):
+		if not _check_entry(entry, ANIMAL_FIELDS, path, item_kinds, ctx, errors, ANIMAL_OPTIONAL):
 			continue
 		if ent.has("bonk_seconds") and ent.has("reaction_max_seconds") and _is_number(entry.get("panic_duration")):
 			if float(ent["bonk_seconds"]) + float(entry["panic_duration"]) > float(ent["reaction_max_seconds"]):
@@ -153,8 +160,37 @@ static func _section(data: Variant, key: String, fname: String, errors: Array) -
 	return out
 
 
+static func _check_optional(entry: Dictionary, path: String, errors: Array) -> void:
+	if entry.has("gait") and not GAITS.has(entry["gait"]):
+		errors.append("%s.gait: must be one of %s" % [path, ", ".join(GAITS)])
+	if not entry.has("pinch"):
+		return
+	var block: Variant = entry["pinch"]
+	if not block is Dictionary:
+		errors.append("%s.pinch: must be an object" % path)
+		return
+	for key in block:
+		if not PINCH_KEYS.has(key):
+			errors.append("%s.pinch.%s: unknown field" % [path, key])
+	var complete := true
+	for key in PINCH_KEYS:
+		if not _is_number(block.get(key)):
+			errors.append("%s.pinch.%s: must be a number" % [path, key])
+			complete = false
+	if not complete:
+		return
+	if not float(block["cooldown_s"]) > 0.0:
+		errors.append("%s.pinch.cooldown_s: must be > 0" % path)
+	if not (float(block["slow_factor"]) > 0.0 and float(block["slow_factor"]) < 1.0):
+		errors.append("%s.pinch.slow_factor: must lie between 0 and 1" % path)
+	if not (float(block["slow_seconds"]) > 0.0 and float(block["slow_seconds"]) <= PINCH_MAX_SLOW_SECONDS):
+		errors.append("%s.pinch.slow_seconds: must lie in (0, 1.5]" % path)
+	if float(block["hop_s"]) < PINCH_HOP_MIN or float(block["hop_s"]) > PINCH_HOP_MAX:
+		errors.append("%s.pinch.hop_s: must lie in 0.2..0.4" % path)
+
+
 static func _check_entry(entry: Variant, fields: Dictionary, path: String, item_kinds: Dictionary, ctx: Dictionary,
-		errors: Array) -> bool:
+		errors: Array, optional: Array = []) -> bool:
 	if not entry is Dictionary:
 		errors.append("%s: must be an object" % path)
 		return false
@@ -163,8 +199,10 @@ static func _check_entry(entry: Variant, fields: Dictionary, path: String, item_
 		if not entry.has(key):
 			errors.append("%s.%s: missing" % [path, key])
 	for key in entry:
-		if not fields.has(key):
+		if not fields.has(key) and not optional.has(key):
 			errors.append("%s.%s: unknown field" % [path, key])
+	if not optional.is_empty():
+		_check_optional(entry, path, errors)
 	var messages: Dictionary = ctx.get("messages", {})
 	var castaway: Dictionary = ctx.get("castaway", {})
 	for key in fields:

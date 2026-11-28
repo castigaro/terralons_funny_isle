@@ -1,0 +1,135 @@
+{
+	"format_version": 1,
+	"id": "l6_mangrove_marsh",
+	"title_key": "level.l6_mangrove_marsh.title",
+	"theme": "mangrove_marsh",
+	"music": "level_2",
+	"seed": 6606,
+	"timer_seconds": 260,
+	"notes": "Default allocation (BI-28): the new crab pinches the castaway when he touches it uncarried; required – three crabs into the tide pool, two frogs onto the lily pads, the goat onto the boardwalk; optional – the hat on a crab, one coconut to the monkey; events – a marsh shower that scatters the crabs, a mud slick across the middle lane, then the parrot steals the hat while the monkey throws coconuts (the last two overlap). Workload 8 units in 260 s (32.5 s per unit).",
+	"tasks": [
+		{
+			"id": "crabs_to_tide_pool",
+			"required": true,
+			"title_key": "level.l6_mangrove_marsh.crabs_to_tide_pool.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "crab",
+					"zone": "tide_pool",
+					"count": 3
+				}
+			],
+			"hint_key": "level.l6_mangrove_marsh.crabs_to_tide_pool.hint",
+			"fail_key": "level.l6_mangrove_marsh.crabs_to_tide_pool.fail"
+		},
+		{
+			"id": "frogs_to_lily_pads",
+			"required": true,
+			"title_key": "level.l6_mangrove_marsh.frogs_to_lily_pads.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "frog",
+					"zone": "lily_pads",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l6_mangrove_marsh.frogs_to_lily_pads.hint",
+			"fail_key": "level.l6_mangrove_marsh.frogs_to_lily_pads.fail"
+		},
+		{
+			"id": "goat_to_boardwalk",
+			"required": true,
+			"title_key": "level.l6_mangrove_marsh.goat_to_boardwalk.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "goat",
+					"zone": "boardwalk"
+				}
+			],
+			"hint_key": "level.l6_mangrove_marsh.goat_to_boardwalk.hint",
+			"fail_key": "level.l6_mangrove_marsh.goat_to_boardwalk.fail"
+		},
+		{
+			"id": "hat_on_crab",
+			"required": false,
+			"title_key": "level.l6_mangrove_marsh.hat_on_crab.title",
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "crab"
+				}
+			],
+			"hint_key": "level.l6_mangrove_marsh.hat_on_crab.hint",
+			"fail_key": "level.l6_mangrove_marsh.hat_on_crab.fail"
+		},
+		{
+			"id": "coconut_to_monkey",
+			"required": false,
+			"title_key": "level.l6_mangrove_marsh.coconut_to_monkey.title",
+			"conditions": [
+				{
+					"type": "delivered_to",
+					"entity": "coconut",
+					"target": "monkey"
+				}
+			],
+			"hint_key": "level.l6_mangrove_marsh.coconut_to_monkey.hint",
+			"fail_key": "level.l6_mangrove_marsh.coconut_to_monkey.fail"
+		}
+	],
+	"events": [
+		{
+			"id": "marsh_shower",
+			"type": "rain_panic",
+			"window": [
+				18,
+				24
+			],
+			"duration_s": 8,
+			"params": {
+				"kind": "crab"
+			}
+		},
+		{
+			"id": "mud_slick",
+			"type": "mud_trail",
+			"window": [
+				45,
+				60
+			],
+			"duration_s": 12,
+			"params": {
+				"zone": "mud_lane"
+			}
+		},
+		{
+			"id": "parrot_raid",
+			"type": "parrot_steal_hat",
+			"window": [
+				80,
+				86
+			],
+			"duration_s": 6,
+			"params": {
+				"flee_zone": "parrot_flee"
+			}
+		},
+		{
+			"id": "root_volley",
+			"type": "coconut_throw",
+			"window": [
+				83,
+				85
+			],
+			"duration_s": 4,
+			"params": {
+				"thrower_zone": "monkey_ledge",
+				"throws": 3
+			}
+		}
+	]
+}

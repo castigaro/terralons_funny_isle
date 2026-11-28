@@ -1,10 +1,14 @@
 extends "res://tests/support/flow_case.gd"
 ## No clipped, trimmed, off-screen or overlapping menu text in English and German at 1280x720 and 1920x1080:
-## title, level select (five tiles with long titles, stars, best time, Locked, Coming soon), settings (from the title
-## with the toast, with the open reset dialog and from pause), pause, intro card (most tasks with long texts), result
-## (loss with many missing tasks), credits and controls (over the title and dimmed over a level).
+## title, level select (ten tiles with long titles, a two-line German title, stars, best time 59:59, Locked, Coming
+## soon), settings (from the title with the toast, with the open reset dialog and from pause), pause, intro card (most
+## tasks with long texts), result (loss with many missing tasks), credits and controls (over the title and dimmed over a
+## level). The game stretches canvas items from the 1920x1080 base (project.godot), so every screen is laid out at the
+## base size; the 1280x720 entry checks the same geometry at the 2/3 scale and that every text still renders at least at
+## the readable size there (font_size_min scaled the same way).
 
 const ClipCheck := preload("res://tests/support/clip_check.gd")
+const BASE := Vector2(1920, 1080)
 const SIZES := [Vector2(1280, 720), Vector2(1920, 1080)]
 const SCENES := {
 	"title": "res://scenes/ui/menus/title.tscn",
@@ -50,29 +54,49 @@ func _fill(screen_name: String, node: MenuScreen) -> void:
 			node.overflow_sample()
 
 
+## Text controls whose font renders below the readable size when the base layout is scaled to size.
+func _small_fonts(node: Node, scale: float, where: String, errors: Array[String]) -> void:
+	if (node is Label or node is Button) and (node as Control).is_visible_in_tree() and String(node.get("text")) != "":
+		var fs := (node as Control).get_theme_font_size("font_size")
+		var floor_px := Balance.get_float("flow", "font_size_min") * scale
+		if fs * scale + 0.01 < floor_px:
+			errors.append("%s %s: font %d px renders at %.1f px, below %.1f px" % [where, node.get_path(), fs,
+					fs * scale, floor_px])
+	for child in node.get_children():
+		_small_fonts(child, scale, where, errors)
+
+
 func test_no_clipped_text() -> void:
 	use_data_dir("overflow")
 	install_fixture_translations()
-	Progress.use_campaign("res://tests/fixtures/flow/campaign_five.json")
-	Progress.model().record_win(SAMPLE, 3, 599.0)
+	Progress.use_campaign("res://tests/fixtures/flow/campaign_ten.json")
+	Progress.model().record_win(SAMPLE, 3, 3599.0)
 	Progress.model().record_win(SMALL, 1, 61.0)
+	Progress.model().record_win("third_level", 2, 599.0)
+	Progress.model().record_win("fourth_level", 3, 59.0)
+	Progress.model().record_win("fifth_level", 2, 120.0)
 	var errors: Array[String] = []
 	for locale in ["en", "de"]:
 		I18n.set_locale(locale)
 		for size in SIZES:
 			for screen_name in SCENES:
 				var host := Control.new()
-				host.size = size
+				host.size = BASE
 				add_node(host)
 				var node := (load(SCENES[screen_name]) as PackedScene).instantiate() as MenuScreen
 				host.add_child(node)
 				await frames(1)
 				_fill(screen_name, node)
 				await frames(2)
-				errors.append_array(ClipCheck.check_tree(node, "%s@%dx%d" % [screen_name, size.x, size.y], locale,
-						Rect2(host.global_position, size)))
+				var where := "%s@%dx%d" % [screen_name, size.x, size.y]
+				errors.append_array(ClipCheck.check_tree(node, where, locale, Rect2(host.global_position, BASE)))
+				_small_fonts(node, size.y / BASE.y, "%s [%s]" % [where, locale], errors)
+				if screen_name == "level_select":
+					check_eq(node.find_children("*", "ScrollContainer", true, false), [], "%s scrolls nothing" % where)
+					check_eq((node.get("tiles") as Dictionary).size(), 10, "%s shows ten tiles" % where)
 				host.queue_free()
 				await frames(1)
+	I18n.set_locale("en")
 	check_eq(errors, [] as Array[String], "clip problems")
 
 

@@ -5,6 +5,11 @@
 		{"id": "l2_farm_meadow"},
 		{"id": "l3_jungle"},
 		{"id": "l4_lagoon"},
-		{"id": "l5_volcano_cliffs"}
+		{"id": "l5_volcano_cliffs"},
+		{"id": "l6_mangrove_marsh"},
+		{"id": "l7_shipwreck_cove"},
+		{"id": "l8_bamboo_hot_springs"},
+		{"id": "l9_crystal_caves"},
+		{"id": "l10_sky_temple_ruins"}
 	]
 }

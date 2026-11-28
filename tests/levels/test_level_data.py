@@ -13,7 +13,7 @@ import common  # noqa: E402
 REPO = common.REPO
 LEVELS = REPO / "data" / "levels"
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-CAMPAIGN_ID_RE = re.compile(r"^l([1-9])_[a-z0-9_]+$")
+CAMPAIGN_ID_RE = re.compile(r"^l([1-9]|10)_[a-z0-9_]+$")
 
 
 def load(name):
@@ -24,7 +24,8 @@ def rules():
     return json.loads((REPO / "data" / "balance" / "rules.json").read_text(encoding="utf-8"))
 
 
-LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"]
+LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh"]
+CAMPAIGN_IDS = LEVEL_IDS + ["l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
 
 
 def _has(task, cond_type, **fields):
@@ -172,6 +173,28 @@ class LevelDataTest(unittest.TestCase):
                     overlapping.append((a["id"], b["id"]))
         self.assertTrue(overlapping, "no event pair overlaps for every draw")
 
+    def test_mangrove_allocation(self):
+        l6 = load("l6_mangrove_marsh")
+        tasks = l6["tasks"]
+        self.assertEqual(len(tasks), 5)
+        self.assertGreaterEqual(sum(1 for t in tasks if t["required"]), 3)
+        self.assertGreaterEqual(sum(1 for t in tasks if not t["required"]), 1)
+        self.assertTrue(any(t["required"] and _has(t, "in_zone", entity="crab") for t in tasks), "a required crab task")
+        known = {e["type"] for lv in LEVEL_IDS[:5] for e in load(lv)["events"]}
+        self.assertGreaterEqual(len(l6["events"]), 3)
+        for event in l6["events"]:
+            self.assertIn(event["type"], known, event["id"])
+        self.assertTrue(180 <= l6["timer_seconds"] <= 300)
+        self.assertEqual(l6["theme"], "mangrove_marsh")
+
+    def test_l6_ramps_over_l5(self):
+        l5, l6 = load("l5_volcano_cliffs"), load("l6_mangrove_marsh")
+        required = lambda lv: sum(1 for t in lv["tasks"] if t["required"])  # noqa: E731
+        density = lambda lv: len(lv["events"]) / lv["timer_seconds"]  # noqa: E731
+        self.assertTrue(len(l6["tasks"]) > len(l5["tasks"]) or required(l6) > required(l5)
+                        or density(l6) > density(l5))
+        self.assertGreater(workload(l6), workload(l5))
+
     def test_every_level_rules(self):
         r = rules()
         for level_id in LEVEL_IDS:
@@ -210,12 +233,12 @@ class LevelDataTest(unittest.TestCase):
         self.assertGreater(len(levels[4]["tasks"]), len(levels[0]["tasks"]))
         self.assertGreater(len(levels[4]["events"]), len(levels[0]["events"]))
         per_unit = [lv["timer_seconds"] / workload(lv) for lv in levels]
-        for i in range(2, 5):
+        for i in range(2, len(levels)):
             self.assertLessEqual(per_unit[i], per_unit[i - 1] + 1e-9, LEVEL_IDS[i])
             self.assertLessEqual(per_unit[i], 42.0, LEVEL_IDS[i])
         first = [min(e["window"][0] for e in lv["events"]) for lv in levels]
-        self.assertLessEqual(first[3], first[0])
-        self.assertLessEqual(first[4], first[0])
+        for i in range(3, len(levels)):
+            self.assertLessEqual(first[i], first[0], LEVEL_IDS[i])
 
     def test_impact_fits_duration(self):
         cfg = balance("events")
@@ -294,8 +317,11 @@ class CampaignDataTest(unittest.TestCase):
             with self.subTest(level=path.stem):
                 self.assertIn(path.stem, self.ids)
 
+    def test_ten_levels_in_order(self):
+        self.assertEqual(self.ids, CAMPAIGN_IDS)
+
     def test_ids_carry_their_position(self):
-        self.assertEqual(len(self.ids), 5)
+        self.assertEqual(len(self.ids), 10)
         for position, level_id in enumerate(self.ids, start=1):
             with self.subTest(id=level_id):
                 match = CAMPAIGN_ID_RE.match(level_id)

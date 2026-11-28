@@ -26,13 +26,24 @@
 		"lava_hot": "#ff6a1a",
 		"lava_core": "#ffd23f",
 		"volcano_outline": "#f3e3cc",
-		"volcano_shadow_tint": "#4d4040"
+		"volcano_shadow_tint": "#4d4040",
+		"mangrove_water": "#3f4a24",
+		"mangrove_mud_low": "#3a2a1c",
+		"mangrove_mud_high": "#8a7048",
+		"mangrove_moss": "#6f8a3a",
+		"mangrove_shallows": "#66754c",
+		"pinch_tint": "#ffd0c4"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
 			"outline_color_key": "volcano_outline",
 			"halo_color_key": "volcano_outline",
 			"shadow_tint_key": "volcano_shadow_tint"
+		},
+		"l6_mangrove_marsh": {
+			"water_tint_key": "mangrove_water",
+			"water_tint_mix": 0.86,
+			"water_highlight_alpha": 0.06
 		}
 	},
 	"water_tint": "water",
@@ -62,6 +73,7 @@
 		"assets/graphics/pirate-pack-derived/",
 		"assets/graphics/theme-derived/",
 		"assets/graphics/topdown-characters/",
-		"assets/graphics/animals/PNG/Round (outline)/"
+		"assets/graphics/animals/PNG/Round (outline)/",
+		"assets/graphics/mangrove-derived/"
 	]
 }

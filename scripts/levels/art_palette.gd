@@ -6,6 +6,8 @@ const PATH := "res://data/art/palette.json"
 const REQUIRED_COLORS := ["sand", "grass", "water", "water_deep", "foliage", "outline", "ui_panel", "ui_text",
 		"ui_accent", "shadow", "zone_marker"]
 const FALLBACK_COLOR := "#ff00ff"
+## Level override keys that hold a number in 0..1 instead of a palette colour name.
+const NUMBER_OVERRIDES := ["water_tint_mix", "water_highlight_alpha"]
 const OUTLINE_SHADER := preload("res://scenes/levels/art/outline.gdshader")
 
 static var _cache: Dictionary = {}
@@ -61,7 +63,13 @@ static func validate(palette: Dictionary) -> Array:
 				errors.append("level_overrides.%s: must be an object" % level_id)
 				continue
 			for key in block:
-				if not colors.has(str(block[key])):
+				if key in NUMBER_OVERRIDES:
+					var value: Variant = block[key]
+					if not (value is float or value is int) or float(value) < 0.0 or float(value) > 1.0:
+						errors.append("level_overrides.%s.%s: must be a number in 0..1" % [level_id, key])
+				elif not String(key).ends_with("_key"):
+					errors.append("level_overrides.%s.%s: unknown override" % [level_id, key])
+				elif not colors.has(str(block[key])):
 					errors.append("level_overrides.%s.%s: must name a palette colour" % [level_id, key])
 	return errors
 
@@ -122,6 +130,28 @@ static func apply_to(material: Material) -> void:
 		var hl := Color.html(str(data().get("highlight", "#ffffff")))
 		hl.a = float(data().get("highlight_alpha", hl.a))
 		material.set_shader_parameter("highlight", hl)
+
+
+## Applies the palette to the water backdrop material of a level and returns the material to assign. When the level
+## that owns node overrides the water (level_overrides water_tint_key, water_tint_mix, water_highlight_alpha), the
+## shared material is duplicated first so the override never leaks into other levels or the menu island.
+static func apply_level_water(material: Material, node: Node) -> Material:
+	apply_to(material)
+	if not material is ShaderMaterial:
+		return material
+	var block: Variant = data().get("level_overrides", {}).get(level_id_of(node), {})
+	if not block is Dictionary or not ((block as Dictionary).has("water_tint_key") 			or (block as Dictionary).has("water_tint_mix") or (block as Dictionary).has("water_highlight_alpha")):
+		return material
+	var own := material.duplicate() as ShaderMaterial
+	if (block as Dictionary).has("water_tint_key"):
+		own.set_shader_parameter("water_tint", color(str(block["water_tint_key"])))
+	if (block as Dictionary).has("water_tint_mix"):
+		own.set_shader_parameter("tint_mix", float(block["water_tint_mix"]))
+	if (block as Dictionary).has("water_highlight_alpha"):
+		var hl := own.get_shader_parameter("highlight") as Color
+		hl.a = float(block["water_highlight_alpha"])
+		own.set_shader_parameter("highlight", hl)
+	return own
 
 
 ## Gives a sprite the outline shader when its texture comes from an outlined pack (3 px on screen at any scale);

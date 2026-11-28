@@ -95,6 +95,13 @@
 			"volume_db": 0.0,
 			"pitch": 0.8
 		},
+		"pinch": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/metalClick.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 1.0
+		},
 		"animal_flee": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/pluck_001.ogg",
@@ -249,7 +256,8 @@
 		"monkey": 1.1,
 		"parrot": 1.5,
 		"penguin": 1.0,
-		"frog": 1.3
+		"frog": 1.3,
+		"crab": 1.3
 	},
 	"signals": {
 		"castaway_step": {
@@ -277,6 +285,9 @@
 		},
 		"castaway_dizzy_started": {
 			"default": "dizzy"
+		},
+		"castaway_pinched": {
+			"default": "pinch"
 		},
 		"animal_fled": {
 			"default": "animal_flee"

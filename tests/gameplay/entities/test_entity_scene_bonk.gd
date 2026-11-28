@@ -16,6 +16,11 @@ func test_coconut_bonks_every_animal_kind() -> void:
 	await build(null, ["coconut"])
 	for kind in EntityDefs.animal_kinds():
 		var a := animal(kind)
+		# The other animals stand still at home, so none wanders into the coconut's path.
+		for other in EntityDefs.animal_kinds():
+			if other != kind:
+				place(animal(other), arena.ANIMAL_HOMES[other])
+				_hold_still(animal(other))
 		place(a, SPOT)
 		_hold_still(a)
 		await physics_frames(1)

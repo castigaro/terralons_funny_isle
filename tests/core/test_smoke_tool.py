@@ -194,6 +194,24 @@ class FixtureDataTest(unittest.TestCase):
         cfg = json.loads(fixture("smoke.json"))
         self.assertIn(cfg["perf_level"], smoke.campaign_ids())
 
+    def test_campaign_ids_skip_unbuilt_levels(self):
+        import tempfile
+        base = common.TESTDATA / "unit_smoke"
+        base.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="campaign_", dir=str(base)))
+        (root / "data").mkdir()
+        (root / "scenes" / "levels").mkdir(parents=True)
+        ids = ["l1_a", "l2_b", "l3_c"]
+        (root / "data" / "campaign.json").write_text(json.dumps({"levels": [{"id": i} for i in ids]}), encoding="utf-8")
+        for built in ("l1_a", "l3_c"):
+            (root / "scenes" / "levels" / ("%s.tscn" % built)).write_text("", encoding="utf-8")
+        self.assertEqual(smoke.campaign_ids(root), ["l1_a", "l3_c"])
+
+    def test_real_campaign_ids_are_the_built_levels(self):
+        ids = smoke.campaign_ids()
+        self.assertEqual(ids[:5], ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"])
+        self.assertNotIn("l10_sky_temple_ruins", ids)
+
     def test_overlong_fixture(self):
         data = json.loads(fixture("overlong_de.json"))
         self.assertGreater(len(data["text"]), 120)

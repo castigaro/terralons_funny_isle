@@ -28,7 +28,8 @@ Only move, dash and interact are handled by the castaway; pause, restart, hint a
 - One carry slot: a second grab is impossible because interact throws or uses while carrying. There is no inventory and no recipe data.
 - Throw: towards `throw_range` in the facing direction; an accepting target within `throw_aim_tolerance_degrees` of the facing and within range is aimed at directly. The flight (`ThrowFlight`) takes `throw_flight_time`, rises to `throw_arc_height` with a shrinking ground shadow, flies over water, stops `throw_wall_pad` in front of solid objects and bounds and lands with squash and stretch. Presses during the short throw pose (`throw_pose_seconds`) are dropped.
 - Hit: `Castaway.bonk(cause, from_direction)` knocks the castaway `knockback_distance` towards `from_direction`, drops the carried thing at its feet and makes it dizzy for `dizzy_seconds` (stars, `bonked` signal as BONK popup hook). All input is ignored while dizzy; afterwards the castaway is immune for `dizzy_immunity_seconds`. There is no health value.
-- Restart: `Castaway.reset_to(spawn_position, facing)` clears carry, dash, cooldown, dizzy, immunity, velocity, pose and tweens.
+- Pinch: `Castaway.pinch(cause, params)` (an animal with a `pinch` block): the castaway hops (`hop_s`, `pinch_hop_height`), gets a light tint and walks at `slow_factor` of its speed for `slow_seconds` (at most `pinch_max_seconds` 1.5); dash, grab, throw and the carried thing stay unaffected. Ignored while dashing, dizzy, immune or already slowed, so pinches never stack. Emits `fx_anchor_node("castaway", self)` and `castaway_pinched(cause)`.
+- Restart: `Castaway.reset_to(spawn_position, facing)` clears carry, dash, cooldown, dizzy, immunity, slowdown, velocity, pose and tweens.
 - All timers use the physics delta, so a paused tree freezes dash, cooldown, dizzy and throw flights.
 
 Every tuning number lives in `data/balance/castaway.json` (namespace `castaway`).
@@ -45,7 +46,7 @@ Duck-typed, because animals and items use different base classes:
 
 The castaway joins group `castaway` (used by the entity registry). Animal and item signals are listed in `docs/entities.md`.
 
-`castaway_dashed(position, direction)`, `castaway_step(position, surface)` every `step_interval` while running, `object_grabbed(kind)`, `object_used(kind, target_kind)`, `object_thrown(kind)`, `object_landed(kind, position, surface)`, `object_bonked("castaway", cause)`, `castaway_dizzy_started(cause)`, `castaway_dizzy_ended()`, `interact_verb_changed(verb, target_kind)`. Right before `object_grabbed` it emits `fx_anchor_node(kind, thing)`, before `object_used` `fx_anchor_node(target_kind, target)` and before `object_thrown` and `object_bonked` `fx_anchor_node("castaway", self)` (feedback position, `docs/feedback.md`). `fx_squash` and `fx_recoil` on the castaway add a feedback squash and recoil on top of its own dash stretch and throw punch.
+`castaway_dashed(position, direction)`, `castaway_step(position, surface)` every `step_interval` while running, `object_grabbed(kind)`, `object_used(kind, target_kind)`, `object_thrown(kind)`, `object_landed(kind, position, surface)`, `object_bonked("castaway", cause)`, `castaway_dizzy_started(cause)`, `castaway_dizzy_ended()`, `castaway_pinched(cause)`, `interact_verb_changed(verb, target_kind)`. Right before `object_grabbed` it emits `fx_anchor_node(kind, thing)`, before `object_used` `fx_anchor_node(target_kind, target)` and before `object_thrown` and `object_bonked` `fx_anchor_node("castaway", self)` (feedback position, `docs/feedback.md`). `fx_squash` and `fx_recoil` on the castaway add a feedback squash and recoil on top of its own dash stretch and throw punch.
 
 ## Physics layers
 

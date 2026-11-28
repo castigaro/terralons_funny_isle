@@ -58,6 +58,19 @@ const PLANS := {
 					"target": "Actors/ShelterGate"},
 		],
 	},
+	"l6_mangrove_marsh": {
+		"scene": "res://scenes/levels/l6_mangrove_marsh.tscn",
+		"json": "res://data/levels/l6_mangrove_marsh.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_crab", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Crab1/WearTarget"},
+			{"task": "coconut_to_monkey", "kinds": ["coconut"], "skip_zone": "",
+					"target": "Actors/Monkey1/DeliveryTarget"},
+			{"task": "crabs_to_tide_pool", "kinds": ["crab"], "skip_zone": "tide_pool", "target": "Actors/TidePoolGate"},
+			{"task": "frogs_to_lily_pads", "kinds": ["frog"], "skip_zone": "lily_pads", "target": "Actors/LilyPadJetty"},
+			{"task": "goat_to_boardwalk", "kinds": ["goat"], "skip_zone": "boardwalk", "target": "Actors/BoardwalkGate"},
+		],
+	},
 }
 
 
