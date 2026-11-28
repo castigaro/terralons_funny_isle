@@ -580,8 +580,11 @@ func _show_cue(key: String, icon: String, priority: bool, args: Dictionary = {},
 
 
 ## An event cue with format args and an icon turned by icon_rotation (BI-32: the wind direction chip, the compass
-## word carries the direction, the arrow only repeats it). Returns false when the throttle blocked it.
+## word carries the direction, the arrow only repeats it). It never cuts off a visible event warning cue. Returns false
+## when it was not shown.
 func show_event_cue(key: String, args: Dictionary, icon: String, icon_rotation: float, priority: bool) -> bool:
+	if _cue_panel.visible and _cue_key.begins_with(WARN_KEY_PREFIX):
+		return false
 	var shown := _show_cue(key, icon, priority, args, icon_rotation)
 	if shown:
 		_event_cue_key = key

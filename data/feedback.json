@@ -770,19 +770,21 @@
 					"effect": "emote",
 					"asset": "res://assets/graphics/emotes/PNG/Vector/Style 1/emote_exclamation.png",
 					"strength": "normal",
-					"anchor": "follow"
+					"anchor": "event_zone"
 				},
 				{
 					"effect": "popup",
 					"word": "fx.uhoh",
-					"strength": "normal"
+					"strength": "normal",
+					"anchor": "event_zone"
 				}
 			],
 			"start": [
 				{
 					"effect": "popup",
 					"word": "fx.whoosh",
-					"strength": "normal"
+					"strength": "normal",
+					"anchor": "event_zone"
 				}
 			]
 		}

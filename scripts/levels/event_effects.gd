@@ -1150,6 +1150,7 @@ func _step_wind(delta: float) -> void:
 		if String(w["phase"]) == WindGust.PHASE_PUSH and delta > 0.0:
 			var gust: Dictionary = w["plan"][int(w["index"])]
 			push_entities((gust["dir"] as Vector2) * float(_cfg.get("wind_drift_speed", 0.0)) * delta)
+		_keep_wind_cue(w)
 
 
 func _enter_wind_phase(w: Dictionary, phase: String, index: int) -> void:
@@ -1183,6 +1184,20 @@ func _enter_wind_phase(w: Dictionary, phase: String, index: int) -> void:
 	_aim_particles(leaves, Vector2.ZERO, 0.0, false)
 	_aim_particles(swirl, Vector2.ZERO, 0.0, false)
 	_calm_if_still()
+
+
+## Shows the wind chip again once a cue that blocked it (another event's warning) has gone.
+func _keep_wind_cue(w: Dictionary) -> void:
+	var phase := String(w["phase"])
+	if phase != WindGust.PHASE_WARNING and phase != WindGust.PHASE_PUSH:
+		return
+	var hud := _level.hud() if _level != null else null
+	if hud == null or hud.current_cue_key() != "":
+		return
+	var gust: Dictionary = w["plan"][int(w["index"])]
+	var args := {"dir": {"key": WIND_DIR_KEY % String(gust["dir_name"])}}
+	hud.show_event_cue(WIND_GUST_KEY if phase == WindGust.PHASE_PUSH else WIND_WARNING_KEY, args, WIND_ARROW,
+			(gust["dir"] as Vector2).angle(), false)
 
 
 func _aim_particles(p: CPUParticles2D, dir: Vector2, speed: float, on: bool) -> void:
