@@ -47,6 +47,18 @@ Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), op
 | 13 | BI-12 | Bot playthrough of all levels under worst-case event timing | large | clear | no | no | done in 1.0.0 |
 | 14 | BI-14 | Windowed smoke run, performance, German clip check, content review and export | large | clear | no | no | done in 1.0.0 |
 
+## Fix round 1.3.0
+
+Version stays 1.3.0 by the release goal (no tag exists yet; the last tag is v1.2.1). Packages: FX-1 merges BI-32; FX-2 fixes QA-5 and BI-36 (visual); FX-3 fixes BI-35 and BI-37 (log and export check). BI-34 closes the release after the three packages.
+
+| ID | Title | Findings | Status |
+|---|---|---|---|
+| FX-1 | Commit the staged rework, merge main into feature/BI-32, L9 < L10 test and unlock link, merge | BI-32 | planned |
+| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | planned |
+| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | planned |
+
+No finding is deferred.
+
 ### BI-28 – L6 Mangrove Marsh with the crab, plus ten-level select and progression
 
 - Status: done in 1.3.0
