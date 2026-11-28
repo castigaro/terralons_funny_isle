@@ -78,3 +78,19 @@ level.l6_mangrove_marsh.hat_on_crab.fail,No crab got the hat!,Keine Krabbe hat d
 level.l6_mangrove_marsh.coconut_to_monkey.title,Coconut for monkey,Nuss für den Affen
 level.l6_mangrove_marsh.coconut_to_monkey.hint,Bring the monkey one coconut.,Bring dem Affen eine Kokosnuss.
 level.l6_mangrove_marsh.coconut_to_monkey.fail,The monkey never got its coconut!,Der Affe hat keine Kokosnuss bekommen!
+level.l7_shipwreck_cove.title,Shipwreck Cove,Wrackbucht
+level.l7_shipwreck_cove.crabs_to_rock_pool.title,Crabs to rock pool,Krabben ins Becken
+level.l7_shipwreck_cove.crabs_to_rock_pool.hint,Crabs pinch! Grab them from the front – 3 into the rock pool.,Krabben zwicken! Pack sie von vorn – 3 ins Felsbecken.
+level.l7_shipwreck_cove.crabs_to_rock_pool.fail,The crabs are still scuttling around the wreck!,Die Krabben krabbeln noch ums Wrack herum!
+level.l7_shipwreck_cove.chickens_to_hen_crate.title,Hens into the crate,Hühner in die Kiste
+level.l7_shipwreck_cove.chickens_to_hen_crate.hint,Barrels roll off the wreck – watch the rings and carry 3 chickens into the crate.,Fässer rollen vom Wrack – achte auf die Ringe und trag 3 Hühner in die Kiste.
+level.l7_shipwreck_cove.chickens_to_hen_crate.fail,"Oops, the hens are still flapping around the cove!","Ups, die Hühner flattern noch durch die Bucht!"
+level.l7_shipwreck_cove.pigs_to_galley.title,Pigs to the galley,Schweine in die Küche
+level.l7_shipwreck_cove.pigs_to_galley.hint,Pigs are heavy – carry 2 into the galley.,Schweine sind schwer – trag 2 in die Kombüse.
+level.l7_shipwreck_cove.pigs_to_galley.fail,The pigs never found the galley!,Die Schweine haben die Kombüse nie gefunden!
+level.l7_shipwreck_cove.penguin_to_lifeboat.title,Penguin to the boat,Pinguin ins Boot
+level.l7_shipwreck_cove.penguin_to_lifeboat.hint,Bring the penguin to the lifeboat.,Bring den Pinguin zum Rettungsboot.
+level.l7_shipwreck_cove.penguin_to_lifeboat.fail,The penguin missed the lifeboat!,Der Pinguin hat das Rettungsboot verpasst!
+level.l7_shipwreck_cove.hat_on_chicken.title,Hat on a chicken,Hut auf ein Huhn
+level.l7_shipwreck_cove.hat_on_chicken.hint,Put the hat on a chicken before the parrot grabs it.,"Setz einem Huhn den Hut auf, bevor der Papagei ihn klaut."
+level.l7_shipwreck_cove.hat_on_chicken.fail,"Oops, a barrel or the parrot got the hat first!","Ups, ein Fass oder der Papagei war schneller beim Hut!"

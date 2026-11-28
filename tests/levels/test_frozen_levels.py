@@ -32,6 +32,15 @@ FROZEN_SHA256 = {
     "scenes/levels/layouts/l5_volcano_cliffs.layout.txt": "4fca9e87c48a26f8eca7fcdad47c887971b28df8bc4ae5448b37e1742887f690",
 }
 
+# L6 frozen at 11c091e (BI-28 merged): computed once from `git show 11c091e:<path>`; later items must not change L6.
+FROZEN_L6_SHA256 = {
+    "data/levels/l6_mangrove_marsh.json": "29a6851dc68775df3ed4bdaaff8733fdec1858e45f9dec336661475da93e00d5",
+    "scenes/levels/l6_mangrove_marsh.tscn": "93ad87f5c2174b6bd235822e55e3a709d417851177d6c07560e1c4bc667536ba",
+    "scenes/levels/layouts/l6_mangrove_marsh.layout.txt": "e9dc4e6647bb7a9d6a2f0f00197e51c3bfa7d9049947d225d71840ab16ba90cf",
+    "scenes/levels/decor/l6_mangrove_decor.tscn": "0ad7e138ce222ba4ad149ad522fa2290847708189937f68c9477d48926dc2326",
+    "scenes/levels/art/mangrove_ground_material.tres": "bc8d9d7909632757b168325960bcb4d5743a0c1e9388e160cd9a34014c599be5",
+}
+
 
 class FrozenLevelsTest(unittest.TestCase):
     def test_frozen_files_unchanged(self):
@@ -41,6 +50,14 @@ class FrozenLevelsTest(unittest.TestCase):
                 self.assertTrue(path.is_file(), "%s is missing" % rel)
                 actual = hashlib.sha256(path.read_bytes()).hexdigest()
                 self.assertEqual(actual, expected, "%s differs from 1461ff5" % rel)
+
+    def test_l6_unchanged_since_11c091e(self):
+        for rel, expected in FROZEN_L6_SHA256.items():
+            with self.subTest(path=rel):
+                path = common.REPO / rel
+                self.assertTrue(path.is_file(), "%s is missing" % rel)
+                actual = hashlib.sha256(path.read_bytes()).hexdigest()
+                self.assertEqual(actual, expected, "%s differs from 11c091e" % rel)
 
     def test_covers_all_five_levels(self):
         for n in range(1, 6):

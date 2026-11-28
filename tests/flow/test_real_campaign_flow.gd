@@ -8,8 +8,8 @@ const CAMPAIGN := "res://data/campaign.json"
 const REAL_LEVELS := "res://data/levels"
 const L1 := "l1_beach_camp"
 const L2 := "l2_farm_meadow"
-const LATER := ["l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh"]
-const UNBUILT := ["l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+const LATER := ["l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove"]
+const UNBUILT := ["l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
 const LevelDriver := preload("res://tests/support/level_driver.gd")
 const LIMIT_TICKS := 60 * 200
 

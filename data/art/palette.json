@@ -32,7 +32,12 @@
 		"mangrove_mud_high": "#8a7048",
 		"mangrove_moss": "#6f8a3a",
 		"mangrove_shallows": "#66754c",
-		"pinch_tint": "#ffd0c4"
+		"pinch_tint": "#ffd0c4",
+		"wet_sand_low": "#8c7a5a",
+		"wet_sand_high": "#d6c08f",
+		"wet_sand_damp": "#6f6a55",
+		"wet_sand_ripple": "#e3d3ad",
+		"shipwreck_water": "#3d7f8f"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
@@ -44,6 +49,11 @@
 			"water_tint_key": "mangrove_water",
 			"water_tint_mix": 0.86,
 			"water_highlight_alpha": 0.06
+		},
+		"l7_shipwreck_cove": {
+			"water_tint_key": "shipwreck_water",
+			"water_tint_mix": 0.6,
+			"water_highlight_alpha": 0.12
 		}
 	},
 	"water_tint": "water",
@@ -74,6 +84,7 @@
 		"assets/graphics/theme-derived/",
 		"assets/graphics/topdown-characters/",
 		"assets/graphics/animals/PNG/Round (outline)/",
-		"assets/graphics/mangrove-derived/"
+		"assets/graphics/mangrove-derived/",
+		"assets/graphics/shipwreck-derived/"
 	]
 }

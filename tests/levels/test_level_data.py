@@ -1,4 +1,4 @@
-"""Levels 1–5 follow the default allocation, the timer, workload and escalation rules and have no tutorial or level ids
+"""Levels 1–7 follow the default allocation, the timer, workload and escalation rules and have no tutorial or level ids
 in code."""
 import csv
 import json
@@ -24,8 +24,9 @@ def rules():
     return json.loads((REPO / "data" / "balance" / "rules.json").read_text(encoding="utf-8"))
 
 
-LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh"]
-CAMPAIGN_IDS = LEVEL_IDS + ["l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh",
+             "l7_shipwreck_cove"]
+CAMPAIGN_IDS = LEVEL_IDS + ["l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
 
 
 def _has(task, cond_type, **fields):
@@ -195,6 +196,42 @@ class LevelDataTest(unittest.TestCase):
                         or density(l6) > density(l5))
         self.assertGreater(workload(l6), workload(l5))
 
+    def test_shipwreck_allocation(self):
+        l7 = load("l7_shipwreck_cove")
+        tasks = self.conds(l7)
+        self.assertEqual(sorted(tasks), ["chickens_to_hen_crate", "crabs_to_rock_pool", "hat_on_chicken",
+                                         "penguin_to_lifeboat", "pigs_to_galley"])
+        self.assertEqual(tasks["crabs_to_rock_pool"][:2],
+                         (True, [{"type": "in_zone", "entity": "crab", "zone": "rock_pool", "count": 3}]))
+        self.assertEqual(tasks["hat_on_chicken"][:2], (False, [{"type": "worn", "item": "hat", "wearer": "chicken"}]))
+        barrages = [e for e in l7["events"] if e["type"] == "barrel_barrage"]
+        self.assertEqual(len(barrages), 1, "exactly one barrel barrage")
+        self.assertIn("zone", barrages[0]["params"])
+        known = {e["type"] for lv in LEVEL_IDS[:6] for e in load(lv)["events"]}
+        for event in l7["events"]:
+            if event["type"] != "barrel_barrage":
+                self.assertIn(event["type"], known, event["id"])
+        self.assertEqual((l7["theme"], l7["music"]), ("shipwreck_cove", "level_1"))
+        self.assertNotIn(l7["theme"], {load(lv)["theme"] for lv in LEVEL_IDS[:6]})
+        self.assertIn("barrel barrage", l7["notes"])
+
+    def test_l7_ramps_over_l6(self):
+        l6, l7 = load("l6_mangrove_marsh"), load("l7_shipwreck_cove")
+        required = lambda lv: sum(1 for t in lv["tasks"] if t["required"])  # noqa: E731
+        density = lambda lv: len(lv["events"]) / lv["timer_seconds"]  # noqa: E731
+        first = lambda lv: min(e["window"][0] for e in lv["events"])  # noqa: E731
+        self.assertEqual(len(l7["tasks"]), 5)
+        self.assertGreaterEqual(required(l7), 4)
+        self.assertGreater(required(l7), required(l6))
+        self.assertGreaterEqual(sum(1 for t in l7["tasks"] if not t["required"]), 1)
+        self.assertGreater(workload(l7), workload(l6))
+        self.assertLessEqual(l7["timer_seconds"] / workload(l7), l6["timer_seconds"] / workload(l6))
+        self.assertGreaterEqual(len(l7["events"]), 4)
+        self.assertGreater(density(l7), density(l6))
+        self.assertLessEqual(first(l7), 18)
+        self.assertLessEqual(first(l7), first(l6))
+        self.assertTrue(180 <= l7["timer_seconds"] <= 300)
+
     def test_every_level_rules(self):
         r = rules()
         for level_id in LEVEL_IDS:
@@ -246,11 +283,17 @@ class LevelDataTest(unittest.TestCase):
             "goat_stampede": cfg["stampede_lead_seconds"] + cfg["stampede_run_seconds"] / 2.0,
             "wave_wash": cfg["wave_sweep_seconds"] / 2.0,
         }
+        barrage = lambda e: cfg["barrage_warning_seconds"] + cfg["barrage_gap_seconds"] * (  # noqa: E731
+            e["params"].get("barrels", cfg["barrage_barrel_count"]) - 1)
+        self.assertGreaterEqual(cfg["barrage_warning_seconds"], 1.0, "at least 1 s warning before a barrel lands")
         for level_id in LEVEL_IDS:
             for event in load(level_id)["events"]:
                 if event["type"] in impact:
                     with self.subTest(event="%s.%s" % (level_id, event["id"])):
                         self.assertGreater(event["duration_s"], impact[event["type"]])
+                if event["type"] == "barrel_barrage":
+                    with self.subTest(event="%s.%s" % (level_id, event["id"])):
+                        self.assertGreater(event["duration_s"], barrage(event))
 
     def test_playtest_doc(self):
         path = REPO / "docs" / "playtest.md"
