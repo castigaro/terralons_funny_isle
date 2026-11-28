@@ -124,6 +124,7 @@ func _build_steps() -> void:
 	_add("entity_slipped", _anchored(animals["goat"], "entity_slipped", ["goat", animals["goat"].global_position]))
 	_add("event_impact", _plain("event_impact", [EVENT_MARKER_ID, "barrel_barrage", spots["sand"]]))
 	_add("event_impact:geyser_burst", _plain("event_impact", [EVENT_MARKER_ID, "geyser_burst", spots["sand"]]))
+	_add("event_impact:wind_gust", _plain("event_impact", [EVENT_MARKER_ID, "wind_gust", spots["sand"]]))
 	_add("animal_fled", _anchored(animals["chicken"], "animal_fled", ["chicken"]))
 	_add("animal_panicked", _anchored(animals["chicken"], "animal_panicked", ["chicken"]))
 	_add("animal_lured", _anchored(animals["monkey"], "animal_lured", ["monkey"]))

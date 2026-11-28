@@ -257,6 +257,15 @@ func relocate_to(pos: Vector2) -> void:
 	reset_physics_interpolation()
 
 
+## A wind gust (BI-32) pushes the free animal by offset; walls and water bodies stop it. Returns the applied offset.
+func wind_push(offset: Vector2) -> Vector2:
+	if not is_free() or offset == Vector2.ZERO:
+		return Vector2.ZERO
+	var from := global_position
+	move_and_collide(offset)
+	return global_position - from
+
+
 func reset_to_home() -> void:
 	carrier = null
 	_cancel_flight()

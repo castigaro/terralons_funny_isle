@@ -4,7 +4,7 @@
 
 **[Download for Windows (latest release)](https://github.com/castigaro/terralons_funny_isle/releases/latest)** – unpack the ZIP and start `TerralonsFunnyIsle.exe`.
 
-A hectic, single-player, keyboard-first slapstick action game for Windows (Godot 4.7.2, GDScript, offline, English and German). A castaway runs, dashes, grabs, carries and throws animals and items across nine handcrafted island levels (L1–L9; the tenth, Sky Temple Ruins, is still in development) against a 3–5 minute timer while funny tasks and slapstick events keep going wrong. Version 2 replaces the turn-based survival game of v1 with real-time action, polished CC0 art and full audio.
+A hectic, single-player, keyboard-first slapstick action game for Windows (Godot 4.7.2, GDScript, offline, English and German). A castaway runs, dashes, grabs, carries and throws animals and items across ten handcrafted island levels (L1–L10, ending in Sky Temple Ruins) against a 3–5 minute timer while funny tasks and slapstick events keep going wrong. Version 2 replaces the turn-based survival game of v1 with real-time action, polished CC0 art and full audio.
 
 ## Installation and usage
 

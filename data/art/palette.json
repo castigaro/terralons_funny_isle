@@ -55,7 +55,14 @@
 		"crystal_cyan": "#7fe8f2",
 		"crystal_violet": "#b996ff",
 		"crystal_rose": "#ff9fd0",
-		"cave_water": "#121a33"
+		"cave_water": "#121a33",
+		"temple_stone": "#d8ccae",
+		"temple_stone_dark": "#a89c80",
+		"temple_stone_light": "#eadfc2",
+		"temple_grass": "#b9c98a",
+		"temple_grass_low": "#a3b46e",
+		"temple_banner": "#b8433a",
+		"sky_sea": "#7fc4e8"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
@@ -82,6 +89,11 @@
 			"water_tint_key": "cave_water",
 			"water_tint_mix": 0.62,
 			"water_highlight_alpha": 0.16
+		},
+		"l10_sky_temple_ruins": {
+			"water_tint_key": "sky_sea",
+			"water_tint_mix": 0.7,
+			"water_highlight_alpha": 0.22
 		}
 	},
 	"water_tint": "water",
@@ -115,6 +127,7 @@
 		"assets/graphics/mangrove-derived/",
 		"assets/graphics/shipwreck-derived/",
 		"assets/graphics/bamboo-derived/",
-		"assets/graphics/crystal-derived/"
+		"assets/graphics/crystal-derived/",
+		"assets/graphics/temple-derived/"
 	]
 }

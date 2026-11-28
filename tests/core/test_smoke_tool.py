@@ -210,7 +210,9 @@ class FixtureDataTest(unittest.TestCase):
     def test_real_campaign_ids_are_the_built_levels(self):
         ids = smoke.campaign_ids()
         self.assertEqual(ids[:5], ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"])
-        self.assertNotIn("l10_sky_temple_ruins", ids)
+        self.assertIn("l10_sky_temple_ruins", ids)
+        l9_built = (common.REPO / "scenes" / "levels" / "l9_crystal_caves.tscn").exists()
+        self.assertEqual("l9_crystal_caves" in ids, l9_built)
 
     def test_overlong_fixture(self):
         data = json.loads(fixture("overlong_de.json"))

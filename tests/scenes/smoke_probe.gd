@@ -13,6 +13,7 @@ const LevelDriver := preload("res://tests/support/level_driver.gd")
 const BotPlanner := preload("res://tests/support/bot_planner.gd")
 const BotPlans := preload("res://tests/support/bot_plans.gd")
 const ActionInput := preload("res://tests/support/action_input.gd")
+const UnlockAhead := preload("res://tests/support/unlock_ahead.gd")
 const CONFIG := "res://tests/fixtures/smoke/smoke.json"
 const OVERLONG := "res://tests/fixtures/smoke/overlong_de.json"
 const MAIN_SCENE := "res://scenes/main.tscn"
@@ -127,11 +128,19 @@ func _campaign_ids() -> Array:
 	return campaign.ids().filter(func(level_id): return bool(campaign.entry(level_id)["available"]))
 
 
+## Wins every campaign level before the last built one, unbuilt ones included, so a level built ahead of an earlier
+## one (L10 before L9) is unlocked too.
 func _unlock_all() -> void:
 	Progress.reset_for_tests()
-	var ids := _campaign_ids()
-	for i in ids.size() - 1:
-		Progress.record_win(ids[i], 3, 60.0)
+	var built := _campaign_ids()
+	if not built.is_empty():
+		_unlock_through(String(built[-1]), 3, 60.0)
+
+
+## Wins every campaign level before level_id that does not open its successor yet (unbuilt ones included).
+func _unlock_through(level_id: String, stars: int, seconds: float) -> void:
+	for id in UnlockAhead.wins_needed(Progress.campaign().ids(), level_id, Progress.is_unlocked):
+		Progress.record_win(id, stars, seconds)
 
 
 func _level_json(level_id: String) -> Dictionary:
@@ -413,10 +422,7 @@ func _clip_intro(ids: Array) -> void:
 		if count > most:
 			most = count
 			best = level_id
-	var index := ids.find(best)
-	for i in index:
-		if not Progress.is_unlocked(ids[i + 1]):
-			Progress.record_win(ids[i], 1, 200.0)
+	_unlock_through(best, 1, 200.0)
 	if not _main.call("start_level_flow", best, true):
 		_fail("intro level %s did not start" % best)
 		return

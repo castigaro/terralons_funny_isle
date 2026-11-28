@@ -1,11 +1,12 @@
 extends "res://tests/support/level_case.gd"
-## watchdog: 920
+## watchdog: 1100
 ## Every event of the shipped levels is presented: a warning (EventBus event_warning, HUD warning cue for at least
 ## 2 s, feedback at the event anchor), then at the trigger an actor or overlay of EventEffects, its event sound
 ## request and a funny reaction from the feedback director. Runs with the earliest schedule so the events come quickly.
 
 const LEVELS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
-		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves"]
+		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves",
+		"l10_sky_temple_ruins"]
 const WARN_PREFIX := "hud.cue.warn."
 ## Popups and emotes rise above their anchor point.
 const RISE_PX := 160.0
@@ -26,6 +27,9 @@ func test_events_warn_animate_and_react() -> void:
 		var session := level.level_session()
 		var schedule := session.schedule()
 		var hud := level.hud()
+		# Every physics frame as [elapsed, cue key]: a warning that starts before the previous event's loop ends still
+		# counts (events less than 3 s apart, L10).
+		var cue_log: Array = []
 		for entry in schedule:
 			var event_id := String(entry["id"])
 			var warned := false
@@ -33,11 +37,15 @@ func test_events_warn_animate_and_react() -> void:
 			var presented := false
 			while session.elapsed() < float(entry["start"]) + 1.0:
 				await physics_frames(1)
-				if hud.current_cue_key() == WARN_PREFIX + String(entry["type"]):
-					cue_seconds += 1.0 / 60.0
+				cue_log.append([session.elapsed(), hud.current_cue_key()])
 				if level.event_effects().active_event_ids().has(event_id):
 					presented = presented or not level.event_effects().actor_nodes().is_empty() \
 							or not level.event_effects().overlay_nodes().is_empty()
+			var lead := Balance.get_float("rules", "event_warning_lead_seconds")
+			for frame in cue_log:
+				var t := float(frame[0])
+				if t > float(entry["start"]) - lead - 0.1 and t <= float(entry["start"]) + 1.0 						and String(frame[1]) == WARN_PREFIX + String(entry["type"]):
+					cue_seconds += 1.0 / 60.0
 			for e in events("event_warning"):
 				if e[1][0] == event_id:
 					warned = true

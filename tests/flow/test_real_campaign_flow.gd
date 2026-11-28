@@ -9,8 +9,9 @@ const REAL_LEVELS := "res://data/levels"
 const L1 := "l1_beach_camp"
 const L2 := "l2_farm_meadow"
 const LATER := ["l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove",
-		"l8_bamboo_hot_springs", "l9_crystal_caves"]
-const UNBUILT := ["l10_sky_temple_ruins"]
+		"l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+## Every campaign level is built since FX-1, so no tile shows "Coming soon".
+const UNBUILT := []
 const LevelDriver := preload("res://tests/support/level_driver.gd")
 const LIMIT_TICKS := 60 * 200
 

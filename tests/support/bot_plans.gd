@@ -116,6 +116,26 @@ const PLANS := {
 					"target": "Actors/FrostHollowGate"},
 		],
 	},
+	"l10_sky_temple_ruins": {
+		"scene": "res://scenes/levels/l10_sky_temple_ruins.tscn",
+		"json": "res://data/levels/l10_sky_temple_ruins.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_frog", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Frog1/WearTarget"},
+			{"task": "parrot_to_bell_tower", "kinds": ["parrot"], "skip_zone": "bell_tower",
+					"target": "Actors/BellTowerGate"},
+			{"task": "goats_to_column_hall", "kinds": ["goat"], "skip_zone": "column_hall",
+					"target": "Actors/ColumnHallGate"},
+			{"task": "chickens_to_bell_shrine", "kinds": ["chicken"], "skip_zone": "bell_shrine",
+					"target": "Actors/BellShrineGate"},
+			{"task": "ducks_to_reflecting_pool", "kinds": ["duck"], "skip_zone": "reflecting_pool",
+					"target": "Actors/ReflectingPoolGate"},
+			{"task": "pig_to_old_kitchen", "kinds": ["pig"], "skip_zone": "old_kitchen", "target": "Actors/OldKitchenGate"},
+			{"task": "frogs_to_lotus_basin", "kinds": ["frog"], "skip_zone": "lotus_basin",
+					"target": "Actors/LotusBasinGate"},
+			{"task": "penguins_to_sky_well", "kinds": ["penguin"], "skip_zone": "sky_well", "target": "Actors/SkyWellGate"},
+		],
+	},
 }
 
 

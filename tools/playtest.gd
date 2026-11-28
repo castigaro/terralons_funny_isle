@@ -3,6 +3,8 @@ extends SceneTree
 ## Started by tools/playtest.py; arguments after "--": --out=<dir> [--levels=l1,l3] [--every=<seconds>] [--locale=en|de]
 ## Shots carry the locale suffix; every level adds a pause menu shot, the first played level a lost result at the end.
 ## Result shots wait until the result screen accepts input and its star animation has finished.
+## A level built ahead of an earlier unbuilt one is opened by recorded wins (logged "UNLOCK AHEAD <id>"); a level
+## that cannot start or is not won fails the run with "FINISH FAILED <reasons>" and exit code 1.
 
 const RESULT_WAIT_FRAMES := 1200
 
@@ -10,6 +12,7 @@ var bot_plans: Script
 var bot_planner: Script
 var level_driver: Script
 var action_input: Script
+var unlock_ahead: Script
 
 var out := ""
 var only: Array = []
@@ -44,6 +47,7 @@ func _initialize() -> void:
 	bot_planner = load("res://tests/support/bot_planner.gd")
 	level_driver = load("res://tests/support/level_driver.gd")
 	action_input = load("res://tests/support/action_input.gd")
+	unlock_ahead = load("res://tests/support/unlock_ahead.gd")
 	bus = root.get_node("EventBus")
 	for s in ["event_triggered", "event_ended"]:
 		bus.connect(s, func(a = null): _l("  BUS %s %s" % [s, str(a)]))
@@ -100,14 +104,21 @@ func _run() -> void:
 	main.call("show_screen", 3, 1)  # settings
 	await _frames(10)
 	await _shot("settings")
-	var campaign = root.get_node("Progress").call("campaign")
+	var progress := root.get_node("Progress")
+	var campaign = progress.call("campaign")
 	var levels: Array = campaign.call("ids")
 	var played: Array = []
+	var failures: Array = []
 	for id in levels:
 		if not campaign.call("entry", id)["available"]:
 			continue
-		if only.is_empty() or only.any(func(o): return id.begins_with(o)):
-			await _play(id)
+		if unlock_ahead.call("selected", id, only):
+			for ahead in unlock_ahead.call("wins_needed", levels, id, Callable(progress, "is_unlocked")):
+				progress.call("record_win", ahead, 3, 60.0)
+				_l("UNLOCK AHEAD %s" % ahead)
+			var reason: String = await _play(id)
+			if reason != "":
+				failures.append(reason)
 			played.append(id)
 	if not played.is_empty():
 		await _lose(played[0])
@@ -118,7 +129,10 @@ func _run() -> void:
 	await _frames(20)
 	await _shot("credits")
 	_audio("credits")
-	_finish("DONE", 0)
+	if failures.is_empty():
+		_finish("DONE", 0)
+	else:
+		_finish("FAILED " + ", ".join(failures), 1)
 
 
 func _timer_seconds(id: String) -> float:
@@ -129,10 +143,11 @@ func _timer_seconds(id: String) -> float:
 	return float(data.get("timer_seconds", 0.0)) if data is Dictionary else 0.0
 
 
-func _play(id: String) -> void:
+## Plays one level with the bot; returns "" for a win, otherwise the failure reason.
+func _play(id: String) -> String:
 	if not main.call("start_level_flow", id, true):
 		_l("CANNOT START %s" % id)
-		return
+		return "cannot start %s" % id
 	await _frames(15)
 	await _shot("%s_intro" % id)
 	var card: Node = main.call("current_screen_node")
@@ -157,6 +172,7 @@ func _play(id: String) -> void:
 			next_shot += every_ms
 			await _shot("%s_t%03d" % [id, elapsed / 1000])
 	var bot_s := (Time.get_ticks_msec() - t0) / 1000.0
+	var timed_out: bool = main.call("current_screen") == 6
 	input.source = Callable()
 	input.call("release_all")
 	input.queue_free()
@@ -165,9 +181,12 @@ func _play(id: String) -> void:
 	await _shot("%s_result" % id)
 	var result: Dictionary = main.call("last_result")
 	var timer := _timer_seconds(id)
-	_l("PLAYTEST level=%s won=%s stars=%s bot_s=%.1f timer_s=%.0f time_left_s=%.1f used=%d%%" % [
+	_l("PLAYTEST level=%s won=%s stars=%s bot_s=%.1f timer_s=%.0f time_left_s=%.1f used=%d%% campaign_complete=%s" % [
 		id, str(result.get("won")), str(result.get("stars")), bot_s, timer, float(result.get("time_left", 0.0)),
-		int(round(100.0 * bot_s / timer)) if timer > 0.0 else 0])
+		int(round(100.0 * bot_s / timer)) if timer > 0.0 else 0, str(bool(result.get("campaign_complete", false)))])
+	if timed_out:
+		return "timeout %s" % id
+	return "" if bool(result.get("won", false)) else "not won %s" % id
 
 
 ## Waits until the result screen accepts input and its star animation has finished (real time, so a fast frame

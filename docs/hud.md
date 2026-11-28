@@ -44,6 +44,7 @@ H (action `hint`) or the hint button shows the hint of the first open required t
 | `event_stole` | `event_triggered` of a scheduled event whose type has `take_held` (castaway holds something), `take_worn` (castaway wears something) or `steal_wearable` (castaway wears something or holds a wearable item); a loose item stolen from the ground shows no cue (warning cue, actor, sound and popup tell it) |
 
 An `event_warning` shows the cue `hud.cue.warn.<event_type>` (exclamation icon) for `cue_seconds` (2.5 s) through the same throttle; types without a key show nothing. The warning sound stays at the trigger (BI-9).
+Event cues with a value (BI-32): `show_event_cue(key, args, icon, icon_rotation, priority)` shows a cue whose text is `I18n.t(key, args)` (nested `{key}` args, for example the compass word of the wind gust) with the icon turned by `icon_rotation` around its centre; `hide_event_cue()` hides it again while it is still the last event cue, `current_cue_args()` returns its args. The wind gust uses it with the derived arrow `assets/graphics/temple-derived/wind_arrow.png` (shaft and pointed head, east at rotation 0) turned to the wind direction.
 
 An open task whose conditions name the involved kind replaces the generic text with its `fail_key`. One cue shows at a time for `cue_seconds`; the same key within `cue_min_interval` only extends it. The funny reaction itself comes from the FeedbackDirector (BI-8).
 

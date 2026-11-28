@@ -13,6 +13,8 @@ func _level(event_type: String) -> Dictionary:
 		ev["params"] = {"lane": "north_path"}
 	elif event_type == "barrel_barrage" or event_type == "geyser_burst":
 		ev["params"] = {"zone": "yard"}
+	elif event_type == "wind_gust":
+		ev["params"] = {"gusts": 2}
 	data["events"] = [ev, {"id": "e_other", "type": "mud_trail", "window": [60, 90], "duration_s": 4}]
 	return data
 

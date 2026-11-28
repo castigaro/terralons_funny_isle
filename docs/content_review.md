@@ -33,6 +33,10 @@ The L8 event lets hot spring vents bubble behind a ring and then puff a steam co
 
 The L9 gag is the banana peel: an animal or the castaway running onto it spins twice, slides for under a second with a WHOOPS! / HUPSI! popup and a squeaky slide sound and walks on – no fall damage, no injury, no dizziness; the peel vanishes with a puff and lies at home again after 6 s. Only animals count for the task ("Only animals count." / "Nur Tiere zählen."). Crystal Caves stays fully lit (no darkness, no fog); the crystals glow with a slow pulse of two seconds or more. Texts and the derived file names (`banana_peel`, `crystal_cluster_*`, `crystal_glow`, `cave_rock_*`, `cave_floor_detail@2`) produce no deny-token hit. All seven rules still pass.
 
+## Addendum 1.3.0: wind gust and campaign end (BI-32)
+
+The L10 event lets temple banners lean and leaves drift to show where the wind blows, then a gust slides the castaway, loose animals and loose items a little along it – no lifting, no falling off the plateau, no water, no damage; walking against it still works and a dash beats it. Texts: "Wind is rising – hold on!" / "Wind kommt auf – festhalten!", "Wind blows {dir}!" / "Wind weht nach {dir}!", "Gust to the {dir}!" / "Windstoß nach {dir}!", the popup GUST! / BÖE!, hints that name the action ("Walk against the wind or dash through"), and the campaign end "You finished the campaign!" / "Kampagne geschafft!" with "All ten islands are safe – what a castaway!"; no hit for hurt, fall, blow away in a harmful sense, verletzen or abstürzen. The owl statue is a friendly guardian. Sounds reuse `event_warning` and `event_whoosh`.
+
 ## False positives of the text search
 
 The German article "die" (for example "Hut auf die Ziege") and the past tense "war" ("Der Regen war schneller!") match the English tokens die and war; both were judged harmless. Every other text produced no hit.
