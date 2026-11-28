@@ -53,6 +53,13 @@
 				"bursts": {"type": "int", "required": false}
 			},
 			"effects": ["drop_held_radius", "launch_radius"]
+		},
+		"wind_gust": {
+			"params": {
+				"direction": {"type": "string", "required": false},
+				"gusts": {"type": "int", "required": false}
+			},
+			"effects": ["wind_push"]
 		}
 	}
 }
