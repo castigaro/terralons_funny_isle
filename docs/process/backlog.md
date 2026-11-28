@@ -1,6 +1,6 @@
 # Backlog – Release 1.3.0
 
-Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 are open follow-ups outside the release scope. L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
+Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 and QA-5 are open follow-ups; BI-32 and BI-34 remain open (gap, see the run report). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
 
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
@@ -8,9 +8,10 @@ Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), op
 | 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | done in 1.3.0 |
 | 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | done in 1.3.0 |
 | 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | done in 1.3.0 |
-| 1 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | planned for 1.3.0 |
-| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | planned for 1.3.0 |
-| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | planned for 1.3.0 |
+| 1 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | done in 1.3.0 (merge afa6b17) |
+| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | open (built on feature/BI-32, not merged: process blocker after 2 rework rounds) |
+| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | open (prepared without tag: BI-32 is not merged) |
+| 1 | QA-5 | Cave shard shower draws about a hundred black rings over L9 | small | clear | no | yes | open |
 | 3 | BI-35 | No 'Cannot convert argument' warning when a launched nut is freed early | small | clear | no | no | open |
 | 4 | BI-36 | BONUS tag spacing in task rows | small | clear | no | yes | open |
 | 5 | BI-37 | Forced missing-sprite test build proves the export smoke check fails | small | clear | no | no | open |
@@ -129,7 +130,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-31 – L9 Crystal Caves with the banana peel item
 
-- Status: planned for 1.3.0
+- Status: done in 1.3.0 (merge afa6b17, one review round; criterion 6 stays with BI-32 as the item merged second)
 - Priority: 1
 - Size: large
 - Clarity: clear
@@ -149,7 +150,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-32 – L10 Sky Temple Ruins with the wind gust event – the hardest level
 
-- Status: planned for 1.3.0
+- Status: open – gap of release 1.3.0. The code on `feature/BI-32` (HEAD febb4b0) passed run_tests, export smoke and the visual check (L10 won with 3 stars, campaign-complete screen), but the branch is not merged: after two rework rounds the last three comment and doc changes (flow_rules.gd, item.gd, docs/playtest.md) were never committed. They are saved as a patch in `<repo>.testdata/release/BI-32-staged-rework.patch`. To finish: commit that patch on the branch, merge main into it (L9 is on main now), add the L9 < L10 comparison and the L9 -> L10 unlock link (criteria 6 and 7), run run_tests and the full playtest.
 - Priority: 1
 - Size: large
 - Clarity: clear
@@ -170,7 +171,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-34 – Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag
 
-- Status: planned for 1.3.0
+- Status: open – version 1.3.0, CHANGELOG, README, run report and a fresh exe are done, but no tag is set because BI-32 is not merged (criteria 2, 4 and 6 fail)
 - Priority: 2
 - Size: small
 - Clarity: clear
@@ -520,6 +521,25 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 1. On the loss result screen of any level, EN and DE, no level popup (for example 'HA HA') is visible; popups are cleared or hidden when the panel opens.
 2. The win result screen and the pause menu stay unchanged.
 3. tools/playtest.py loss shot (48_*_result_loss) shows only the panel over the level; run_tests.py stays green.
+
+### QA-5 – Cave shard shower draws about a hundred black rings over L9
+
+- Status: open
+- Priority: 1
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want the shard shower in the Crystal Caves to look like falling shards or drops, so that the screen does not fill with black holes that read as broken graphics.
+
+**Acceptance criteria:**
+
+1. During the `shard_shower` event of L9 (window 40–46 s, 8 s long) no black ring or disc markers cover the play field; the effect uses a readable falling-shard or drop look that contrasts with the dark cave floor at 1920x1080.
+2. The other `rain_panic` levels (L2, L6, L7, L8) look unchanged.
+3. tools/playtest.py shot `95_l9_crystal_caves_t049_en.png` (reference run, about 49 s into L9) shows no black ring field; run_tests.py stays green.
+
+Observed in the release QA (`python tools/playtest.py`, 1920x1080, EN): in that shot roughly a hundred small black rings with a dark centre are spread over the whole screen, including behind the task panel; the shots 8 s before and 9 s after show none. Cause not confirmed (assumed: the raindrop or splash marker sprite is drawn dark on the dark cave floor).
 
 ### BI-24 – Clean exit without leaked-instance warnings
 
