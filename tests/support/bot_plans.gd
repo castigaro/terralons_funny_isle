@@ -83,6 +83,20 @@ const PLANS := {
 			{"task": "hat_on_chicken", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Chicken1/WearTarget"},
 		],
 	},
+	"l8_bamboo_hot_springs": {
+		"scene": "res://scenes/levels/l8_bamboo_hot_springs.tscn",
+		"json": "res://data/levels/l8_bamboo_hot_springs.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_duck", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Duck1/WearTarget"},
+			{"task": "goats_to_bamboo_pen", "kinds": ["goat"], "skip_zone": "bamboo_pen", "target": "Actors/BambooPenGate"},
+			{"task": "ducks_to_bath_house", "kinds": ["duck"], "skip_zone": "bath_house", "target": "Actors/BathHouseGate"},
+			{"task": "frogs_to_moss_garden", "kinds": ["frog"], "skip_zone": "moss_garden",
+					"target": "Actors/MossGardenGate"},
+			{"task": "penguins_to_cool_grotto", "kinds": ["penguin"], "skip_zone": "cool_grotto",
+					"target": "Actors/CoolGrottoGate"},
+		],
+	},
 }
 
 

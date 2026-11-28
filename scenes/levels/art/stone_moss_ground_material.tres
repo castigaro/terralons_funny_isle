@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://scenes/levels/art/volcanic_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/graphics/bamboo-derived/stone_moss_detail@2.png" id="2_detail"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/rock_low = Color(0.298, 0.3373, 0.3137, 1)
+shader_parameter/rock_high = Color(0.6627, 0.6902, 0.6353, 1)
+shader_parameter/ash_tint = Color(0.3725, 0.5412, 0.2353, 1)
+shader_parameter/stone_tint = Color(0.5765, 0.7216, 0.4039, 1)
+shader_parameter/detail_tex = ExtResource("2_detail")
+shader_parameter/detail_world_px = 288.0
+shader_parameter/detail_strength = 0.6
+shader_parameter/luma_gain = 2.2
+shader_parameter/sand_luma_mean = 0.913

@@ -25,6 +25,10 @@ Release 1.0.0 is a family-friendly slapstick game: no violence, no weapons, no s
 
 The L7 event of the backlog was a cannon volley. A cannon is a weapon (rule "No weapons", deny tokens cannon, explosion, fire_in_the_hole, war, bomb), so the event became the barrel barrage (assumption A1 in `docs/process/assumptions.md`): loose barrels roll off the stranded wreck, a ring on the sand shows where each one lands, and the landing goes KLONK! with a dust puff. Things in reach bounce away and the castaway drops what he carries and hops – no damage, no dizziness, no fire or smoke cloud. The wreck uses a damaged hull and a plain torn sail without skull, cross or flag; no cannon, crew or explosion sprite is referenced. Texts: "Barrels incoming!" / "Fässer im Anflug!", hints and fail texts name the action ("watch the rings", "the barrel bounced it away"), no hit for shoot, hit, fire, attack, schießen, Schlag or Angriff. Sounds: the creak and the pitched-down door close of `sfx-rpg` (by metadata, A-4). Result: pass.
 
+## Addendum 1.3.0: geyser burst (BI-30)
+
+The L8 event lets hot spring vents bubble behind a ring and then puff a steam column: animals and items on a vent fly off in a cartoon arc and land unharmed on dry land with a squash, the castaway on it drops his load and hops – no damage, no burning, no dizziness. Texts: "Vents bubbling – step back!" / "Quellen brodeln – zurück!", hints and fails name the action ("Mind the vents!", "a geyser or the parrot got the hat first"), popups BLUB! and WHOOSH!; no hit for burn, scald, hurt, verbrennen or verbrühen. Sounds: `sfx-interface` drops and `sfx-rpg` cloth sounds at other pitches. Result: pass.
+
 ## False positives of the text search
 
 The German article "die" (for example "Hut auf die Ziege") and the past tense "war" ("Der Regen war schneller!") match the English tokens die and war; both were judged harmless. Every other text produced no hit.

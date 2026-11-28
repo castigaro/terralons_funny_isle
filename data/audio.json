@@ -244,6 +244,26 @@
 			"volume_db": 0.0,
 			"pitch": 0.8
 		},
+		"event_bubble": {
+			"files": [
+				"assets/audio/sfx-interface/Audio/drop_001.ogg",
+				"assets/audio/sfx-interface/Audio/drop_002.ogg",
+				"assets/audio/sfx-interface/Audio/drop_003.ogg",
+				"assets/audio/sfx-interface/Audio/drop_004.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 1.45
+		},
+		"event_whoosh": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/cloth1.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth2.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth3.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth4.ogg"
+			],
+			"volume_db": 2.0,
+			"pitch": 0.55
+		},
 		"timer_warning": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/tick_001.ogg",
@@ -339,11 +359,13 @@
 			"rain_panic": "event_rain",
 			"wave_wash": "splash",
 			"mud_trail": "event_mud",
-			"barrel_barrage": "event_creak"
+			"barrel_barrage": "event_creak",
+			"geyser_burst": "event_bubble"
 		},
 		"event_impact": {
 			"default": "land",
-			"barrel_barrage": "event_klonk"
+			"barrel_barrage": "event_klonk",
+			"geyser_burst": "event_whoosh"
 		},
 		"timer_warning": {
 			"default": "timer_warning",

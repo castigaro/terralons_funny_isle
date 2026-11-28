@@ -10,7 +10,7 @@ const MarkerTool := preload("res://tools/derive_zone_marker.gd")
 const Builder := preload("res://tools/build_level_layout.gd")
 const LEVEL_DIR := "res://scenes/levels/"
 const LEVELS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
-		"l6_mangrove_marsh", "l7_shipwreck_cove"]
+		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs"]
 const SHEET := "res://assets/graphics/pirate-pack/Tilesheet/tiles_sheet@2.png"
 const ATLAS := "res://assets/graphics/pirate-pack-derived/grass_edges@2.png"
 const DERIVED_DIR := "res://assets/graphics/pirate-pack-derived/"

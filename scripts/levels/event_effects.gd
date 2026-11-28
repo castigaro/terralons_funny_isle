@@ -31,10 +31,15 @@ const EFFECT_HANDLERS := {
 	"slippery_ground": "_effect_slippery_ground",
 	"drop_held_radius": "_effect_drop_held_radius",
 	"knockback_radius": "_effect_knockback_radius",
+	"launch_radius": "_effect_launch_radius",
 }
-## Effects that need an impact point: they run once per impact of a multi-impact event (barrel barrage), never in
-## the one-shot effect pass after impact_seconds.
-const POINT_EFFECTS := ["drop_held_radius", "knockback_radius"]
+## Effects that need an impact point: they run once per impact of a multi-impact event (barrel barrage, geyser
+## burst), never in the one-shot effect pass after impact_seconds.
+const POINT_EFFECTS := ["drop_held_radius", "knockback_radius", "launch_radius"]
+## Multi-impact event type -> prefix of its balance keys (<prefix>_radius_px, <prefix>_warning_seconds, ...).
+const IMPACT_PREFIX := {"barrel_barrage": "barrage", "geyser_burst": "geyser"}
+const GEYSER_TYPE := "geyser_burst"
+const STEAM_TEXTURE := "res://assets/graphics/smoke/PNG/White puff/whitePuff05.png"
 const BARREL_TEXTURE := "res://assets/graphics/shipwreck-derived/barrel.png"
 const MIN_SECONDS := 0.001  # balance-exempt: guard against a zero duration in a division
 ## Event type -> presentation method (actor animation and overlays); types without one only show the feedback.
@@ -46,6 +51,7 @@ const PRESENTATIONS := {
 	"goat_stampede": "_present_stampede",
 	"wave_wash": "_present_wave",
 	"barrel_barrage": "_present_barrage",
+	"geyser_burst": "_present_geyser",
 }
 ## Event type -> animal kind whose sprite plays the event actor.
 const ACTOR_KINDS := {
@@ -71,9 +77,14 @@ var _relocations := {}
 var _cells: Array = []
 var _cells_ready := false
 var _warned := {}
-## Queued impacts of multi-impact events: {event_id, index, point, spawn_left, impact_left, spawned, ring}.
+## Queued impacts of multi-impact events: {event_id, type, index, point, spawn_left, impact_left, warning, spawned,
+## ring, bubbles}.
 var _impacts: Array = []
 var _barrage_points := {}
+## Entities in a geyser flight: {event_id, uid, entity, proxy, left, pos, process_mode, grabbable}.
+var _landings: Array = []
+## Index of the impact whose point effects run right now (seeds the geyser landing spots).
+var _point_index := 0
 
 
 func _ready() -> void:
@@ -96,6 +107,8 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if not _impacts.is_empty():
 		_step_impacts(delta)
+	if not _landings.is_empty():
+		_step_landings(delta)
 	if _pending.is_empty():
 		return
 	var due: Array = []
@@ -156,6 +169,7 @@ func stop_event(event_id: String) -> void:
 	_pending = _pending.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
 	_impacts = _impacts.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
 	_barrage_points.erase(event_id)
+	_flush_landings(event_id)
 	for node in _nodes.get(event_id, []):
 		if is_instance_valid(node):
 			node.queue_free()
@@ -171,6 +185,7 @@ func stop_all() -> void:
 	_pending.clear()
 	_impacts.clear()
 	_barrage_points.clear()
+	_flush_landings("")
 
 
 func _apply_effects(entry: Dictionary) -> void:
@@ -358,25 +373,32 @@ func _effect_slippery_ground(entry: Dictionary) -> void:
 func _apply_point_effects(entry: Dictionary, point: Vector2, index: int) -> void:
 	if index == 0:
 		_relocations.clear()
+	_point_index = index
 	var spec: Dictionary = _event_types().get(String(entry["type"]), {})
 	for effect in spec.get("effects", []):
 		if POINT_EFFECTS.has(String(effect)):
 			call(String(EFFECT_HANDLERS[String(effect)]), entry, point)
 
 
-func _effect_drop_held_radius(_entry: Dictionary, point: Vector2) -> void:
+## Balance value <prefix>_<suffix> of a multi-impact event type (barrage keys for unknown types).
+func _ecfg(event_type: String, suffix: String, fallback: float = 0.0) -> float:
+	return float(_cfg.get("%s_%s" % [String(IMPACT_PREFIX.get(event_type, "barrage")), suffix], fallback))
+
+
+func _effect_drop_held_radius(entry: Dictionary, point: Vector2) -> void:
 	var castaway := _level.castaway() if _level != null else null
 	if castaway == null or not castaway.has_method("knock"):
 		return
-	if castaway.global_position.distance_to(point) <= float(_cfg.get("barrage_radius_px", 0.0)):
-		castaway.call("knock", float(_cfg.get("barrage_hop_seconds", 0.0)))
+	var event_type := String(entry.get("type", ""))
+	if castaway.global_position.distance_to(point) <= _ecfg(event_type, "radius_px"):
+		castaway.call("knock", _ecfg(event_type, "hop_seconds"))
 
 
-func _effect_knockback_radius(_entry: Dictionary, point: Vector2) -> void:
+func _effect_knockback_radius(entry: Dictionary, point: Vector2) -> void:
 	var reg := _registry()
 	if reg == null:
 		return
-	var radius := float(_cfg.get("barrage_radius_px", 0.0))
+	var radius := _ecfg(String(entry.get("type", "")), "radius_px")
 	var targets: Array = []
 	for e in reg.entities():
 		if (e as Node2D).global_position.distance_to(point) <= radius and _movable(e):
@@ -632,8 +654,9 @@ func _present_barrage(entry: Dictionary) -> void:
 	var gap := float(_cfg.get("barrage_gap_seconds", 0.0))
 	var warning := float(_cfg.get("barrage_warning_seconds", 0.0))
 	for i in points.size():
-		_impacts.append({"event_id": event_id, "index": i, "point": points[i], "spawn_left": gap * i,
-				"impact_left": gap * i + warning, "spawned": false, "ring": null})
+		_impacts.append({"event_id": event_id, "type": String(entry["type"]), "index": i, "point": points[i],
+				"spawn_left": gap * i, "impact_left": gap * i + warning, "warning": warning, "spawned": false,
+				"ring": null, "bubbles": null})
 	_step_impacts(0.0)
 
 
@@ -641,6 +664,14 @@ func _present_barrage(entry: Dictionary) -> void:
 ## and at least barrage_min_spacing_px apart while the candidates allow it; the count is the barrels param or
 ## barrage_barrel_count.
 func barrage_points_for(entry: Dictionary) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var count := maxi(1, int(params.get("barrels", _cfg.get("barrage_barrel_count", 1))))
+	return _seeded_zone_points(entry, count, float(_cfg.get("barrage_min_spacing_px", 0.0)))
+
+
+## Seeded free cell centres inside the zone param of entry, drawn without replacement and at least spacing apart
+## while the candidates allow it ([] with a warning when the zone has no free cell).
+func _seeded_zone_points(entry: Dictionary, count: int, spacing: float) -> Array:
 	var params: Dictionary = entry.get("params", {})
 	var area := _level.zone(String(params.get("zone", ""))) if _level != null else null
 	var pool: Array = []
@@ -650,10 +681,8 @@ func barrage_points_for(entry: Dictionary) -> Array:
 			if area.contains_point(c):
 				pool.append(c)
 	if pool.is_empty():
-		push_warning("EventEffects: barrel barrage %s has no landing cells" % entry.get("id", ""))
+		push_warning("EventEffects: %s %s has no landing cells" % [entry.get("type", ""), entry.get("id", "")])
 		return []
-	var count := maxi(1, int(params.get("barrels", _cfg.get("barrage_barrel_count", 1))))
-	var spacing := float(_cfg.get("barrage_min_spacing_px", 0.0))
 	var rng := _rng(entry)
 	var chosen: Array = []
 	var rejected: Array = []
@@ -670,21 +699,28 @@ func barrage_points_for(entry: Dictionary) -> Array:
 
 
 func _step_impacts(delta: float) -> void:
-	var warning := maxf(float(_cfg.get("barrage_warning_seconds", 1.0)), MIN_SECONDS)
 	var due: Array = []
 	for imp in _impacts:
+		var geyser := String(imp.get("type", "")) == GEYSER_TYPE
+		var warning := maxf(float(imp.get("warning", _cfg.get("barrage_warning_seconds", 1.0))), MIN_SECONDS)
 		imp["spawn_left"] = float(imp["spawn_left"]) - delta
 		imp["impact_left"] = float(imp["impact_left"]) - delta
 		if not imp["spawned"] and float(imp["spawn_left"]) <= 0.0:
 			imp["spawned"] = true
-			_spawn_barrel(imp)
+			if geyser:
+				_spawn_vent_telegraph(imp)
+			else:
+				_spawn_barrel(imp)
 		if imp["spawned"]:
 			_update_ring(imp, warning)
 		if float(imp["impact_left"]) <= 0.0:
 			due.append(imp)
 	for imp in due:
 		_impacts.erase(imp)
-		_impact(imp)
+		if String(imp.get("type", "")) == GEYSER_TYPE:
+			_erupt(imp)
+		else:
+			_impact(imp)
 
 
 func _spawn_barrel(imp: Dictionary) -> void:
@@ -731,12 +767,12 @@ func _update_ring(imp: Dictionary, warning: float) -> void:
 	var ring := imp["ring"] as Sprite2D
 	if ring == null or not is_instance_valid(ring):
 		return
+	var event_type := String(imp.get("type", ""))
 	var share := clampf(1.0 - float(imp["impact_left"]) / warning, 0.0, 1.0)
-	var start := float(_cfg.get("barrage_ring_start_share", 0.0))
+	var start := _ecfg(event_type, "ring_start_share")
 	ring.scale = Vector2.ONE * lerpf(start, 1.0, share)
-	var alpha := lerpf(float(_cfg.get("barrage_ring_alpha_min", 1.0)), float(_cfg.get("barrage_ring_alpha_max", 1.0)),
-			share)
-	var pulse := float(_cfg.get("barrage_ring_pulse_seconds", 0.0))
+	var alpha := lerpf(_ecfg(event_type, "ring_alpha_min", 1.0), _ecfg(event_type, "ring_alpha_max", 1.0), share)
+	var pulse := _ecfg(event_type, "ring_pulse_seconds")
 	if float(imp["impact_left"]) < pulse and not FxSettings.read_reduce(_settings_path()):
 		alpha *= 0.5 + 0.5 * absf(cos(PI * 2.0 * float(imp["impact_left"]) / maxf(pulse, MIN_SECONDS)))
 	ring.modulate.a = alpha
@@ -775,6 +811,276 @@ func impact_at(entry: Dictionary, point: Vector2, index: int = 0) -> void:
 	_track(event_id, dust)
 	dust.emitting = true
 
+
+# --- Geyser burst ----------------------------------------------------------------------------------
+
+## Geyser burst: the vents drawn for the event bubble one after another; a double ring marks each vent and it
+## erupts geyser_warning_seconds later. Impacts and landings run on the physics clock.
+func _present_geyser(entry: Dictionary) -> void:
+	var event_id := String(entry["id"])
+	var points := geyser_points_for(entry)
+	_barrage_points[event_id] = points
+	var gap := float(_cfg.get("geyser_gap_seconds", 0.0))
+	var warning := float(_cfg.get("geyser_warning_seconds", 0.0))
+	for i in points.size():
+		_impacts.append({"event_id": event_id, "type": GEYSER_TYPE, "index": i, "point": points[i],
+				"spawn_left": gap * i, "impact_left": gap * i + warning, "warning": warning, "spawned": false,
+				"ring": null, "bubbles": null})
+	_step_impacts(0.0)
+
+
+## GeyserVent nodes of the level, sorted by node path.
+func vents() -> Array:
+	var out: Array = []
+	if _level == null or not is_inside_tree():
+		return out
+	for node in get_tree().get_nodes_in_group(GeyserVent.GROUP):
+		if node is Node2D and _level.is_ancestor_of(node):
+			out.append(node)
+	out.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get_path()) < String(b.get_path()))
+	return out
+
+
+## Seeded vent points of a geyser entry: the GeyserVents inside the zone param, drawn without replacement; the
+## count is the bursts param or geyser_burst_count (at most the vent count). Without a vent in the zone it falls
+## back to seeded free cells of the zone.
+func geyser_points_for(entry: Dictionary) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var count := maxi(1, int(params.get("bursts", _cfg.get("geyser_burst_count", 1))))
+	var area := _level.zone(String(params.get("zone", ""))) if _level != null else null
+	var pool: Array = []
+	if area != null:
+		for vent in vents():
+			if area.contains_point((vent as Node2D).global_position):
+				pool.append((vent as Node2D).global_position)
+	if pool.is_empty():
+		return _seeded_zone_points(entry, count, float(_cfg.get("geyser_vent_clear_px", 0.0)))
+	var rng := _rng(entry)
+	var chosen: Array = []
+	while chosen.size() < count and not pool.is_empty():
+		chosen.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+	return chosen
+
+
+## Outline-only ring texture: transparent centre, a light inner band and a dark outer band (readable on moss and
+## stone alike).
+func _geyser_ring_texture(radius: float) -> GradientTexture2D:
+	var inner := ArtPalette.color("geyser_ring_inner")
+	var outer := ArtPalette.color("geyser_ring_outer")
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.66, 0.72, 0.82, 0.86, 0.95, 1.0])  # balance-exempt: ring gradient stops
+	gradient.colors = PackedColorArray([Color(inner, 0.0), Color(inner, 0.0), inner, inner, outer, outer,
+			Color(outer, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = maxi(2, int(radius * 2.0))
+	tex.height = tex.width
+	return tex
+
+
+## The warning on one vent: a growing double ring and rising bubbles (fewer with reduced effects).
+func _spawn_vent_telegraph(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var index := int(imp["index"])
+	var point: Vector2 = imp["point"]
+	var radius := float(_cfg.get("geyser_radius_px", 0.0))
+	var ring := Sprite2D.new()
+	ring.name = "Ring%d_%s" % [index, event_id]
+	ring.texture = _geyser_ring_texture(radius)
+	ring.z_index = -1
+	add_child(ring)
+	ring.global_position = point
+	_track(event_id, ring)
+	imp["ring"] = ring
+	var bubbles := _particles("Bubbles%d_%s" % [index, event_id], RAIN_TEXTURE, "geyser_bubble_amount",
+			"geyser_bubble_reduced_amount")
+	bubbles.lifetime = float(_cfg.get("geyser_bubble_lifetime", 1.0))
+	bubbles.emission_rect_extents = Vector2.ONE * radius * float(_cfg.get("geyser_bubble_spread_share", 0.5))
+	bubbles.direction = Vector2.UP
+	bubbles.spread = 25.0  # balance-exempt: bubble cone
+	bubbles.initial_velocity_min = radius * 0.5
+	bubbles.initial_velocity_max = radius
+	bubbles.scale_amount_min = float(_cfg.get("geyser_bubble_scale", 0.5)) * 0.5
+	bubbles.scale_amount_max = float(_cfg.get("geyser_bubble_scale", 0.5))
+	bubbles.color = ArtPalette.color("spring_steam")
+	var additive := CanvasItemMaterial.new()
+	# The particle pack circles are white on black: additive blending drops the black.
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	bubbles.material = additive
+	add_child(bubbles)
+	bubbles.global_position = point
+	_track(event_id, bubbles)
+	bubbles.emitting = true
+	imp["bubbles"] = bubbles
+
+
+## One eruption: ring and bubbles go, the castaway in reach drops his load and hops, things on the vent fly off,
+## then the impact signal (whoosh sound, puff and popup) and a one-shot steam column.
+func _erupt(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	for key in ["ring", "bubbles"]:
+		var node: Variant = imp[key]
+		if node != null and is_instance_valid(node):
+			(node as Node).queue_free()
+	if not _active.has(event_id):
+		return
+	erupt_at(_active[event_id], imp["point"], int(imp["index"]))
+
+
+## Runs the point effects of a geyser entry at point, emits event_impact and blows the steam column (public for tests).
+func erupt_at(entry: Dictionary, point: Vector2, index: int = 0) -> void:
+	var event_id := String(entry["id"])
+	_apply_point_effects(entry, point, index)
+	EventBus.event_impact.emit(event_id, String(entry["type"]), point)
+	var steam := _particles("Steam%d_%s" % [index, event_id], STEAM_TEXTURE, "geyser_steam_amount",
+			"geyser_steam_reduced_amount")
+	var lifetime := maxf(float(_cfg.get("geyser_steam_lifetime", 1.0)), MIN_SECONDS)
+	steam.one_shot = true
+	steam.explosiveness = float(_cfg.get("geyser_steam_explosiveness", 1.0))
+	steam.lifetime = lifetime
+	steam.emission_rect_extents = Vector2(float(_cfg.get("geyser_radius_px", 0.0)) * float(_cfg.get("geyser_steam_width_share", 0.5)),
+			float(_cfg.get("geyser_steam_depth_px", 1.0)))
+	steam.direction = Vector2.UP
+	steam.spread = 10.0  # balance-exempt: narrow column
+	steam.initial_velocity_min = float(_cfg.get("geyser_steam_height_px", 0.0)) / lifetime
+	steam.initial_velocity_max = steam.initial_velocity_min * float(_cfg.get("geyser_steam_speed_spread", 1.0))
+	steam.scale_amount_min = float(_cfg.get("geyser_steam_scale", 0.5)) * 0.5
+	steam.scale_amount_max = float(_cfg.get("geyser_steam_scale", 0.5))
+	var ramp := Gradient.new()
+	var white := ArtPalette.color("spring_steam")
+	ramp.colors = PackedColorArray([Color(white, float(_cfg.get("geyser_steam_alpha", 1.0))), Color(white, 0.0)])
+	steam.color_ramp = ramp
+	steam.z_index = 1
+	add_child(steam)
+	steam.global_position = point
+	_track(event_id, steam)
+	steam.emitting = true
+
+
+## Launches the free, unprotected entities within geyser_radius_px of point: each gets a seeded landing spot at once
+## (logic state), its own sprite hides and a proxy flies the arc; it shows again on landing. Seed: level seed +
+## event index * 100 + impact index.
+func _effect_launch_radius(entry: Dictionary, point: Vector2) -> void:
+	var reg := _registry()
+	if reg == null:
+		return
+	var radius := float(_cfg.get("geyser_radius_px", 0.0))
+	var flying := {}
+	for landing in _landings:
+		flying[String(landing["uid"])] = true
+	var targets: Array = []
+	for e in reg.entities():
+		if flying.has(String(e.get("uid"))):
+			continue
+		if (e as Node2D).global_position.distance_to(point) <= radius and _movable(e):
+			targets.append(e)
+	targets.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get("uid")) < String(b.get("uid")))
+	var level_seed := _level.level_def().level_seed if _level.level_def() != null else 0
+	var rng := SeededRng.new(level_seed + int(entry.get("index", 0)) * 100 + _point_index)  # balance-exempt: seed stride per event
+	var taken: Array = []
+	for e in targets:
+		var pos := landing_point(point, rng, taken)
+		taken.append(pos)
+		e.call("relocate_to", pos)
+		_relocations[String(e.get("uid"))] = pos
+		_start_flight(String(entry["id"]), e, point, pos)
+
+
+## A seeded free cell centre (reachable land outside every pen) between geyser_land_min_px and geyser_land_max_px from
+## point, outside every zone, at least geyser_vent_clear_px from every vent and not in taken; the nearest such cell
+## at any distance when the ring has none; point itself when no cell qualifies.
+func landing_point(point: Vector2, rng: SeededRng, taken: Array = []) -> Vector2:
+	var lo := float(_cfg.get("geyser_land_min_px", 0.0))
+	var hi := float(_cfg.get("geyser_land_max_px", 0.0))
+	var clear := float(_cfg.get("geyser_vent_clear_px", 0.0))
+	var vent_points: Array = vents().map(func(v: Node2D) -> Vector2: return v.global_position)
+	var zones: Array = _level.get_node("Zones").get_children().filter(func(z: Node) -> bool: return z is Zone)
+	var ring: Array = []
+	var best := point
+	var best_d := INF
+	for cell in free_cells():
+		var c := _level.cell_center(cell)
+		if vent_points.any(func(v: Vector2) -> bool: return v.distance_to(c) < clear):
+			continue
+		if zones.any(func(z: Zone) -> bool: return z.contains_point(c)):
+			continue
+		if taken.any(func(t: Vector2) -> bool: return t.distance_to(c) < 1.0):
+			continue
+		var d := c.distance_to(point)
+		if d >= lo and d <= hi:
+			ring.append(c)
+		if d < best_d:
+			best_d = d
+			best = c
+	if ring.is_empty():
+		return best
+	return ring[rng.randi_range(0, ring.size() - 1)]
+
+
+## Hides e (sprite, physics, grab) for the flight and sends a proxy with its sprite along the arc.
+func _start_flight(event_id: String, e: Node2D, from: Vector2, to: Vector2) -> void:
+	var kind := String(e.get("kind"))
+	var def: Dictionary = EntityDefs.get_animal(kind) if e.call("is_animal") else EntityDefs.get_item(kind)
+	var flight := float(_cfg.get("geyser_flight_seconds", 1.0))
+	var proxy := EventActor.make(String(def.get("sprite", "")), float(def.get("sprite_scale", 1.0)))
+	proxy.name = "Fly%s_%s" % [e.get("uid"), event_id]
+	add_child(proxy)
+	_track(event_id, proxy)
+	proxy.fly_path([from, to], flight, float(_cfg.get("geyser_arc_height", 0.0)))
+	var grabbable := e.is_in_group(Grabbable.GROUP)
+	_landings.append({"event_id": event_id, "uid": String(e.get("uid")), "entity": e, "proxy": proxy,
+			"left": flight, "pos": to, "process_mode": e.process_mode, "grabbable": grabbable})
+	e.visible = false
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	if grabbable:
+		e.remove_from_group(Grabbable.GROUP)
+
+
+func _step_landings(delta: float) -> void:
+	var due: Array = []
+	for landing in _landings:
+		landing["left"] = float(landing["left"]) - delta
+		if float(landing["left"]) <= 0.0:
+			due.append(landing)
+	for landing in due:
+		_landings.erase(landing)
+		var e := _restore(landing)
+		if e == null:
+			continue
+		if e.has_method("fx_squash"):
+			e.call("fx_squash", float(_cfg.get("geyser_land_squash_x", 1.0)), float(_cfg.get("geyser_land_squash_y", 1.0)),
+					float(_cfg.get("geyser_land_squash_seconds", 0.0)))
+		EventBus.fx_anchor.emit(String(e.get("kind")), e.global_position)
+
+
+## Shows a flying entity again and gives back its physics and grab; returns it, or null once it is gone.
+func _restore(landing: Dictionary) -> Node2D:
+	var proxy: Variant = landing["proxy"]
+	if proxy != null and is_instance_valid(proxy):
+		(proxy as Node).queue_free()
+	var e: Variant = landing["entity"]
+	if e == null or not is_instance_valid(e):
+		return null
+	var node := e as Node2D
+	node.visible = true
+	node.process_mode = int(landing["process_mode"])
+	if bool(landing["grabbable"]) and not node.is_in_group(Grabbable.GROUP):
+		node.add_to_group(Grabbable.GROUP)
+	return node
+
+
+## Lands every flight of event_id ("" = all) at once (event end, restart, leaving the level).
+func _flush_landings(event_id: String) -> void:
+	var keep: Array = []
+	for landing in _landings:
+		if event_id == "" or landing["event_id"] == event_id:
+			_restore(landing)
+		else:
+			keep.append(landing)
+	_landings = keep
 
 ## The actor behind an instance id, or null once it is freed or queued for deletion (timers outlive actors).
 func _live_actor(id: int) -> EventActor:
@@ -1034,3 +1340,36 @@ func ring_nodes(event_id: String) -> Array:
 ## uid -> position of every entity moved by the last effects.
 func last_relocations() -> Dictionary:
 	return _relocations.duplicate()
+
+
+## Vent points of a geyser event as drawn at its trigger ([] when none is active).
+func geyser_points(event_id: String) -> Array:
+	return barrage_points(event_id)
+
+
+## Entities still in a geyser flight, as [{uid, left, pos}].
+func pending_landings() -> Array:
+	return _landings.map(func(l: Dictionary) -> Dictionary: return {"uid": l["uid"], "left": l["left"], "pos": l["pos"]})
+
+
+func _live_named(event_id: String, prefix: String) -> Array:
+	var out: Array = []
+	for node in _nodes.get(event_id, []):
+		if is_instance_valid(node) and not node.is_queued_for_deletion() and String(node.name).begins_with(prefix):
+			out.append(node)
+	return out
+
+
+## Live steam columns of a geyser event.
+func steam_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Steam")
+
+
+## Live bubble emitters of a geyser event.
+func bubble_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Bubbles")
+
+
+## Live flight proxies of a geyser event.
+func flight_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Fly")
