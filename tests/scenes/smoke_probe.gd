@@ -132,10 +132,16 @@ func _campaign_ids() -> Array:
 func _unlock_all() -> void:
 	Progress.reset_for_tests()
 	var built := _campaign_ids()
+	if not built.is_empty():
+		_unlock_through(String(built[-1]), 3, 60.0)
+
+
+## Wins every campaign level before level_id that does not open its successor yet (unbuilt ones included).
+func _unlock_through(level_id: String, stars: int, seconds: float) -> void:
 	var all: Array = Progress.campaign().ids()
-	var last := all.find(built[-1]) if not built.is_empty() else 0
-	for i in last:
-		Progress.record_win(all[i], 3, 60.0)
+	for i in all.find(level_id):
+		if not Progress.is_unlocked(all[i + 1]):
+			Progress.record_win(all[i], stars, seconds)
 
 
 func _level_json(level_id: String) -> Dictionary:
@@ -417,10 +423,7 @@ func _clip_intro(ids: Array) -> void:
 		if count > most:
 			most = count
 			best = level_id
-	var index := ids.find(best)
-	for i in index:
-		if not Progress.is_unlocked(ids[i + 1]):
-			Progress.record_win(ids[i], 1, 200.0)
+	_unlock_through(best, 1, 200.0)
 	if not _main.call("start_level_flow", best, true):
 		_fail("intro level %s did not start" % best)
 		return
