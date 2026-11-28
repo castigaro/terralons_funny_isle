@@ -393,6 +393,13 @@
 						"word": "fx.whoosh",
 						"strength": "big"
 					}
+				],
+				"wind_gust": [
+					{
+						"effect": "popup",
+						"word": "fx.gust",
+						"strength": "normal"
+					}
 				]
 			}
 		},
@@ -754,6 +761,28 @@
 					"word": "fx.blubb",
 					"strength": "normal",
 					"anchor": "event_zone"
+				}
+			]
+		},
+		"wind_gust": {
+			"warning": [
+				{
+					"effect": "emote",
+					"asset": "res://assets/graphics/emotes/PNG/Vector/Style 1/emote_exclamation.png",
+					"strength": "normal",
+					"anchor": "follow"
+				},
+				{
+					"effect": "popup",
+					"word": "fx.uhoh",
+					"strength": "normal"
+				}
+			],
+			"start": [
+				{
+					"effect": "popup",
+					"word": "fx.whoosh",
+					"strength": "normal"
 				}
 			]
 		}

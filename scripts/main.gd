@@ -366,7 +366,8 @@ func _on_level_lost(event_level_id: String, open_tasks: Array) -> void:
 func _show_result(won: bool, stars: int, time_left: float, new_best: bool, missing_keys: Array) -> void:
 	_next = FlowRules.next_after_result(Progress.campaign(), Progress.model(), _level_id, won)
 	_last_result = {"won": won, "stars": stars, "time_left": time_left, "new_best": new_best,
-			"missing_keys": missing_keys, "next_enabled": _next["target"] != FlowRules.TARGET_RETRY}
+			"missing_keys": missing_keys, "next_enabled": _next["target"] != FlowRules.TARGET_RETRY,
+			"campaign_complete": FlowRules.is_campaign_complete(_next, won)}
 	get_tree().paused = true
 	var screen := show_screen(FlowRules.Screen.RESULT)
 	screen.call("setup", _last_result)

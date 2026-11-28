@@ -204,6 +204,15 @@ func is_hopping() -> bool:
 	return _hop != null and _hop.is_running()
 
 
+## A wind gust (BI-32) slides the loose item by offset; EventEffects checked the target cell. Returns the applied
+## offset (zero while held, worn, flying or hopping).
+func wind_push(offset: Vector2) -> Vector2:
+	if not is_free() or is_hopping() or offset == Vector2.ZERO:
+		return Vector2.ZERO
+	global_position += offset
+	return offset
+
+
 func relocate_to(pos: Vector2) -> void:
 	_stop_hop()
 	global_position = pos

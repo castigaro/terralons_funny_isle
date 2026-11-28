@@ -34,6 +34,9 @@ menu.result.lost,Time's up!,Die Zeit ist um!
 menu.result.time_left,Time left {time},Restzeit {time}
 menu.result.new_best,New best!,Neue Bestleistung!
 menu.result.missing,Missing: {tasks},Es fehlt: {tasks}
+menu.result.campaign_complete,You finished the campaign!,Kampagne geschafft!
+menu.result.campaign_line,All ten islands are safe – what a castaway!,Alle zehn Inseln gerettet – was für ein Inselheld!
+menu.result.to_credits,Credits,Abspann
 menu.credits.title,Credits,Mitwirkende
 menu.credits.intro,Thanks to the artists whose free assets bring the isle to life:,"Danke an die Künstler, deren freie Assets die Insel lebendig machen:"
 menu.credits.licence,Licence: {licence},Lizenz: {licence}

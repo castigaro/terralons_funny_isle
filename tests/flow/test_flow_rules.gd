@@ -24,6 +24,21 @@ func test_next_after_result() -> void:
 	check_eq(FlowRules.next_after_result(c, p, ids[2], false)["target"], FlowRules.TARGET_RETRY, "last level lost")
 
 
+func test_campaign_complete_only_after_winning_the_last_level() -> void:
+	var c: Campaign = Campaign.load_file("res://tests/fixtures/flow/campaign_ten.json")["campaign"]
+	var ids := c.ids()
+	var p := ProgressModel.defaults(ids)
+	for id in ids:
+		p.record_win(id, 3, 10.0)
+	var last := FlowRules.next_after_result(c, p, ids[9], true)
+	check_true(FlowRules.is_campaign_complete(last, true), "winning the last level completes the campaign")
+	var ninth := FlowRules.next_after_result(c, p, ids[8], true)
+	check_false(FlowRules.is_campaign_complete(ninth, true), "winning level 9 does not")
+	var lost := FlowRules.next_after_result(c, p, ids[9], false)
+	check_false(FlowRules.is_campaign_complete(lost, false), "a loss on the last level does not")
+	check_false(FlowRules.is_campaign_complete({"target": FlowRules.TARGET_CREDITS}, false), "won is required")
+
+
 func test_back_targets() -> void:
 	check_eq(FlowRules.back_target(S.TITLE, S.NONE), S.NONE, "title")
 	check_eq(FlowRules.back_target(S.LEVEL_SELECT, S.TITLE), S.TITLE, "level select")

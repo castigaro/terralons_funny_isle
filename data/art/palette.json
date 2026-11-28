@@ -47,7 +47,12 @@
 		"spring_water": "#3fbfb8",
 		"spring_steam": "#eefaf6",
 		"geyser_ring_inner": "#f4fff9",
-		"geyser_ring_outer": "#1d3b3a"
+		"geyser_ring_outer": "#1d3b3a",
+		"temple_stone": "#d8ccae",
+		"temple_stone_dark": "#a89c80",
+		"temple_grass": "#b9c98a",
+		"temple_banner": "#b8433a",
+		"sky_sea": "#7fc4e8"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
@@ -69,6 +74,11 @@
 			"water_tint_key": "spring_water",
 			"water_tint_mix": 0.62,
 			"water_highlight_alpha": 0.16
+		},
+		"l10_sky_temple_ruins": {
+			"water_tint_key": "sky_sea",
+			"water_tint_mix": 0.7,
+			"water_highlight_alpha": 0.22
 		}
 	},
 	"water_tint": "water",
@@ -101,6 +111,7 @@
 		"assets/graphics/animals/PNG/Round (outline)/",
 		"assets/graphics/mangrove-derived/",
 		"assets/graphics/shipwreck-derived/",
-		"assets/graphics/bamboo-derived/"
+		"assets/graphics/bamboo-derived/",
+		"assets/graphics/temple-derived/"
 	]
 }

@@ -14,6 +14,11 @@ const STAR_RISE_SHARE := 0.6  # balance-exempt: animation curve shape
 
 ## Where Next leads after a result: {target: level|credits|retry, level_id}. A win of the last level leads to the
 ## credits, a win to the next level; a loss leads to the next level only when it is already unlocked.
+## True for a win whose next stop is the credits: the last campaign level is done (BI-32 campaign-complete screen).
+static func is_campaign_complete(next: Dictionary, won: bool) -> bool:
+	return won and String(next.get("target", "")) == TARGET_CREDITS
+
+
 static func next_after_result(campaign: Campaign, progress: ProgressModel, level_id: String, won: bool) -> Dictionary:
 	var next := campaign.next_id(level_id)
 	if won and next == "":

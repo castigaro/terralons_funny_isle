@@ -360,12 +360,14 @@
 			"wave_wash": "splash",
 			"mud_trail": "event_mud",
 			"barrel_barrage": "event_creak",
-			"geyser_burst": "event_bubble"
+			"geyser_burst": "event_bubble",
+			"wind_gust": "event_warning"
 		},
 		"event_impact": {
 			"default": "land",
 			"barrel_barrage": "event_klonk",
-			"geyser_burst": "event_whoosh"
+			"geyser_burst": "event_whoosh",
+			"wind_gust": "event_whoosh"
 		},
 		"timer_warning": {
 			"default": "timer_warning",

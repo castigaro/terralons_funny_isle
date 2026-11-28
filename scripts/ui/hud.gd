@@ -70,6 +70,9 @@ var _verb_label: Label
 var _hint_key := ""
 var _hint_left := 0.0
 var _cue_key := ""
+## Format args of the shown cue (event cues with a value, e.g. the wind direction) and the key of the last event cue.
+var _cue_args := {}
+var _event_cue_key := ""
 var _verb := "none"
 var _warning := false
 var _pulse_time := 0.0
@@ -551,19 +554,44 @@ func _on_event_warning(_event_id: String, event_type: String, _seconds_until: fl
 	_show_cue(WARN_KEY_PREFIX + event_type, ICON_WARN, false)
 
 
-func _show_cue(key: String, icon: String, priority: bool) -> void:
+func _show_cue(key: String, icon: String, priority: bool, args: Dictionary = {}, icon_rotation: float = 0.0) -> bool:
 	var result := _throttle.offer(key, _clock, priority)
 	if result == HudModel.CueThrottle.Result.BLOCKED:
-		return
+		return false
 	_cue_key = key
+	_cue_args = args.duplicate(true)
 	_cue_icon.texture = load(icon) if icon != "" and ResourceLoader.exists(icon) else null
+	_cue_icon.pivot_offset = _cue_icon.custom_minimum_size / 2.0
+	_cue_icon.rotation = icon_rotation
 	_apply_cue_text()
 	_cue_panel.visible = true
 	force_layout()
+	return true
+
+
+## An event cue with format args and an icon turned by icon_rotation (BI-32: the wind direction chip, the compass
+## word carries the direction, the arrow only repeats it). Returns false when the throttle blocked it.
+func show_event_cue(key: String, args: Dictionary, icon: String, icon_rotation: float, priority: bool) -> bool:
+	var shown := _show_cue(key, icon, priority, args, icon_rotation)
+	if shown:
+		_event_cue_key = key
+	return shown
+
+
+## Hides the cue when it is still the last event cue shown by show_event_cue.
+func hide_event_cue() -> void:
+	if _cue_panel.visible and _cue_key == _event_cue_key:
+		_hide_cue()
+	_event_cue_key = ""
+
+
+## Format args of the visible cue.
+func current_cue_args() -> Dictionary:
+	return _cue_args.duplicate(true) if _cue_panel.visible else {}
 
 
 func _apply_cue_text() -> void:
-	_cue_label.text = _text(_cue_key)
+	_cue_label.text = I18n.t(_cue_key, _cue_args) if not _cue_args.is_empty() else _text(_cue_key)
 	var size_max := int(_cfg.get("cue_font_size", 1))
 	var size_min := int(_cfg.get("cue_min_font_size", size_max))
 	var limit := float(_cfg.get("cue_max_width_px", 1)) - float(_cfg.get("icon_size_px", 0)) \
@@ -577,6 +605,8 @@ func _apply_cue_text() -> void:
 func _hide_cue() -> void:
 	_cue_panel.visible = false
 	_cue_key = ""
+	_cue_args = {}
+	_cue_icon.rotation = 0.0
 
 
 func current_cue_key() -> String:

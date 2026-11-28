@@ -39,6 +39,8 @@ var dash_dir := Vector2.ZERO
 var knock_dir := Vector2.ZERO
 var _verb := VERB_NONE
 var _verb_kind := ""
+## External drift per source (wind gust, BI-32): added to the step velocity in every mode, never to velocity itself.
+var _winds := {}
 
 
 func _init(config: CastawayConfig) -> void:
@@ -49,7 +51,7 @@ func _init(config: CastawayConfig) -> void:
 func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld) -> CastawayStep:
 	var out := CastawayStep.new()
 	if delta <= 0.0:
-		out.velocity = velocity
+		out.velocity = velocity + drift()
 		out.mode = _mode()
 		out.verb = _verb
 		out.verb_target_kind = _verb_kind
@@ -92,7 +94,7 @@ func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld
 		locomotion = Locomotion.RUN if velocity != Vector2.ZERO else Locomotion.IDLE
 	if accepts_input and move != Vector2.ZERO and locomotion != Locomotion.DASH:
 		facing_angle = lerp_angle(facing_angle, move.angle(), minf(1.0, cfg.turn_speed * delta))
-	out.velocity = velocity
+	out.velocity = velocity + drift()
 	if locomotion == Locomotion.KNOCKBACK and knock_left == 0.0:
 		locomotion = Locomotion.IDLE
 		velocity = Vector2.ZERO
@@ -298,8 +300,33 @@ func set_walk_velocity(v: Vector2) -> void:
 		velocity = v
 
 
+## Sets the drift velocity of one source (a wind gust event id); a zero vector removes it.
+func set_wind(source: String, v: Vector2) -> void:
+	if v == Vector2.ZERO:
+		_winds.erase(source)
+	else:
+		_winds[source] = v
+
+
+func clear_wind(source: String) -> void:
+	_winds.erase(source)
+
+
+func clear_all_wind() -> void:
+	_winds.clear()
+
+
+## Sum of every drift source.
+func drift() -> Vector2:
+	var sum := Vector2.ZERO
+	for v in _winds.values():
+		sum += v
+	return sum
+
+
 ## Clears every state for a level (re)start.
 func reset_to(facing: float) -> void:
+	_winds.clear()
 	locomotion = Locomotion.IDLE
 	velocity = Vector2.ZERO
 	facing_angle = facing

@@ -154,6 +154,24 @@ func drop_carried() -> Node2D:
 	return dropped as Node2D
 
 
+## Sets the drift velocity of one source (a wind gust event id, BI-32); input and dash stay live.
+func set_wind(source: String, v: Vector2) -> void:
+	_logic.set_wind(source, v)
+
+
+func clear_wind(source: String) -> void:
+	_logic.clear_wind(source)
+
+
+func clear_all_wind() -> void:
+	_logic.clear_all_wind()
+
+
+## Sum of the drift velocities acting on the castaway.
+func wind_drift() -> Vector2:
+	return _logic.drift()
+
+
 ## Puts the castaway back to a spawn point with every state cleared (level start and instant restart).
 func reset_to(spawn_position: Vector2, facing: float) -> void:
 	var held: Object = _logic.carried
@@ -177,8 +195,11 @@ func _physics_process(delta: float) -> void:
 	var step := _logic.step(input, delta, global_position, _world)
 	velocity = step.velocity
 	if step.mode == CastawayStep.MODE_WALK:
+		var drift := _logic.drift()
+		var own_speed := (step.velocity - drift).length()
 		move_and_slide()
-		_logic.set_walk_velocity(velocity)
+		# The logic keeps only its own share: drift never accumulates and a wall never boosts the walk.
+		_logic.set_walk_velocity((velocity - drift).limit_length(own_speed))
 	elif velocity != Vector2.ZERO:
 		if move_and_collide(velocity * delta) != null:
 			_logic.stop_motion()
@@ -245,7 +266,7 @@ func _safety_net() -> void:
 
 
 func _emit_steps(step: CastawayStep, delta: float) -> void:
-	if step.mode != CastawayStep.MODE_WALK or velocity == Vector2.ZERO:
+	if step.mode != CastawayStep.MODE_WALK or velocity == Vector2.ZERO or _logic.velocity == Vector2.ZERO:
 		_step_time = 0.0
 		return
 	_step_time += delta
