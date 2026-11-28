@@ -19,6 +19,9 @@ jingles and the announcer play on `Effects`. `Audio.set_volume("music" | "effect
 - `signals`: EventBus signal -> `{default, <refinement>: sfx id, jingle?, announcer?}`. The first String argument
   that is a key of the entry refines the sound (surface such as `water`, kind, reason, event type);
   otherwise `default` plays. `event_triggered` is refined by the event type read from the level file.
+  `event_impact` (BI-29, one landing of a multi-impact event) is refined by its `event_type` argument: the barrel
+  barrage plays `event_klonk` (the `sfx-rpg` door close at pitch 0.55), other types `land`; its start plays
+  `event_creak`.
 - `jingles`: `task_done`, `won`, `lost`. `announcer`: line id -> `{file, caption}` (English voice in both
   languages, translated caption, D-1).
 - `ignored`: signals without sound, each with a reason. A test fails when an EventBus signal is neither
