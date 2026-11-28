@@ -94,3 +94,19 @@ level.l7_shipwreck_cove.penguin_to_lifeboat.fail,The penguin missed the lifeboat
 level.l7_shipwreck_cove.hat_on_chicken.title,Hat on a chicken,Hut auf ein Huhn
 level.l7_shipwreck_cove.hat_on_chicken.hint,Put the hat on a chicken before the parrot grabs it.,"Setz einem Huhn den Hut auf, bevor der Papagei ihn klaut."
 level.l7_shipwreck_cove.hat_on_chicken.fail,"Oops, a barrel or the parrot got the hat first!","Ups, ein Fass oder der Papagei war schneller beim Hut!"
+level.l8_bamboo_hot_springs.title,Bamboo Hot Springs,Bambus-Quellen
+level.l8_bamboo_hot_springs.ducks_to_bath_house.title,Ducks to the bath,Enten ins Bad
+level.l8_bamboo_hot_springs.ducks_to_bath_house.hint,Ducks love a hot bath – carry 3 into the bath house.,Enten lieben heiße Bäder – trag 3 ins Badehaus.
+level.l8_bamboo_hot_springs.ducks_to_bath_house.fail,The ducks never got their bath!,Die Enten haben nie gebadet!
+level.l8_bamboo_hot_springs.frogs_to_moss_garden.title,Frogs to the moss,Frösche ins Moos
+level.l8_bamboo_hot_springs.frogs_to_moss_garden.hint,Mind the bubbling vents! Carry 3 frogs to the moss garden.,Achte auf brodelnde Quellen! Trag 3 Frösche in den Moosgarten.
+level.l8_bamboo_hot_springs.frogs_to_moss_garden.fail,The frogs are still hopping around the springs!,Die Frösche hüpfen noch um die Quellen herum!
+level.l8_bamboo_hot_springs.goats_to_bamboo_pen.title,Goats to the pen,Ziegen ins Gehege
+level.l8_bamboo_hot_springs.goats_to_bamboo_pen.hint,Goats are heavy – carry 2 into the bamboo pen.,Ziegen sind schwer – trag 2 ins Bambusgehege.
+level.l8_bamboo_hot_springs.goats_to_bamboo_pen.fail,The goats are still nibbling the bamboo!,Die Ziegen knabbern noch am Bambus!
+level.l8_bamboo_hot_springs.penguins_to_cool_grotto.title,Cool the penguins,Pinguine kühlen
+level.l8_bamboo_hot_springs.penguins_to_cool_grotto.hint,Too hot for penguins – bring 2 to the cool grotto.,Zu heiß für Pinguine – bring 2 in die kühle Grotte.
+level.l8_bamboo_hot_springs.penguins_to_cool_grotto.fail,The penguins are still puffing in the steam!,Die Pinguine schnaufen noch im Dampf!
+level.l8_bamboo_hot_springs.hat_on_duck.title,Hat on a duck,Hut auf eine Ente
+level.l8_bamboo_hot_springs.hat_on_duck.hint,Put the hat on a duck before the parrot grabs it.,"Setz einer Ente den Hut auf, bevor der Papagei ihn klaut."
+level.l8_bamboo_hot_springs.hat_on_duck.fail,"Oops, a geyser or the parrot got the hat first!","Ups, ein Geysir oder der Papagei war schneller beim Hut!"

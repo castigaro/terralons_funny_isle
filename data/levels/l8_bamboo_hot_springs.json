@@ -1,0 +1,163 @@
+{
+	"format_version": 1,
+	"id": "l8_bamboo_hot_springs",
+	"title_key": "level.l8_bamboo_hot_springs.title",
+	"theme": "bamboo_hot_springs",
+	"music": "level_3",
+	"seed": 8808,
+	"timer_seconds": 295,
+	"notes": "Default allocation (BI-30): the new geyser burst lets the stone vents of a zone bubble behind a double ring for 1.3 s, then they erupt with a whoosh and a steam column; animals and items on a vent fly off in an arc to a seeded spot 224–448 px away (never in water, a zone or next to a vent) and the castaway on it drops his load and hops. The west vents sit on the path from the spawn to the bath house, the east vents on the path to the moss garden; no vent lies in a goal zone. Required – three ducks into the bath house, three frogs into the moss garden, two goats into the bamboo pen, two penguins into the cool grotto; optional – the hat on a duck; events – the west vents erupt twice, a moss slick, a steam shower that scatters the ducks, the east vents erupt three times, then the parrot steals the hat while the monkey throws coconuts (the last two overlap). Workload 11 units in 295 s (26.8 s per unit).",
+	"tasks": [
+		{
+			"id": "ducks_to_bath_house",
+			"required": true,
+			"title_key": "level.l8_bamboo_hot_springs.ducks_to_bath_house.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "duck",
+					"zone": "bath_house",
+					"count": 3
+				}
+			],
+			"hint_key": "level.l8_bamboo_hot_springs.ducks_to_bath_house.hint",
+			"fail_key": "level.l8_bamboo_hot_springs.ducks_to_bath_house.fail"
+		},
+		{
+			"id": "frogs_to_moss_garden",
+			"required": true,
+			"title_key": "level.l8_bamboo_hot_springs.frogs_to_moss_garden.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "frog",
+					"zone": "moss_garden",
+					"count": 3
+				}
+			],
+			"hint_key": "level.l8_bamboo_hot_springs.frogs_to_moss_garden.hint",
+			"fail_key": "level.l8_bamboo_hot_springs.frogs_to_moss_garden.fail"
+		},
+		{
+			"id": "goats_to_bamboo_pen",
+			"required": true,
+			"title_key": "level.l8_bamboo_hot_springs.goats_to_bamboo_pen.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "goat",
+					"zone": "bamboo_pen",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l8_bamboo_hot_springs.goats_to_bamboo_pen.hint",
+			"fail_key": "level.l8_bamboo_hot_springs.goats_to_bamboo_pen.fail"
+		},
+		{
+			"id": "penguins_to_cool_grotto",
+			"required": true,
+			"title_key": "level.l8_bamboo_hot_springs.penguins_to_cool_grotto.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "penguin",
+					"zone": "cool_grotto",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l8_bamboo_hot_springs.penguins_to_cool_grotto.hint",
+			"fail_key": "level.l8_bamboo_hot_springs.penguins_to_cool_grotto.fail"
+		},
+		{
+			"id": "hat_on_duck",
+			"required": false,
+			"title_key": "level.l8_bamboo_hot_springs.hat_on_duck.title",
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "duck"
+				}
+			],
+			"hint_key": "level.l8_bamboo_hot_springs.hat_on_duck.hint",
+			"fail_key": "level.l8_bamboo_hot_springs.hat_on_duck.fail"
+		}
+	],
+	"events": [
+		{
+			"id": "vent_burst_west",
+			"type": "geyser_burst",
+			"window": [
+				12,
+				16
+			],
+			"duration_s": 8,
+			"params": {
+				"zone": "west_vents",
+				"bursts": 2
+			}
+		},
+		{
+			"id": "moss_slick",
+			"type": "mud_trail",
+			"window": [
+				38,
+				46
+			],
+			"duration_s": 12,
+			"params": {
+				"zone": "moss_slick"
+			}
+		},
+		{
+			"id": "steam_shower",
+			"type": "rain_panic",
+			"window": [
+				66,
+				72
+			],
+			"duration_s": 8,
+			"params": {
+				"kind": "duck"
+			}
+		},
+		{
+			"id": "vent_burst_east",
+			"type": "geyser_burst",
+			"window": [
+				94,
+				100
+			],
+			"duration_s": 8,
+			"params": {
+				"zone": "east_vents",
+				"bursts": 3
+			}
+		},
+		{
+			"id": "parrot_raid",
+			"type": "parrot_steal_hat",
+			"window": [
+				122,
+				128
+			],
+			"duration_s": 6,
+			"params": {
+				"flee_zone": "parrot_flee"
+			}
+		},
+		{
+			"id": "coconut_lob",
+			"type": "coconut_throw",
+			"window": [
+				125,
+				127
+			],
+			"duration_s": 4,
+			"params": {
+				"thrower_zone": "monkey_ledge",
+				"throws": 3
+			}
+		}
+	]
+}
