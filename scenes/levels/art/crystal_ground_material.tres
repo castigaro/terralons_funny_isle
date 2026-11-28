@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://scenes/levels/art/volcanic_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/cave_floor_detail@2.png" id="2_detail"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/rock_low = Color(0.1765, 0.1608, 0.2353, 1)
+shader_parameter/rock_high = Color(0.4392, 0.4078, 0.5294, 1)
+shader_parameter/ash_tint = Color(0.2902, 0.2706, 0.3765, 1)
+shader_parameter/stone_tint = Color(0.5333, 0.502, 0.6275, 1)
+shader_parameter/detail_tex = ExtResource("2_detail")
+shader_parameter/detail_world_px = 320.0
+shader_parameter/detail_strength = 1.25
+shader_parameter/luma_gain = 2.4
+shader_parameter/sand_luma_mean = 0.913

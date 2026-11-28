@@ -14,6 +14,7 @@ const KEYS := [
 	"idle_hop_interval", "panic_hop_interval", "wiggle_degrees", "wiggle_frequency", "star_count", "star_scale",
 	"star_orbit_radius", "star_orbit_speed", "star_height", "speed_line_amount", "shadow_scale",
 	"item_bob_amplitude", "item_bob_frequency", "sideways_vertical_share", "pinch_contact_px",
+	"slip_trigger_px",
 ]
 
 var respawn_delay := 0.0
@@ -66,6 +67,8 @@ var item_bob_frequency := 0.0
 var sideways_vertical_share := 1.0
 ## Contact distance (beyond the animal body radius) at which a pinching animal pinches the castaway.
 var pinch_contact_px := 0.0
+## Contact distance (beyond the body radius) at which a body running onto a slip item slips (BI-31).
+var slip_trigger_px := 0.0
 ## Keys that were missing in the source dictionary.
 var missing: Array = []
 

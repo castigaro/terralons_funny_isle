@@ -28,6 +28,12 @@ const ITEM_FIELDS := {
 	"sprite": "sprite", "sprite_scale": "number", "carry_weight": "number", "wearable": "bool", "swims": "bool",
 	"name_key": "key",
 }
+## Optional item field (BI-31): the slip block of an item that makes a body slip when it runs onto it.
+const ITEM_OPTIONAL := ["slip"]
+const SLIP_KEYS := ["slide_seconds", "slide_speed", "min_trigger_speed", "respawn_seconds", "spin_turns"]
+const SLIP_MAX_SECONDS := 1.0  # balance-exempt: validation bound of the brief
+const SLIP_SPIN_MIN := 1  # balance-exempt: validation bound
+const SLIP_SPIN_MAX := 4  # balance-exempt: validation bound
 ## Reason of an entity_lost signal -> i18n key of the cue shown to the player (A9).
 const LOST_CUE_KEYS := {"water": "entities.lost_water", "bounds": "entities.lost_bounds",
 		"stuck": "entities.lost_stuck"}
@@ -53,7 +59,7 @@ static func parse(animals_data: Variant, items_data: Variant, ctx: Dictionary) -
 	var out_items := {}
 	for kind in items:
 		var entry: Variant = items[kind]
-		if _check_entry(entry, ITEM_FIELDS, "items.json: items.%s" % kind, item_kinds, ctx, errors):
+		if _check_entry(entry, ITEM_FIELDS, "items.json: items.%s" % kind, item_kinds, ctx, errors, ITEM_OPTIONAL):
 			if entry.get("swims") == true:
 				errors.append("items.json: items.%s.swims: items cannot swim, swims must be false" % kind)
 			out_items[kind] = entry
@@ -160,7 +166,42 @@ static func _section(data: Variant, key: String, fname: String, errors: Array) -
 	return out
 
 
-static func _check_optional(entry: Dictionary, path: String, errors: Array) -> void:
+static func _check_optional(entry: Dictionary, path: String, errors: Array, optional: Array) -> void:
+	if optional == ITEM_OPTIONAL:
+		_check_slip(entry, path, errors)
+	else:
+		_check_animal_optional(entry, path, errors)
+
+
+## Slip block (BI-31): every key a number; 0 < slide_seconds <= 1.0, slide_speed, min_trigger_speed and
+## respawn_seconds > 0, spin_turns in 1..4.
+static func _check_slip(entry: Dictionary, path: String, errors: Array) -> void:
+	if not entry.has("slip"):
+		return
+	var block: Variant = entry["slip"]
+	if not block is Dictionary:
+		errors.append("%s.slip: must be an object" % path)
+		return
+	for key in block:
+		if not SLIP_KEYS.has(key):
+			errors.append("%s.slip.%s: unknown field" % [path, key])
+	var complete := true
+	for key in SLIP_KEYS:
+		if not _is_number(block.get(key)):
+			errors.append("%s.slip.%s: must be a number" % [path, key])
+			complete = false
+	if not complete:
+		return
+	if not (float(block["slide_seconds"]) > 0.0 and float(block["slide_seconds"]) <= SLIP_MAX_SECONDS):
+		errors.append("%s.slip.slide_seconds: must lie in (0, 1.0]" % path)
+	for key in ["slide_speed", "min_trigger_speed", "respawn_seconds"]:
+		if not float(block[key]) > 0.0:
+			errors.append("%s.slip.%s: must be > 0" % [path, key])
+	if float(block["spin_turns"]) < SLIP_SPIN_MIN or float(block["spin_turns"]) > SLIP_SPIN_MAX:
+		errors.append("%s.slip.spin_turns: must lie in 1..4" % path)
+
+
+static func _check_animal_optional(entry: Dictionary, path: String, errors: Array) -> void:
 	if entry.has("gait") and not GAITS.has(entry["gait"]):
 		errors.append("%s.gait: must be one of %s" % [path, ", ".join(GAITS)])
 	if not entry.has("pinch"):
@@ -202,7 +243,7 @@ static func _check_entry(entry: Variant, fields: Dictionary, path: String, item_
 		if not fields.has(key) and not optional.has(key):
 			errors.append("%s.%s: unknown field" % [path, key])
 	if not optional.is_empty():
-		_check_optional(entry, path, errors)
+		_check_optional(entry, path, errors, optional)
 	var messages: Dictionary = ctx.get("messages", {})
 	var castaway: Dictionary = ctx.get("castaway", {})
 	for key in fields:

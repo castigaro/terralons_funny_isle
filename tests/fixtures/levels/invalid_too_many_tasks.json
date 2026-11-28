@@ -95,6 +95,45 @@
 			],
 			"hint_key": "fixture.hat_on_goat_hint",
 			"fail_key": "fixture.hat_on_goat_fail"
+		},
+		{
+			"id": "fx_extra_2",
+			"required": true,
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "goat"
+				}
+			],
+			"hint_key": "fixture.hat_on_goat_hint",
+			"fail_key": "fixture.hat_on_goat_fail"
+		},
+		{
+			"id": "fx_extra_3",
+			"required": true,
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "goat"
+				}
+			],
+			"hint_key": "fixture.hat_on_goat_hint",
+			"fail_key": "fixture.hat_on_goat_fail"
+		},
+		{
+			"id": "fx_extra_4",
+			"required": true,
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "goat"
+				}
+			],
+			"hint_key": "fixture.hat_on_goat_hint",
+			"fail_key": "fixture.hat_on_goat_fail"
 		}
 	],
 	"events": [

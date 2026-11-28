@@ -5,6 +5,9 @@ extends RefCounted
 ## nearest free entity of the first open step. Reads level, session and castaway state only.
 
 const BotThrowSpots := preload("res://tests/support/bot_throw_spots.gd")
+const BotSlip := preload("res://tests/support/bot_slip.gd")
+## Step mode of a count task served by slipping animals on a thrown item (BI-31); it never takes part in injection.
+const MODE_SLIP := "slip"
 const HOLD_STAGED := "staged"
 const HOLD_IDLE := "idle"
 ## A throw spot the castaway could not throw from within this many ticks spent near it is rejected.
@@ -24,6 +27,7 @@ var throws: Array = []
 var missing_spots := {}
 var skipped_kinds := {}
 var _spots: RefCounted
+var _slip: RefCounted
 var _spot: Dictionary = {}
 var _spot_id := 0
 var _no_spot := {}
@@ -45,6 +49,7 @@ func _init(level_driver: RefCounted, level_plan: Dictionary, opts: Dictionary = 
 	inject = bool(opts.get("inject", false))
 	if inject:
 		_spots = BotThrowSpots.new(driver)
+	_slip = BotSlip.new(driver, plan)
 
 
 func goal() -> Dictionary:
@@ -61,8 +66,13 @@ func _goal() -> Dictionary:
 	var level: LevelBase = driver.level
 	var held_node: Node2D = driver.castaway.get_carried()
 	var held: String = driver.carried_kind()
+	var open_step := _first_open_step()
+	if String(open_step.get("mode", "")) == MODE_SLIP and (held == "" or (open_step["kinds"] as Array).has(held)):
+		return _slip.goal(open_step)
 	if held != "":
 		var step := _first_open_step_for(held)
+		if String(step.get("mode", "")) == MODE_SLIP:
+			return {"action": "throw"}
 		if not step.is_empty():
 			var id := held_node.get_instance_id()
 			if inject and not thrown.has(id):
@@ -71,7 +81,7 @@ func _goal() -> Dictionary:
 					return throw_goal
 			var target := level.get_node(String(step["target"])) as Node2D
 			if is_holding():
-				return {"action": "use", "node": target, "hold": true}
+				return {"action": "use", "node": target, "hold": true, "avoid_zone": String(step.get("skip_zone", ""))}
 			return {"action": "use", "node": target}
 		return {"action": "throw"}
 	if hold_style == HOLD_IDLE and is_holding():
@@ -138,6 +148,8 @@ func _trace(text: String) -> void:
 
 ## Called on EventBus.object_thrown: records the throw of the entity carried in the previous tick.
 func on_thrown(kind: String) -> void:
+	if _label.begins_with("throw_from") and _last_carried_id != 0:
+		_slip.on_thrown(instance_from_id(_last_carried_id) as Node2D)
 	if not inject or _last_carried_id == 0 or kind != _last_carried_kind:
 		return
 	if _label.begins_with("throw_at") and not thrown.has(_last_carried_id):
@@ -212,6 +224,8 @@ func _label_of(g: Dictionary) -> String:
 		return "idle"
 	if action == "throw_at":
 		return "throw_at:%s" % str(g["cell"])
+	if action == "throw_from" or action == "walk_to":
+		return "%s:%s" % [action, str((g["pos"] as Vector2).round())]
 	var node: Node = g.get("node")
 	if node == null or not is_instance_valid(node):
 		return action

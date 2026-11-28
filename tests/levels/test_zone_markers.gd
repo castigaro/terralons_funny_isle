@@ -10,7 +10,8 @@ const ACTION_ZONES := {"l1_beach_camp": ["cage"], "l2_farm_meadow": ["pond", "pi
 		"l3_jungle": ["pond", "perch", "goat_pen"], "l4_lagoon": ["sandcastle"],
 		"l5_volcano_cliffs": ["shelter", "mud_pool"], "l6_mangrove_marsh": ["tide_pool", "lily_pads", "boardwalk"],
 		"l7_shipwreck_cove": ["rock_pool", "hen_crate", "galley", "lifeboat"],
-		"l8_bamboo_hot_springs": ["bath_house", "moss_garden", "bamboo_pen", "cool_grotto"]}
+		"l8_bamboo_hot_springs": ["bath_house", "moss_garden", "bamboo_pen", "cool_grotto"],
+		"l9_crystal_caves": ["crystal_pool", "glow_pool", "lantern_nook", "mine_cart", "frost_hollow"]}
 const AREA_ZONES := {"l4_lagoon": ["beach", "lagoon"]}
 const LEVEL_DIR := "res://scenes/levels/"
 const RECT_TOLERANCE := 16.0

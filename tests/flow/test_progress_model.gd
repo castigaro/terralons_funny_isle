@@ -110,4 +110,7 @@ func test_real_ten_level_campaign_unlocks_sequentially() -> void:
 	check_false(m.is_unlocked("l8_bamboo_hot_springs"), "L8 still locked")
 	res = m.record_win("l7_shipwreck_cove", 3, 160.0)
 	check_eq(res["unlocked_id"], "l8_bamboo_hot_springs", "L7 won opens L8")
-	check_false(m.is_unlocked("l9_crystal_caves"), "L9 still locked")
+	check_false(m.is_unlocked("l9_crystal_caves"), "L8 not won keeps L9 locked")
+	res = m.record_win("l8_bamboo_hot_springs", 3, 180.0)
+	check_eq(res["unlocked_id"], "l9_crystal_caves", "L8 won opens L9")
+	check_false(m.is_unlocked("l10_sky_temple_ruins"), "L10 still locked")

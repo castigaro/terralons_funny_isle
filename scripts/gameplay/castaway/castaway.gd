@@ -141,6 +141,27 @@ func is_dashing() -> bool:
 	return _logic.is_dashing()
 
 
+## A slip on an item (BI-31): params is its "slip" block (slide_speed, slide_seconds, spin_turns). The castaway drops
+## his load at his feet, slides along dir and spins; input is ignored meanwhile. Returns false when ignored (dashing,
+## dizzy, knocked back, immune or already sliding).
+func slip(dir: Vector2, params: Dictionary) -> bool:
+	if not _logic.apply_slip(dir, float(params.get("slide_speed", 0.0)), float(params.get("slide_seconds", 0.0))):
+		return false
+	drop_carried()
+	visual.play_spin(int(params.get("spin_turns", 1)), _logic.slide_total)
+	_emit_verb()
+	return true
+
+
+func is_sliding() -> bool:
+	return _logic.is_sliding()
+
+
+## Collision radius of the body (contact checks of slip items).
+func body_radius() -> float:
+	return cfg.body_radius
+
+
 ## Drops the carried thing at the castaway's feet without a bonk (an event snatched it); returns it or null.
 func drop_carried() -> Node2D:
 	var dropped: Object = _logic.release_carried()

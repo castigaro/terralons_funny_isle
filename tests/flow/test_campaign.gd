@@ -4,7 +4,7 @@ extends TestCase
 const REAL_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
 		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
 ## Levels built in this release; the rest are listed but have no scene or data yet.
-const BUILT := 8
+const BUILT := 9
 
 
 func test_real_campaign() -> void:

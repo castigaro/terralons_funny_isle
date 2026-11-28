@@ -79,3 +79,7 @@ signal castaway_pinched(cause: String)
 # Impact (BI-29): one landing of a multi-impact event at a world position (barrel barrage).
 @warning_ignore("unused_signal")
 signal event_impact(event_id: String, event_type: String, position: Vector2)
+# Slip (BI-31): an animal or the castaway slipped on an item with a "slip" block; kind is the slipper's kind
+# ("castaway" for the castaway).
+@warning_ignore("unused_signal")
+signal entity_slipped(kind: String, position: Vector2)

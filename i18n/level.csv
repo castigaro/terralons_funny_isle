@@ -110,3 +110,25 @@ level.l8_bamboo_hot_springs.penguins_to_cool_grotto.fail,The penguins are still 
 level.l8_bamboo_hot_springs.hat_on_duck.title,Hat on a duck,Hut auf eine Ente
 level.l8_bamboo_hot_springs.hat_on_duck.hint,Put the hat on a duck before the parrot grabs it.,"Setz einer Ente den Hut auf, bevor der Papagei ihn klaut."
 level.l8_bamboo_hot_springs.hat_on_duck.fail,"Oops, a geyser or the parrot got the hat first!","Ups, ein Geysir oder der Papagei war schneller beim Hut!"
+level.l9_crystal_caves.title,Crystal Caves,Kristallhöhlen
+level.l9_crystal_caves.slip_two_animals.title,Banana slips,Tiere rutschen aus
+level.l9_crystal_caves.slip_two_animals.hint,"Throw a peel ahead of an animal, chase it over. Only animals count.",Schale vors Tier werfen und drüberjagen. Nur Tiere zählen.
+level.l9_crystal_caves.slip_two_animals.fail,Nobody slipped on a banana peel!,Niemand ist auf einer Bananenschale ausgerutscht!
+level.l9_crystal_caves.crabs_to_crystal_pool.title,Crabs to the pool,Krabben zum Becken
+level.l9_crystal_caves.crabs_to_crystal_pool.hint,Crabs pinch – carry 2 to the crystal pool.,Krabben zwicken – trag 2 zum Kristallbecken.
+level.l9_crystal_caves.crabs_to_crystal_pool.fail,The crabs are still scuttling through the caves!,Die Krabben krabbeln noch durch die Höhlen!
+level.l9_crystal_caves.goats_to_mine_cart.title,Goats in the cart,Ziegen in die Lore
+level.l9_crystal_caves.goats_to_mine_cart.hint,Goats are heavy – carry 2 into the mine cart.,Ziegen sind schwer – trag 2 in die Grubenlore.
+level.l9_crystal_caves.goats_to_mine_cart.fail,The goats are still licking the crystals!,Die Ziegen lecken noch an den Kristallen!
+level.l9_crystal_caves.chickens_to_lantern_nook.title,Chickens to the lamp,Hühner zur Laterne
+level.l9_crystal_caves.chickens_to_lantern_nook.hint,Chickens fear the dark – bring 2 to the lantern nook.,Hühner fürchten das Dunkel – bring 2 zur Laternennische.
+level.l9_crystal_caves.chickens_to_lantern_nook.fail,The chickens are still clucking in the dark!,Die Hühner gackern noch im Dunkeln!
+level.l9_crystal_caves.penguins_to_frost_hollow.title,Penguins to the frost,Pinguine ins Eis
+level.l9_crystal_caves.penguins_to_frost_hollow.hint,Penguins like it cold – carry 2 to the frost hollow.,Pinguine mögen es kalt – trag 2 in die Frostmulde.
+level.l9_crystal_caves.penguins_to_frost_hollow.fail,The penguins are still waddling around!,Die Pinguine watscheln noch herum!
+level.l9_crystal_caves.ducks_to_glow_pool.title,Ducks to the glow,Enten zum Leuchtsee
+level.l9_crystal_caves.ducks_to_glow_pool.hint,Ducks love the shine – bring 2 to the glow pool.,Enten lieben den Glanz – bring 2 zum Leuchtsee.
+level.l9_crystal_caves.ducks_to_glow_pool.fail,The ducks never found the glow pool!,Die Enten haben den Leuchtsee nie gefunden!
+level.l9_crystal_caves.hat_on_frog.title,Hat on the frog,Hut auf den Frosch
+level.l9_crystal_caves.hat_on_frog.hint,Put the hat on the frog before the parrot grabs it.,"Setz dem Frosch den Hut auf, bevor der Papagei ihn klaut."
+level.l9_crystal_caves.hat_on_frog.fail,"Oops, the parrot got the hat first!","Ups, der Papagei war schneller beim Hut!"
