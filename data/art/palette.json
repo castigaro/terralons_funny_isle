@@ -37,7 +37,17 @@
 		"wet_sand_high": "#d6c08f",
 		"wet_sand_damp": "#6f6a55",
 		"wet_sand_ripple": "#e3d3ad",
-		"shipwreck_water": "#3d7f8f"
+		"shipwreck_water": "#3d7f8f",
+		"bamboo_moss_low": "#5f8a3c",
+		"bamboo_moss_high": "#93b867",
+		"bamboo_stone": "#a9b0a2",
+		"bamboo_stone_dark": "#4c5650",
+		"bamboo_stalk": "#a6c24e",
+		"bamboo_leaf": "#4f9a3a",
+		"spring_water": "#3fbfb8",
+		"spring_steam": "#eefaf6",
+		"geyser_ring_inner": "#f4fff9",
+		"geyser_ring_outer": "#1d3b3a"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
@@ -54,6 +64,11 @@
 			"water_tint_key": "shipwreck_water",
 			"water_tint_mix": 0.6,
 			"water_highlight_alpha": 0.12
+		},
+		"l8_bamboo_hot_springs": {
+			"water_tint_key": "spring_water",
+			"water_tint_mix": 0.62,
+			"water_highlight_alpha": 0.16
 		}
 	},
 	"water_tint": "water",
@@ -85,6 +100,7 @@
 		"assets/graphics/topdown-characters/",
 		"assets/graphics/animals/PNG/Round (outline)/",
 		"assets/graphics/mangrove-derived/",
-		"assets/graphics/shipwreck-derived/"
+		"assets/graphics/shipwreck-derived/",
+		"assets/graphics/bamboo-derived/"
 	]
 }
