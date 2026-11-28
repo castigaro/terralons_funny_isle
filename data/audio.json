@@ -227,6 +227,23 @@
 			"volume_db": 0.0,
 			"pitch": 0.6
 		},
+		"event_klonk": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/doorClose_2.ogg",
+				"assets/audio/sfx-rpg/OGG/doorClose_3.ogg",
+				"assets/audio/sfx-rpg/OGG/doorClose_4.ogg"
+			],
+			"volume_db": 2.0,
+			"pitch": 0.55
+		},
+		"event_creak": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/creak2.ogg",
+				"assets/audio/sfx-rpg/OGG/creak3.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 0.8
+		},
 		"timer_warning": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/tick_001.ogg",
@@ -321,7 +338,12 @@
 			"coconut_throw": "event_coconut",
 			"rain_panic": "event_rain",
 			"wave_wash": "splash",
-			"mud_trail": "event_mud"
+			"mud_trail": "event_mud",
+			"barrel_barrage": "event_creak"
+		},
+		"event_impact": {
+			"default": "land",
+			"barrel_barrage": "event_klonk"
 		},
 		"timer_warning": {
 			"default": "timer_warning",

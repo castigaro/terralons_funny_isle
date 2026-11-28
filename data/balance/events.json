@@ -37,5 +37,21 @@
 	"wave_foam_width_px": 10,
 	"wave_foam_amount": 60,
 	"wave_foam_reduced_amount": 15,
-	"wave_foam_scale": 0.12
+	"wave_foam_scale": 0.12,
+	"barrage_warning_seconds": 1.2,
+	"barrage_gap_seconds": 0.7,
+	"barrage_barrel_count": 3,
+	"barrage_radius_px": 112,
+	"barrage_knock_px": 192,
+	"barrage_min_spacing_px": 160,
+	"barrage_arc_height": 140,
+	"barrage_barrel_scale": 0.5,
+	"barrage_ring_start_share": 0.3,
+	"barrage_ring_alpha_min": 0.35,
+	"barrage_ring_alpha_max": 0.8,
+	"barrage_ring_pulse_seconds": 0.3,
+	"barrage_puff_amount": 24,
+	"barrage_puff_reduced_amount": 6,
+	"barrage_hop_seconds": 0.35,
+	"barrage_puff_lifetime": 0.5
 }

@@ -76,3 +76,6 @@ signal announcer_line(line_id: String, caption_key: String, seconds: float)
 # Pinch (BI-28): an animal with a "pinch" block pinched the castaway; cause is its kind.
 @warning_ignore("unused_signal")
 signal castaway_pinched(cause: String)
+# Impact (BI-29): one landing of a multi-impact event at a world position (barrel barrage).
+@warning_ignore("unused_signal")
+signal event_impact(event_id: String, event_type: String, position: Vector2)
