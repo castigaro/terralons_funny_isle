@@ -39,13 +39,14 @@ func test_water_tint_mix_defaults_and_level_override() -> void:
 	var shared_mat := (shared.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
 	shared.free()
 	var campaign: Campaign = Campaign.load_file("res://data/campaign.json")["campaign"]
-	for id in ["l5_volcano_cliffs", "l6_mangrove_marsh", "l1_beach_camp"]:
+	for id in ["l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove", "l1_beach_camp"]:
 		await open_level(String(campaign.entry(id)["scene"]))
 		var mat := (level.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
 		var tint := mat.get_shader_parameter("water_tint") as Color
 		var mix_value: Variant = mat.get_shader_parameter("tint_mix")
-		if id == "l6_mangrove_marsh":
-			check(tint.is_equal_approx(ArtPalette.color("mangrove_water")), "%s: murky mangrove tint" % id)
+		if id == "l6_mangrove_marsh" or id == "l7_shipwreck_cove":
+			var key := "mangrove_water" if id == "l6_mangrove_marsh" else "shipwreck_water"
+			check(tint.is_equal_approx(ArtPalette.color(key)), "%s: own water tint %s" % [id, key])
 			var block: Dictionary = ArtPalette.data()["level_overrides"][id]
 			check(absf(float(mix_value) - float(block["water_tint_mix"])) < 0.001, "%s: own tint mix" % id)
 			check(float(mix_value) > 0.35, "%s: murkier than the default mix (%s)" % [id, str(mix_value)])

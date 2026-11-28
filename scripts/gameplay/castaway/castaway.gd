@@ -129,6 +129,14 @@ func pinch(cause: String, params: Dictionary) -> bool:
 	return true
 
 
+## A barrel or similar knock (BI-29): drops the carried thing and hops briefly; no dizzy, no slowdown. Returns the
+## dropped node or null.
+func knock(hop_seconds: float) -> Node2D:
+	var dropped := drop_carried()
+	visual.play_hop(hop_seconds)
+	return dropped
+
+
 func is_dashing() -> bool:
 	return _logic.is_dashing()
 

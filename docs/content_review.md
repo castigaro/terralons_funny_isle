@@ -21,6 +21,10 @@ Release 1.0.0 is a family-friendly slapstick game: no violence, no weapons, no s
 | Slapstick only | Effect vocabulary in `data/feedback.json`: BONK!, SPLASH!, squash and stretch, recoil, dizzy swirl, fart and white puffs, stars, mud splats – all exaggerated cartoon reactions. | Task and event texts are funny chores (hat on the goat, ducks into the pond, sandcastle before the wave); events are a parrot stealing hats, a goat stampede, coconut volleys, rain panic, a wave and a mud trail. | `de_hud_1.png` shows "Kokosnüsse im Anflug!" as cue, the result screens "Level geschafft!" and "Die Zeit ist um!". | pass |
 | No blood | Splats come only from the materials mud, water and sand (`data/feedback.json` `materials`); the splat sprites are tinted brown (#7a5230), blue (#5ec8f0) or beige (#e6cd8a); "blood" and "bloody" are deny tokens. | No hit for blood, Blut. | `<level>_fx.png` and level screenshots: no red splats. | pass |
 
+## Addendum 1.3.0: barrel barrage (BI-29)
+
+The L7 event of the backlog was a cannon volley. A cannon is a weapon (rule "No weapons", deny tokens cannon, explosion, fire_in_the_hole, war, bomb), so the event became the barrel barrage (assumption A1 in `docs/process/assumptions.md`): loose barrels roll off the stranded wreck, a ring on the sand shows where each one lands, and the landing goes KLONK! with a dust puff. Things in reach bounce away and the castaway drops what he carries and hops – no damage, no dizziness, no fire or smoke cloud. The wreck uses a damaged hull and a plain torn sail without skull, cross or flag; no cannon, crew or explosion sprite is referenced. Texts: "Barrels incoming!" / "Fässer im Anflug!", hints and fail texts name the action ("watch the rings", "the barrel bounced it away"), no hit for shoot, hit, fire, attack, schießen, Schlag or Angriff. Sounds: the creak and the pitched-down door close of `sfx-rpg` (by metadata, A-4). Result: pass.
+
 ## False positives of the text search
 
 The German article "die" (for example "Hut auf die Ziege") and the past tense "war" ("Der Regen war schneller!") match the English tokens die and war; both were judged harmless. Every other text produced no hit.

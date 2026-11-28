@@ -1,12 +1,12 @@
 # Backlog – Release 1.3.0
 
-Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-level select and progression), BI-33 (options and help, closes BI-24), BI-29 (L7 Shipwreck Cove, cannon volley), BI-30 (L8 Bamboo Hot Springs, geyser burst), BI-31 (L9 Crystal Caves, banana peel) and BI-32 (L10 Sky Temple Ruins, wind gust). BI-24 rides along inside BI-33 and is marked done together with it. Build order: BI-28 and BI-33 in parallel, then BI-29 to BI-32 (max 3 at once). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
+Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-level select and progression), BI-33 (options and help, closes BI-24), BI-29 (L7 Shipwreck Cove, barrel barrage), BI-30 (L8 Bamboo Hot Springs, geyser burst), BI-31 (L9 Crystal Caves, banana peel) and BI-32 (L10 Sky Temple Ruins, wind gust). BI-24 rides along inside BI-33 and is marked done together with it. Build order: BI-28 and BI-33 in parallel, then BI-29 to BI-32 (max 3 at once). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
 
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | BI-28 | L6 Mangrove Marsh with the crab, plus ten-level select and progression | large | clear | no | yes | planned for 1.3.0 |
 | 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | done in 1.3.0 |
-| 3 | BI-29 | L7 Shipwreck Cove with the cannon volley event | large | clear | no | yes | planned for 1.3.0 |
+| 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | planned for 1.3.0 |
 | 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | planned for 1.3.0 |
 | 5 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | planned for 1.3.0 |
 | 6 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | planned for 1.3.0 |
@@ -83,7 +83,9 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 5. BI-24: a headless start-to-quit run (title, quit), (title, level start, quit) and (level, pause menu, quit) is repeated 5 times each; output contains no 'ObjectDB instances leaked' and no 'resources still in use'; the cause found (or 'not reproduced') is recorded in the run report, and the check is added to the smoke stage so a regression fails.
 6. All new strings exist in EN and DE (i18n check passes); run_tests passes; backlog marks BI-24 and BI-33 done.
 
-### BI-29 – L7 Shipwreck Cove with the cannon volley event
+### BI-29 – L7 Shipwreck Cove with the barrel barrage event
+
+Swapped: the cannon volley became the barrel barrage (see docs/process/assumptions.md, row 24, A1); the acceptance criteria below keep their original wording and apply to the barrel barrage.
 
 - Status: planned for 1.3.0
 - Priority: 3

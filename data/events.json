@@ -39,6 +39,13 @@
 				"zone": {"type": "string", "required": false}
 			},
 			"effects": ["slippery_ground"]
+		},
+		"barrel_barrage": {
+			"params": {
+				"zone": {"type": "string", "required": true},
+				"barrels": {"type": "int", "required": false}
+			},
+			"effects": ["drop_held_radius", "knockback_radius"]
 		}
 	}
 }

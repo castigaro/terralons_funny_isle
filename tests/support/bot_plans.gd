@@ -71,6 +71,18 @@ const PLANS := {
 			{"task": "goat_to_boardwalk", "kinds": ["goat"], "skip_zone": "boardwalk", "target": "Actors/BoardwalkGate"},
 		],
 	},
+	"l7_shipwreck_cove": {
+		"scene": "res://scenes/levels/l7_shipwreck_cove.tscn",
+		"json": "res://data/levels/l7_shipwreck_cove.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "penguin_to_lifeboat", "kinds": ["penguin"], "skip_zone": "lifeboat", "target": "Actors/LifeboatGate"},
+			{"task": "chickens_to_hen_crate", "kinds": ["chicken"], "skip_zone": "hen_crate", "target": "Actors/HenCrateGate"},
+			{"task": "crabs_to_rock_pool", "kinds": ["crab"], "skip_zone": "rock_pool", "target": "Actors/RockPoolGate"},
+			{"task": "pigs_to_galley", "kinds": ["pig"], "skip_zone": "galley", "target": "Actors/GalleyGate"},
+			{"task": "hat_on_chicken", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Chicken1/WearTarget"},
+		],
+	},
 }
 
 

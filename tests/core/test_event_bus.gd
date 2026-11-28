@@ -12,6 +12,7 @@ const FROZEN := [
 	"announcer_line",
 	"level_restarted",
 	"castaway_pinched",
+	"event_impact",
 ]
 
 var _got: Array = []

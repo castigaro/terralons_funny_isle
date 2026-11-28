@@ -29,7 +29,14 @@ const EFFECT_HANDLERS := {
 	"panic_animals": "_effect_panic_animals",
 	"relocate_entities": "_effect_relocate_entities",
 	"slippery_ground": "_effect_slippery_ground",
+	"drop_held_radius": "_effect_drop_held_radius",
+	"knockback_radius": "_effect_knockback_radius",
 }
+## Effects that need an impact point: they run once per impact of a multi-impact event (barrel barrage), never in
+## the one-shot effect pass after impact_seconds.
+const POINT_EFFECTS := ["drop_held_radius", "knockback_radius"]
+const BARREL_TEXTURE := "res://assets/graphics/shipwreck-derived/barrel.png"
+const MIN_SECONDS := 0.001  # balance-exempt: guard against a zero duration in a division
 ## Event type -> presentation method (actor animation and overlays); types without one only show the feedback.
 const PRESENTATIONS := {
 	"parrot_steal_hat": "_present_flyover",
@@ -38,6 +45,7 @@ const PRESENTATIONS := {
 	"rain_panic": "_present_rain",
 	"goat_stampede": "_present_stampede",
 	"wave_wash": "_present_wave",
+	"barrel_barrage": "_present_barrage",
 }
 ## Event type -> animal kind whose sprite plays the event actor.
 const ACTOR_KINDS := {
@@ -63,6 +71,9 @@ var _relocations := {}
 var _cells: Array = []
 var _cells_ready := false
 var _warned := {}
+## Queued impacts of multi-impact events: {event_id, index, point, spawn_left, impact_left, spawned, ring}.
+var _impacts: Array = []
+var _barrage_points := {}
 
 
 func _ready() -> void:
@@ -83,6 +94,8 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _impacts.is_empty():
+		_step_impacts(delta)
 	if _pending.is_empty():
 		return
 	var due: Array = []
@@ -141,6 +154,8 @@ func _on_level_restarted(_level_id: String) -> void:
 func stop_event(event_id: String) -> void:
 	_active.erase(event_id)
 	_pending = _pending.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
+	_impacts = _impacts.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
+	_barrage_points.erase(event_id)
 	for node in _nodes.get(event_id, []):
 		if is_instance_valid(node):
 			node.queue_free()
@@ -154,12 +169,16 @@ func stop_all() -> void:
 		stop_event(String(event_id))
 	_active.clear()
 	_pending.clear()
+	_impacts.clear()
+	_barrage_points.clear()
 
 
 func _apply_effects(entry: Dictionary) -> void:
 	_relocations.clear()
 	var spec: Dictionary = _event_types().get(String(entry["type"]), {})
 	for effect in spec.get("effects", []):
+		if POINT_EFFECTS.has(String(effect)):
+			continue
 		var handler := String(EFFECT_HANDLERS.get(String(effect), ""))
 		if handler == "":
 			if not _warned.has(effect):
@@ -333,6 +352,60 @@ func _effect_slippery_ground(entry: Dictionary) -> void:
 	var area := _level.zone(String(entry.get("params", {}).get("zone", "")))
 	if area != null:
 		_level.set_surface_override(String(entry["id"]), area, Grabbable.SURFACE_MUD)
+
+
+## Point effects of one impact at point; relocations of an event's impacts accumulate from its first impact on.
+func _apply_point_effects(entry: Dictionary, point: Vector2, index: int) -> void:
+	if index == 0:
+		_relocations.clear()
+	var spec: Dictionary = _event_types().get(String(entry["type"]), {})
+	for effect in spec.get("effects", []):
+		if POINT_EFFECTS.has(String(effect)):
+			call(String(EFFECT_HANDLERS[String(effect)]), entry, point)
+
+
+func _effect_drop_held_radius(_entry: Dictionary, point: Vector2) -> void:
+	var castaway := _level.castaway() if _level != null else null
+	if castaway == null or not castaway.has_method("knock"):
+		return
+	if castaway.global_position.distance_to(point) <= float(_cfg.get("barrage_radius_px", 0.0)):
+		castaway.call("knock", float(_cfg.get("barrage_hop_seconds", 0.0)))
+
+
+func _effect_knockback_radius(_entry: Dictionary, point: Vector2) -> void:
+	var reg := _registry()
+	if reg == null:
+		return
+	var radius := float(_cfg.get("barrage_radius_px", 0.0))
+	var targets: Array = []
+	for e in reg.entities():
+		if (e as Node2D).global_position.distance_to(point) <= radius and _movable(e):
+			targets.append(e)
+	targets.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get("uid")) < String(b.get("uid")))
+	for e in targets:
+		var offset: Vector2 = (e as Node2D).global_position - point
+		var dir := offset.normalized() if offset != Vector2.ZERO else Vector2.DOWN
+		var want := point + dir * (offset.length() + float(_cfg.get("barrage_knock_px", 0.0)))
+		var pos := knock_point(want, point, radius)
+		e.call("relocate_to", pos)
+		_relocations[String(e.get("uid"))] = pos
+		EventBus.fx_anchor.emit(String(e.get("kind")), pos)
+
+
+## The free cell centre (reachable land outside every pen) nearest to want that lies farther than radius from point;
+## want itself when there is none.
+func knock_point(want: Vector2, point: Vector2, radius: float) -> Vector2:
+	var best := want
+	var best_d := INF
+	for cell in free_cells():
+		var c := _level.cell_center(cell)
+		if c.distance_to(point) <= radius:
+			continue
+		var d := c.distance_to(want)
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
 
 
 ## The zone named by the zone or lane param, or null.
@@ -548,6 +621,159 @@ func _launch_goat(goat_id: int, from: Vector2, to: Vector2) -> void:
 	if goat == null:
 		return
 	goat.fly_path([from, to], float(_cfg.get("stampede_run_seconds", 1.0)), 0.0)
+
+
+## Barrel barrage: barrels roll off the wreck (the event anchor) one after another; a ring grows on the ground where
+## each one will land and the barrel lands on it barrage_warning_seconds later. Impacts run on the physics clock.
+func _present_barrage(entry: Dictionary) -> void:
+	var event_id := String(entry["id"])
+	var points := barrage_points_for(entry)
+	_barrage_points[event_id] = points
+	var gap := float(_cfg.get("barrage_gap_seconds", 0.0))
+	var warning := float(_cfg.get("barrage_warning_seconds", 0.0))
+	for i in points.size():
+		_impacts.append({"event_id": event_id, "index": i, "point": points[i], "spawn_left": gap * i,
+				"impact_left": gap * i + warning, "spawned": false, "ring": null})
+	_step_impacts(0.0)
+
+
+## Seeded landing points of a barrage entry: centres of free cells inside the zone param, drawn without replacement
+## and at least barrage_min_spacing_px apart while the candidates allow it; the count is the barrels param or
+## barrage_barrel_count.
+func barrage_points_for(entry: Dictionary) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var area := _level.zone(String(params.get("zone", ""))) if _level != null else null
+	var pool: Array = []
+	if area != null:
+		for cell in free_cells():
+			var c := _level.cell_center(cell)
+			if area.contains_point(c):
+				pool.append(c)
+	if pool.is_empty():
+		push_warning("EventEffects: barrel barrage %s has no landing cells" % entry.get("id", ""))
+		return []
+	var count := maxi(1, int(params.get("barrels", _cfg.get("barrage_barrel_count", 1))))
+	var spacing := float(_cfg.get("barrage_min_spacing_px", 0.0))
+	var rng := _rng(entry)
+	var chosen: Array = []
+	var rejected: Array = []
+	while chosen.size() < count and not pool.is_empty():
+		var c: Vector2 = pool[rng.randi_range(0, pool.size() - 1)]
+		pool.erase(c)
+		if chosen.any(func(p: Vector2) -> bool: return p.distance_to(c) < spacing):
+			rejected.append(c)
+		else:
+			chosen.append(c)
+	while chosen.size() < count and not rejected.is_empty():
+		chosen.append(rejected.pop_front())
+	return chosen
+
+
+func _step_impacts(delta: float) -> void:
+	var warning := maxf(float(_cfg.get("barrage_warning_seconds", 1.0)), MIN_SECONDS)
+	var due: Array = []
+	for imp in _impacts:
+		imp["spawn_left"] = float(imp["spawn_left"]) - delta
+		imp["impact_left"] = float(imp["impact_left"]) - delta
+		if not imp["spawned"] and float(imp["spawn_left"]) <= 0.0:
+			imp["spawned"] = true
+			_spawn_barrel(imp)
+		if imp["spawned"]:
+			_update_ring(imp, warning)
+		if float(imp["impact_left"]) <= 0.0:
+			due.append(imp)
+	for imp in due:
+		_impacts.erase(imp)
+		_impact(imp)
+
+
+func _spawn_barrel(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var index := int(imp["index"])
+	var point: Vector2 = imp["point"]
+	var radius := float(_cfg.get("barrage_radius_px", 0.0))
+	var shadow := ArtPalette.color("shadow")
+	shadow.a = 0.5
+	var band := ArtPalette.color("ui_warning")
+	var rim := ArtPalette.outline_color()
+	var gradient := Gradient.new()
+	# A dark rim outside the warning band keeps the ring readable on light sand (contrast above 3:1).
+	gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.72, 0.82, 0.86, 0.95, 1.0])  # balance-exempt: ring gradient stops
+	gradient.colors = PackedColorArray([Color(shadow, 0.0), shadow, band, band, rim, rim, Color(rim, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = maxi(2, int(radius * 2.0))
+	tex.height = tex.width
+	var ring := Sprite2D.new()
+	ring.name = "Ring%d_%s" % [index, event_id]
+	ring.texture = tex
+	ring.z_index = -1
+	add_child(ring)
+	ring.global_position = point
+	_track(event_id, ring)
+	imp["ring"] = ring
+	var barrel := EventActor.make(BARREL_TEXTURE, float(_cfg.get("barrage_barrel_scale", 1.0)))
+	barrel.name = "Barrel%d_%s" % [index, event_id]
+	add_child(barrel)
+	_track(event_id, barrel)
+	var start := _anchor_pos(event_id)
+	barrel.global_position = start
+	barrel.reset_physics_interpolation()
+	barrel.fly_path([start, point], maxf(float(imp["impact_left"]), 0.0), float(_cfg.get("barrage_arc_height", 0.0)))
+
+
+## Grows the ring from barrage_ring_start_share to the full radius over the warning and fades it in; it pulses in
+## the last barrage_ring_pulse_seconds unless effects are reduced.
+func _update_ring(imp: Dictionary, warning: float) -> void:
+	var ring := imp["ring"] as Sprite2D
+	if ring == null or not is_instance_valid(ring):
+		return
+	var share := clampf(1.0 - float(imp["impact_left"]) / warning, 0.0, 1.0)
+	var start := float(_cfg.get("barrage_ring_start_share", 0.0))
+	ring.scale = Vector2.ONE * lerpf(start, 1.0, share)
+	var alpha := lerpf(float(_cfg.get("barrage_ring_alpha_min", 1.0)), float(_cfg.get("barrage_ring_alpha_max", 1.0)),
+			share)
+	var pulse := float(_cfg.get("barrage_ring_pulse_seconds", 0.0))
+	if float(imp["impact_left"]) < pulse and not FxSettings.read_reduce(_settings_path()):
+		alpha *= 0.5 + 0.5 * absf(cos(PI * 2.0 * float(imp["impact_left"]) / maxf(pulse, MIN_SECONDS)))
+	ring.modulate.a = alpha
+
+
+## One landing: the ring goes, the castaway in reach drops his load, things in reach are knocked away, then the
+## impact signal (KLONK sound and popup) and a one-shot dust burst.
+func _impact(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var ring := imp["ring"] as Node
+	if ring != null and is_instance_valid(ring):
+		ring.queue_free()
+	if not _active.has(event_id):
+		return
+	impact_at(_active[event_id], imp["point"], int(imp["index"]))
+
+
+## Runs the point effects of entry at point, emits event_impact and bursts dust (the impact half; public for tests).
+func impact_at(entry: Dictionary, point: Vector2, index: int = 0) -> void:
+	var event_id := String(entry["id"])
+	_apply_point_effects(entry, point, index)
+	EventBus.event_impact.emit(event_id, String(entry["type"]), point)
+	var dust := _particles("Dust%d_%s" % [index, event_id], DUST_TEXTURE, "barrage_puff_amount",
+			"barrage_puff_reduced_amount")
+	dust.one_shot = true
+	dust.explosiveness = 1.0
+	dust.lifetime = float(_cfg.get("barrage_puff_lifetime", 1.0))
+	dust.emission_rect_extents = Vector2.ONE * float(_cfg.get("barrage_radius_px", 0.0)) * 0.5
+	dust.direction = Vector2.UP
+	dust.spread = 180.0  # balance-exempt: all directions
+	dust.initial_velocity_min = float(_cfg.get("barrage_radius_px", 0.0))
+	dust.initial_velocity_max = dust.initial_velocity_min * 2.0
+	dust.color = ArtPalette.color("sand")
+	add_child(dust)
+	dust.global_position = point
+	_track(event_id, dust)
+	dust.emitting = true
 
 
 ## The actor behind an instance id, or null once it is freed or queued for deletion (timers outlive actors).
@@ -775,6 +1001,34 @@ func overlay_nodes() -> Array:
 
 func pending_effects() -> int:
 	return _pending.size()
+
+
+## Impacts still queued (barrel barrage).
+func pending_impacts() -> int:
+	return _impacts.size()
+
+
+## Landing points of a barrage event as drawn at its trigger ([] when none is active).
+func barrage_points(event_id: String) -> Array:
+	return (_barrage_points.get(event_id, []) as Array).duplicate()
+
+
+## Seconds until each queued impact of an event, in impact order.
+func impact_left(event_id: String) -> Array:
+	var out: Array = []
+	for imp in _impacts:
+		if imp["event_id"] == event_id:
+			out.append(float(imp["impact_left"]))
+	return out
+
+
+## Live ring sprites of an event.
+func ring_nodes(event_id: String) -> Array:
+	var out: Array = []
+	for node in _nodes.get(event_id, []):
+		if is_instance_valid(node) and not node.is_queued_for_deletion() and String(node.name).begins_with("Ring"):
+			out.append(node)
+	return out
 
 
 ## uid -> position of every entity moved by the last effects.
