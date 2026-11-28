@@ -28,8 +28,8 @@ hud.cue.warn.mud_trail,Mud ahead!,Achtung Matsch!
 hud.cue.warn.barrel_barrage,Barrels incoming!,Fässer im Anflug!
 hud.cue.warn.geyser_burst,Vents bubbling – step back!,Quellen brodeln – zurück!
 hud.cue.warn.wind_gust,Wind is rising – hold on!,Wind kommt auf – festhalten!
-hud.cue.wind.warning,Wind from the {dir}!,Wind aus {dir}!
-hud.cue.wind.gust,Gust from the {dir}!,Windstoß aus {dir}!
+hud.cue.wind.warning,Wind blows {dir}!,Wind weht nach {dir}!
+hud.cue.wind.gust,Gust to the {dir}!,Windstoß nach {dir}!
 hud.wind.dir.north,north,Norden
 hud.wind.dir.north_east,northeast,Nordosten
 hud.wind.dir.east,east,Osten

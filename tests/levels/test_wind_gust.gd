@@ -84,6 +84,7 @@ func test_warning_shows_the_direction_without_moving_anything() -> void:
 	var hud := level.hud()
 	check_eq(hud.current_cue_key(), "hud.cue.wind.warning", "the HUD chip warns")
 	check_eq(hud.current_cue_args(), {"dir": {"key": "hud.wind.dir.%s" % dir_name}}, "the chip names the direction")
+	check(absf(angle_difference(hud.current_cue_icon_rotation(), dir.angle())) < 0.001, "the arrow points along the wind")
 	check_eq(events("event_impact").size(), 0, "no push yet")
 
 

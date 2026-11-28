@@ -59,6 +59,8 @@ var _star_label: Label
 var _star_state: TextureRect
 var _cue_panel: PanelContainer
 var _cue_icon: TextureRect
+## Turned copy of the cue icon (event cues with a direction); a child of the icon, so the container never resets it.
+var _cue_turn: TextureRect
 var _cue_label: Label
 var _banner: PanelContainer
 var _banner_label: Label
@@ -198,6 +200,11 @@ func _build() -> void:
 	_cue_panel.add_child(cue_box)
 	_cue_icon = _icon("CueIcon", "")
 	cue_box.add_child(_cue_icon)
+	_cue_turn = _icon("CueTurn", "")
+	_cue_turn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cue_turn.pivot_offset = _cue_turn.custom_minimum_size / 2.0
+	_cue_turn.visible = false
+	_cue_icon.add_child(_cue_turn)
 	_cue_label = _label("CueLabel", int(_cfg.get("cue_font_size", 1)))
 	cue_box.add_child(_cue_label)
 	_cue_panel.visible = false
@@ -560,9 +567,12 @@ func _show_cue(key: String, icon: String, priority: bool, args: Dictionary = {},
 		return false
 	_cue_key = key
 	_cue_args = args.duplicate(true)
-	_cue_icon.texture = load(icon) if icon != "" and ResourceLoader.exists(icon) else null
-	_cue_icon.pivot_offset = _cue_icon.custom_minimum_size / 2.0
-	_cue_icon.rotation = icon_rotation
+	var tex: Texture2D = load(icon) if icon != "" and ResourceLoader.exists(icon) else null
+	var turned := not is_zero_approx(icon_rotation)
+	_cue_icon.texture = null if turned else tex
+	_cue_turn.texture = tex if turned else null
+	_cue_turn.rotation = icon_rotation
+	_cue_turn.visible = turned
 	_apply_cue_text()
 	_cue_panel.visible = true
 	force_layout()
@@ -583,6 +593,11 @@ func hide_event_cue() -> void:
 	if _cue_panel.visible and _cue_key == _event_cue_key:
 		_hide_cue()
 	_event_cue_key = ""
+
+
+## Rotation of the visible cue icon in radians (0 for an upright icon).
+func current_cue_icon_rotation() -> float:
+	return _cue_turn.rotation if _cue_panel.visible and _cue_turn.visible else 0.0
 
 
 ## Format args of the visible cue.
@@ -606,7 +621,8 @@ func _hide_cue() -> void:
 	_cue_panel.visible = false
 	_cue_key = ""
 	_cue_args = {}
-	_cue_icon.rotation = 0.0
+	_cue_turn.visible = false
+	_cue_turn.rotation = 0.0
 
 
 func current_cue_key() -> String:
@@ -942,6 +958,7 @@ func overflow_sample(title_keys: Array = [], hint_key_override: String = "") -> 
 	_cue_key = _longest(cue_keys)
 	_apply_cue_text()
 	_cue_icon.texture = load(ICON_HINT)
+	_cue_turn.visible = false
 	_cue_panel.visible = true
 	_banner.visible = true
 	var verbs: Dictionary = config().get("verbs", {})
