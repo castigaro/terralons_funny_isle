@@ -98,3 +98,32 @@ func test_crab_gait_and_pinch_are_validated() -> void:
 		var errors := _crab_errors({key: cases[key][0]})
 		check(str(errors).contains(cases[key][1]), "%s rejected: %s" % [key, str(errors)])
 	check(str(_crab_errors({"hop_s": 0.1})).contains("crab.pinch.hop_s"), "hop_s below 0.2 rejected")
+
+
+func _peel_errors(mutate: Callable) -> Array:
+	var animals: Dictionary = EntityDefs.read_json(EntityDefs.ANIMALS_PATH)["data"]
+	var items: Dictionary = EntityDefs.read_json(EntityDefs.ITEMS_PATH)["data"]
+	mutate.call(animals["animals"], items["items"])
+	return EntityDefs.parse(animals, items, _ctx())["errors"]
+
+
+func test_banana_peel_slip_block_is_validated() -> void:
+	check_eq(_peel_errors(func(_a: Dictionary, _i: Dictionary) -> void: pass), [], "real peel valid")
+	var peel: Dictionary = EntityDefs.get_item("banana_peel")
+	check(float(peel["slip"]["slide_seconds"]) <= 1.0, "slide at most 1 s")
+	var cases := {"slide_seconds": [1.2, "slip.slide_seconds"], "spin_turns": [5, "slip.spin_turns"],
+			"slide_speed": [0, "slip.slide_speed"], "respawn_seconds": ["x", "slip.respawn_seconds: must be a number"]}
+	for key in cases:
+		var value: Variant = cases[key][0]
+		var errors := _peel_errors(func(_a: Dictionary, i: Dictionary) -> void: i["banana_peel"]["slip"][key] = value)
+		check(str(errors).contains(cases[key][1]), "%s rejected: %s" % [key, str(errors)])
+	var zero := _peel_errors(func(_a: Dictionary, i: Dictionary) -> void: i["banana_peel"]["slip"]["slide_seconds"] = 0)
+	check(str(zero).contains("slip.slide_seconds"), "slide_seconds 0 rejected")
+	var missing := _peel_errors(func(_a: Dictionary, i: Dictionary) -> void: i["banana_peel"]["slip"].erase("spin_turns"))
+	check(str(missing).contains("slip.spin_turns: must be a number"), "missing key rejected")
+	var unknown := _peel_errors(func(_a: Dictionary, i: Dictionary) -> void: i["banana_peel"]["slip"]["grease"] = 1)
+	check(str(unknown).contains("slip.grease: unknown field"), "unknown key rejected")
+	var on_animal := _peel_errors(func(a: Dictionary, _i: Dictionary) -> void: a["goat"]["slip"] = peel["slip"])
+	check(str(on_animal).contains("animals.goat.slip: unknown field"), "slip on an animal is unknown")
+	var pinch_item := _peel_errors(func(_a: Dictionary, i: Dictionary) -> void: i["hat"]["pinch"] = {})
+	check(str(pinch_item).contains("items.hat.pinch: unknown field"), "pinch on an item is unknown")

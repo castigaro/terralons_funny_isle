@@ -8,7 +8,9 @@ extends RefCounted
 ## {"action": "use", "node": Node2D} carries the object to a use target and presses interact once it would use
 ## ("hold": true walks there and waits without pressing); {"action": "throw"} throws the carried object away;
 ## {"action": "throw_at", "cell": Vector2i, "dir": Vector2, "avoid_zones": Array} walks to the cell, turns to dir,
-## walks on along dir until the predicted landing is open water outside avoid_zones and then throws; {} idles.
+## walks on along dir until the predicted landing is open water outside avoid_zones and then throws;
+## {"action": "walk_to", "pos": Vector2} walks towards a point; {"action": "throw_from", "pos": Vector2, "dir": Vector2}
+## walks to the stand point, turns to dir and throws the carried object along it (slip steps, BI-31); {} idles.
 
 const REPLAN_TICKS := 12
 const STUCK_TICKS := 45
@@ -28,6 +30,8 @@ const HOLD_FAR_SHARE := 2.5
 ## throw_at: arrival distance to the cell centre and the facing tolerance before throwing.
 const ARRIVE_PX := 40.0
 const FACE_TOLERANCE_DEG := 6.0
+## throw_from: the chase steers the victim over the item afterwards, so the throw only needs a rough aim.
+const SLIP_FACE_TOLERANCE_DEG := 12.0
 ## After arriving at a throw cell the driver may walk on along the throw direction this far (matches the spot finder).
 const WALK_ON_PX := 144.0
 ## Extra water margin around a predicted landing point (along and across the throw), so a non-swimmer cannot
@@ -102,6 +106,13 @@ func decide() -> Dictionary:
 		return out
 	if action == "throw_at":
 		return _throw_at(goal, out)
+	if action == "walk_to":
+		var to: Vector2 = goal.get("pos", castaway.global_position)
+		if castaway.global_position.distance_to(to) > ARRIVE_PX:
+			out["move"] = _steer(to)
+		return out
+	if action == "throw_from":
+		return _throw_from(goal, out)
 	var node: Node2D = goal.get("node")
 	if node == null or not is_instance_valid(node):
 		return out
@@ -161,6 +172,27 @@ func _throw_at(goal: Dictionary, out: Dictionary) -> Dictionary:
 			trace.call("throw_at press at %s facing %.0f" % [str(pos.round()), rad_to_deg(facing.angle())])
 	else:
 		out["move"] = dir
+	return out
+
+
+func _throw_from(goal: Dictionary, out: Dictionary) -> Dictionary:
+	if _freeze > 0:
+		_freeze -= 1
+		return out
+	var stand: Vector2 = goal.get("pos", castaway.global_position)
+	var dir: Vector2 = (goal.get("dir", Vector2.RIGHT) as Vector2).normalized()
+	var pos := castaway.global_position
+	if pos.distance_to(stand) > ARRIVE_PX:
+		out["move"] = _steer(stand)
+		return out
+	var facing := castaway.get_logic().facing_vector()
+	if absf(rad_to_deg(facing.angle_to(dir))) > SLIP_FACE_TOLERANCE_DEG:
+		out["move"] = dir * 0.2
+		return out
+	if castaway.get_interact_verb() == CastawayLogic.VERB_THROW:
+		interacts += 1
+		out["interact"] = true
+		_freeze = THROW_FREEZE_TICKS
 	return out
 
 

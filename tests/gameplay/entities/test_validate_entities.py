@@ -31,7 +31,9 @@ EXPECTED = {
 REQUIRED_ANIMALS = {"chicken", "duck", "goat", "pig", "monkey", "parrot", "penguin", "frog", "crab"}
 # Drawn in the round-outline style of the animal pack by tools/derive_mangrove_art.gd.
 DERIVED_ANIMAL_SPRITES = {"crab": "assets/graphics/mangrove-derived/"}
-REQUIRED_ITEMS = {"coconut", "hat", "bucket", "sand_pail"}
+REQUIRED_ITEMS = {"coconut", "hat", "bucket", "sand_pail", "banana_peel"}
+# Drawn in the outlined style of the item pack by tools/derive_crystal_art.gd (the pack has no banana).
+DERIVED_ITEM_SPRITES = {"banana_peel": "assets/graphics/crystal-derived/"}
 
 
 def fixture(name: str) -> dict:
@@ -59,7 +61,7 @@ class ValidateEntitiesTest(unittest.TestCase):
                 self.assertIn(key, entry, kind)
             self.assertIn(DERIVED_ANIMAL_SPRITES.get(kind, "Round (outline)"), entry["sprite"], kind)
         for kind, entry in items.items():
-            self.assertIn("assets/graphics/items/", entry["sprite"], kind)
+            self.assertIn(DERIVED_ITEM_SPRITES.get(kind, "assets/graphics/items/"), entry["sprite"], kind)
 
     def test_every_invalid_fixture_is_listed(self):
         names = {p.stem for p in FIXTURES.glob("invalid_*.json")}
@@ -105,6 +107,40 @@ class ValidateEntitiesTest(unittest.TestCase):
                 self.assertTrue(any(fragment in e for e in errs), errs)
         self.assertTrue(any("crab.pinch.hop_s" in e for e in self._crab_errors(hop_s=0.1)))
         self.assertTrue(any("crab.pinch.slow_factor" in e for e in self._crab_errors(slow_factor=0.0)))
+
+    def _peel_errors(self, mutate) -> list:
+        animals = json.loads((REPO / "data" / "animals.json").read_text(encoding="utf-8"))
+        items = json.loads((REPO / "data" / "items.json").read_text(encoding="utf-8"))
+        mutate(animals["animals"], items["items"])
+        return validate_entities.validate_data(animals, items, validate_entities.make_context(REPO))
+
+    def test_banana_peel_slip_block(self):
+        self.assertEqual(self._peel_errors(lambda a, i: None), [])
+        peel = json.loads((REPO / "data" / "items.json").read_text(encoding="utf-8"))["items"]["banana_peel"]
+        self.assertLessEqual(peel["slip"]["slide_seconds"], validate_entities.SLIP_MAX_SECONDS)
+        cases = {
+            "slide_seconds": (1.01, "banana_peel.slip.slide_seconds"),
+            "spin_turns": (0, "banana_peel.slip.spin_turns"),
+            "min_trigger_speed": (-1, "banana_peel.slip.min_trigger_speed"),
+            "respawn_seconds": ("6", "banana_peel.slip.respawn_seconds: must be a number"),
+        }
+        for key, (value, fragment) in cases.items():
+            with self.subTest(key=key):
+                errs = self._peel_errors(lambda a, i: i["banana_peel"]["slip"].__setitem__(key, value))
+                self.assertTrue(any(fragment in e for e in errs), errs)
+        errs = self._peel_errors(lambda a, i: i["banana_peel"]["slip"].pop("slide_speed"))
+        self.assertTrue(any("slip.slide_speed: must be a number" in e for e in errs), errs)
+        errs = self._peel_errors(lambda a, i: i["banana_peel"]["slip"].__setitem__("grease", 1))
+        self.assertTrue(any("slip.grease: unknown field" in e for e in errs), errs)
+        errs = self._peel_errors(lambda a, i: a["goat"].__setitem__("slip", dict(peel["slip"])))
+        self.assertTrue(any("animals.goat.slip: unknown field" in e for e in errs), errs)
+        errs = self._peel_errors(lambda a, i: i["hat"].__setitem__("gait", "normal"))
+        self.assertTrue(any("items.hat.gait: unknown field" in e for e in errs), errs)
+
+    def test_slip_trigger_is_inside_the_grab_radius(self):
+        entities = json.loads((REPO / "data" / "balance" / "entities.json").read_text(encoding="utf-8"))
+        castaway = json.loads((REPO / "data" / "balance" / "castaway.json").read_text(encoding="utf-8"))
+        self.assertLess(entities["slip_trigger_px"], castaway["grab_radius"])
 
     def test_pinch_contact_is_inside_the_grab_radius(self):
         entities = json.loads((REPO / "data" / "balance" / "entities.json").read_text(encoding="utf-8"))

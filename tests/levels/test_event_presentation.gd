@@ -5,7 +5,7 @@ extends "res://tests/support/level_case.gd"
 ## request and a funny reaction from the feedback director. Runs with the earliest schedule so the events come quickly.
 
 const LEVELS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
-		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs"]
+		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves"]
 const WARN_PREFIX := "hud.cue.warn."
 ## Popups and emotes rise above their anchor point.
 const RISE_PX := 160.0

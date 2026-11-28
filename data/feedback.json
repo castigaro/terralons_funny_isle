@@ -357,6 +357,21 @@
 				}
 			]
 		},
+		"entity_slipped": {
+			"default": [
+				{
+					"effect": "puff",
+					"frames": "res://assets/graphics/smoke/PNG/White puff/whitePuff%02d.png",
+					"frame_count": 12,
+					"strength": "normal"
+				},
+				{
+					"effect": "popup",
+					"word": "fx.whoops",
+					"strength": "small"
+				}
+			]
+		},
 		"event_impact": {
 			"variant_arg": "event_type",
 			"default": [

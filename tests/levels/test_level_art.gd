@@ -39,13 +39,14 @@ func test_water_tint_mix_defaults_and_level_override() -> void:
 	var shared_mat := (shared.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
 	shared.free()
 	var campaign: Campaign = Campaign.load_file("res://data/campaign.json")["campaign"]
-	for id in ["l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l1_beach_camp"]:
+	for id in ["l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves",
+			"l1_beach_camp"]:
 		await open_level(String(campaign.entry(id)["scene"]))
 		var mat := (level.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
 		var tint := mat.get_shader_parameter("water_tint") as Color
 		var mix_value: Variant = mat.get_shader_parameter("tint_mix")
 		var own_tint := {"l6_mangrove_marsh": "mangrove_water", "l7_shipwreck_cove": "shipwreck_water",
-				"l8_bamboo_hot_springs": "spring_water"}
+				"l8_bamboo_hot_springs": "spring_water", "l9_crystal_caves": "cave_water"}
 		if own_tint.has(id):
 			var key := String(own_tint[id])
 			check(tint.is_equal_approx(ArtPalette.color(key)), "%s: own water tint %s" % [id, key])

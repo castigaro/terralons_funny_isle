@@ -4,7 +4,8 @@ extends CharacterBody2D
 ## the body, respawns it home when it became unreachable (A5) and reports reactions on the EventBus. Implements
 ## the Grabbable contract, so the castaway can grab, carry and throw it. Animals are never harmed: a hit only
 ## pushes them and makes them dizzy for a moment. A kind with a "pinch" block pinches the castaway when he touches
-## it while it is free (never while carried or flying); the castaway decides whether the pinch lands.
+## it while it is free (never while carried or flying); the castaway decides whether the pinch lands. Running onto a
+## slip item makes it slide and spin (BI-31).
 
 const GROUP := "level_entity"
 const REGISTRY_GROUP := "entity_registry"
@@ -237,6 +238,16 @@ func bonk(from_dir: Vector2, cause: String) -> bool:
 
 func panic(seconds: float) -> void:
 	brain.panic(seconds)
+
+
+## A slip on an item (BI-31): params is its "slip" block (slide_speed, slide_seconds, spin_turns). The animal slides
+## along dir and spins; returns false while it cannot slip.
+func slip(dir: Vector2, params: Dictionary) -> bool:
+	if not is_free() or not brain.slip(dir, float(params.get("slide_speed", 0.0)),
+			float(params.get("slide_seconds", 0.0))):
+		return false
+	visual.play_spin(int(params.get("spin_turns", 1)), brain.slip_total)
+	return true
 
 
 func relocate_to(pos: Vector2) -> void:

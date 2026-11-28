@@ -21,6 +21,9 @@ var _recoil_total := 0.0
 var _hop_left := 0.0
 var _hop_total := 0.0
 var _tint_left := 0.0
+var _spin_turns := 0.0
+var _spin_left := 0.0
+var _spin_total := 0.0
 
 @onready var body: Sprite2D = $Body
 @onready var hold_point: Marker2D = $HoldPoint
@@ -53,7 +56,7 @@ func apply_pose(pose: String, velocity: Vector2, facing: float, delta: float) ->
 		lean = deg_to_rad(cfg.dizzy_wobble_degrees) * sin(_time * cfg.dizzy_wobble_frequency)
 	position = Vector2(0.0, -hop - _pinch_hop_step(delta))
 	_tint_step(delta)
-	body.rotation = lean
+	body.rotation = lean + _spin_step(delta)
 	body.position = Vector2(punch, 0.0) + _recoil_step(delta).rotated(-rotation)
 	body.scale = Vector2.ONE * cfg.sprite_scale * stretch * _squash_step(delta)
 
@@ -89,6 +92,26 @@ func is_hopping() -> bool:
 	return _hop_left > 0.0
 
 
+## A slip spin (BI-31): the body sprite turns turns full turns within seconds, easing out; the collision never turns.
+func play_spin(turns: int, seconds: float) -> void:
+	if seconds > 0.0 and turns > 0:
+		_spin_turns = float(turns)
+		_spin_total = seconds
+		_spin_left = seconds
+
+
+func is_spinning() -> bool:
+	return _spin_left > 0.0
+
+
+func _spin_step(delta: float) -> float:
+	if _spin_left <= 0.0:
+		return 0.0
+	_spin_left = maxf(0.0, _spin_left - delta)
+	var share := 1.0 - _spin_left / _spin_total
+	return TAU * _spin_turns * (1.0 - (1.0 - share) * (1.0 - share))
+
+
 func _pinch_hop_step(delta: float) -> float:
 	if _hop_left <= 0.0:
 		return 0.0
@@ -110,6 +133,7 @@ func reset_look(facing: float) -> void:
 		_tween = null
 	_hop_left = 0.0
 	_tint_left = 0.0
+	_spin_left = 0.0
 	body.modulate = Color.WHITE
 	stretch = Vector2.ONE
 	punch = 0.0

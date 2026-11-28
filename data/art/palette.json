@@ -47,7 +47,15 @@
 		"spring_water": "#3fbfb8",
 		"spring_steam": "#eefaf6",
 		"geyser_ring_inner": "#f4fff9",
-		"geyser_ring_outer": "#1d3b3a"
+		"geyser_ring_outer": "#1d3b3a",
+		"crystal_floor_low": "#2d293c",
+		"crystal_floor_high": "#706887",
+		"crystal_ash": "#4a4560",
+		"crystal_stone": "#8880a0",
+		"crystal_cyan": "#7fe8f2",
+		"crystal_violet": "#b996ff",
+		"crystal_rose": "#ff9fd0",
+		"cave_water": "#121a33"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
@@ -67,6 +75,11 @@
 		},
 		"l8_bamboo_hot_springs": {
 			"water_tint_key": "spring_water",
+			"water_tint_mix": 0.62,
+			"water_highlight_alpha": 0.16
+		},
+		"l9_crystal_caves": {
+			"water_tint_key": "cave_water",
 			"water_tint_mix": 0.62,
 			"water_highlight_alpha": 0.16
 		}
@@ -101,6 +114,7 @@
 		"assets/graphics/animals/PNG/Round (outline)/",
 		"assets/graphics/mangrove-derived/",
 		"assets/graphics/shipwreck-derived/",
-		"assets/graphics/bamboo-derived/"
+		"assets/graphics/bamboo-derived/",
+		"assets/graphics/crystal-derived/"
 	]
 }

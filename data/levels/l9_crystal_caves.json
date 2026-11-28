@@ -1,0 +1,179 @@
+{
+	"format_version": 1,
+	"id": "l9_crystal_caves",
+	"title_key": "level.l9_crystal_caves.title",
+	"theme": "crystal_caves",
+	"music": "level_2",
+	"seed": 9909,
+	"timer_seconds": 300,
+	"notes": "Default allocation (BI-31): the new banana peel lies on the cave floor (three peels near the goats and chickens); an animal or the castaway running onto a free peel slips, slides for 0.8 s and spins twice, and the peel is used up and comes back home after 6 s. Only animal slips count for the slip task; a castaway slip drops his load. Required – make two animals slip on a banana peel, two crabs into the crystal pool, two goats into the mine cart, two chickens into the lantern nook, two penguins into the frost hollow, two ducks into the glow pool; optional – the hat on the frog; events – a cave drip slick, a shard shower that scatters the goats, a crystal stampede through the middle lane, then the parrot steals the hat while the monkey throws coconuts (the last two overlap). Workload 13 units in 300 s (23.1 s per unit).",
+	"tasks": [
+		{
+			"id": "slip_two_animals",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.slip_two_animals.title",
+			"conditions": [
+				{
+					"type": "count_reached",
+					"counter": "animal_slips",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.slip_two_animals.hint",
+			"fail_key": "level.l9_crystal_caves.slip_two_animals.fail"
+		},
+		{
+			"id": "crabs_to_crystal_pool",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.crabs_to_crystal_pool.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "crab",
+					"zone": "crystal_pool",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.crabs_to_crystal_pool.hint",
+			"fail_key": "level.l9_crystal_caves.crabs_to_crystal_pool.fail"
+		},
+		{
+			"id": "goats_to_mine_cart",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.goats_to_mine_cart.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "goat",
+					"zone": "mine_cart",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.goats_to_mine_cart.hint",
+			"fail_key": "level.l9_crystal_caves.goats_to_mine_cart.fail"
+		},
+		{
+			"id": "chickens_to_lantern_nook",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.chickens_to_lantern_nook.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "chicken",
+					"zone": "lantern_nook",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.chickens_to_lantern_nook.hint",
+			"fail_key": "level.l9_crystal_caves.chickens_to_lantern_nook.fail"
+		},
+		{
+			"id": "penguins_to_frost_hollow",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.penguins_to_frost_hollow.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "penguin",
+					"zone": "frost_hollow",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.penguins_to_frost_hollow.hint",
+			"fail_key": "level.l9_crystal_caves.penguins_to_frost_hollow.fail"
+		},
+		{
+			"id": "ducks_to_glow_pool",
+			"required": true,
+			"title_key": "level.l9_crystal_caves.ducks_to_glow_pool.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "duck",
+					"zone": "glow_pool",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.ducks_to_glow_pool.hint",
+			"fail_key": "level.l9_crystal_caves.ducks_to_glow_pool.fail"
+		},
+		{
+			"id": "hat_on_frog",
+			"required": false,
+			"title_key": "level.l9_crystal_caves.hat_on_frog.title",
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "frog"
+				}
+			],
+			"hint_key": "level.l9_crystal_caves.hat_on_frog.hint",
+			"fail_key": "level.l9_crystal_caves.hat_on_frog.fail"
+		}
+	],
+	"events": [
+		{
+			"id": "cave_drip",
+			"type": "mud_trail",
+			"window": [
+				11,
+				15
+			],
+			"duration_s": 12,
+			"params": {
+				"zone": "cave_slick"
+			}
+		},
+		{
+			"id": "shard_shower",
+			"type": "rain_panic",
+			"window": [
+				40,
+				46
+			],
+			"duration_s": 8,
+			"params": {
+				"kind": "goat"
+			}
+		},
+		{
+			"id": "crystal_stampede",
+			"type": "goat_stampede",
+			"window": [
+				72,
+				78
+			],
+			"duration_s": 8,
+			"params": {
+				"lane": "crystal_lane",
+				"goats": 3
+			}
+		},
+		{
+			"id": "parrot_raid",
+			"type": "parrot_steal_hat",
+			"window": [
+				104,
+				110
+			],
+			"duration_s": 6,
+			"params": {
+				"flee_zone": "parrot_flee"
+			}
+		},
+		{
+			"id": "coconut_lob",
+			"type": "coconut_throw",
+			"window": [
+				107,
+				109
+			],
+			"duration_s": 4,
+			"params": {
+				"thrower_zone": "monkey_ledge",
+				"throws": 3
+			}
+		}
+	]
+}

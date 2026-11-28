@@ -21,7 +21,7 @@ EXPECTED = {
     "invalid_timer_low": "timer_seconds: 179 outside",
     "invalid_timer_high": "timer_seconds: 301 outside",
     "invalid_too_few_tasks": "tasks: 2 task(s)",
-    "invalid_too_many_tasks": "tasks: 6 task(s)",
+    "invalid_too_many_tasks": "tasks: 9 task(s)",
     "invalid_no_optional": "optional task",
     "invalid_no_required": "required task",
     "invalid_missing_hint_key": "hint_key: missing",

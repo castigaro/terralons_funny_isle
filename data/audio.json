@@ -102,6 +102,16 @@
 			"volume_db": 0.0,
 			"pitch": 1.0
 		},
+		"slip": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/cloth1.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth2.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth3.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth4.ogg"
+			],
+			"volume_db": 1.0,
+			"pitch": 1.6
+		},
 		"animal_flee": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/pluck_001.ogg",
@@ -325,6 +335,9 @@
 		},
 		"castaway_pinched": {
 			"default": "pinch"
+		},
+		"entity_slipped": {
+			"default": "slip"
 		},
 		"animal_fled": {
 			"default": "animal_flee"
