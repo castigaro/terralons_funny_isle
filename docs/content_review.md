@@ -29,6 +29,10 @@ The L7 event of the backlog was a cannon volley. A cannon is a weapon (rule "No 
 
 The L8 event lets hot spring vents bubble behind a ring and then puff a steam column: animals and items on a vent fly off in a cartoon arc and land unharmed on dry land with a squash, the castaway on it drops his load and hops – no damage, no burning, no dizziness. Texts: "Vents bubbling – step back!" / "Quellen brodeln – zurück!", hints and fails name the action ("Mind the vents!", "a geyser or the parrot got the hat first"), popups BLUB! and WHOOSH!; no hit for burn, scald, hurt, verbrennen or verbrühen. Sounds: `sfx-interface` drops and `sfx-rpg` cloth sounds at other pitches. Result: pass.
 
+## Addendum 1.3.0: wind gust and campaign end (BI-32)
+
+The L10 event lets temple banners lean and leaves drift to show where the wind comes from, then a gust slides the castaway, loose animals and loose items a little along it – no lifting, no falling off the plateau, no water, no damage; walking against it still works and a dash beats it. Texts: "Wind is rising – hold on!" / "Wind kommt auf – festhalten!", "Wind from the {dir}!" / "Wind aus {dir}!", "Gust from the {dir}!" / "Windstoß aus {dir}!", the popup GUST! / BÖE!, hints that name the action ("Walk against the wind or dash through"), and the campaign end "You finished the campaign!" / "Kampagne geschafft!" with "All ten islands are safe – what a castaway!"; no hit for hurt, fall, blow away in a harmful sense, verletzen or abstürzen. The owl statue is a friendly guardian. Sounds reuse `event_warning` and `event_whoosh`.
+
 ## False positives of the text search
 
 The German article "die" (for example "Hut auf die Ziege") and the past tense "war" ("Der Regen war schneller!") match the English tokens die and war; both were judged harmless. Every other text produced no hit.
