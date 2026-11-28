@@ -235,3 +235,7 @@ All answered by the decisions above.
 - Q-7 The `audio/sfx-digital/` folder in the provided assets is empty although `SOURCES.md` lists the pack. Remove the row from `SOURCES.md` in the repo, or is the pack expected to be added?
 - Q-8 Level themes: five distinct areas are required, but their themes and the order of tasks per level are not fixed. Suggested: beach, farm meadow, jungle, lagoon, volcano cliffs – to be decided in the design stage.
 - Q-9 Should the game show a short level intro card (title, tasks, star goals) before "Go!", or should tasks appear only in the HUD? R-29 assumes an intro card or level-select preview.
+
+## R-15 exception (1.3.0)
+
+BI-31: the brief of release 1.3.0 requires exactly six required tasks for L9 and at least seven for L10; with the optional task of the star rule L9 has seven tasks, so `data/balance/rules.json` `tasks_max` is 8. L1–L8 keep 3–5 tasks.
