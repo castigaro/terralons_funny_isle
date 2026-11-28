@@ -171,8 +171,10 @@ class ValidateLevelsTest(unittest.TestCase):
     def test_event_catalogue(self):
         data = json.loads((REPO / "data" / "events.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_levels.validate_event_types(data), [])
-        self.assertEqual(set(data["types"]), {"parrot_steal_hat", "goat_stampede", "coconut_throw", "rain_panic",
-                                              "wave_wash", "mud_trail"})
+        # The 1.0.0 types stay; 1.3.0 levels add their own (barrel_barrage, BI-29).
+        self.assertLessEqual({"parrot_steal_hat", "goat_stampede", "coconut_throw", "rain_panic", "wave_wash",
+                              "mud_trail", "barrel_barrage"}, set(data["types"]))
+        self.assertEqual(data["types"]["barrel_barrage"]["effects"], ["drop_held_radius", "knockback_radius"])
         bad = json.loads(json.dumps(data))
         bad["types"]["wave_wash"]["effects"] = ["explode"]
         bad["types"]["mud_trail"]["params"]["zone"]["type"] = "vector"

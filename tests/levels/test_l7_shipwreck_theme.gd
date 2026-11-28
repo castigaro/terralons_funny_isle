@@ -67,7 +67,7 @@ func test_theme_differs_from_earlier_levels() -> void:
 	await open_level(LEVEL, {"autostart": false})
 	var theme := level.level_def().theme
 	for id in ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh"]:
-		var other: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%s.json" % id))
+		var other: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/" + id + ".json"))
 		check(String(other["theme"]) != theme, "%s differs from %s" % [theme, id])
 
 

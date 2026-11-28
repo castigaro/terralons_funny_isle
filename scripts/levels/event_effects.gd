@@ -695,10 +695,11 @@ func _spawn_barrel(imp: Dictionary) -> void:
 	var shadow := ArtPalette.color("shadow")
 	shadow.a = 0.5
 	var band := ArtPalette.color("ui_warning")
-	var clear := Color(band, 0.0)
+	var rim := ArtPalette.outline_color()
 	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.62, 0.8, 0.92, 1.0])  # balance-exempt: ring gradient stops
-	gradient.colors = PackedColorArray([Color(shadow, 0.0), shadow, band, band, clear])
+	# A dark rim outside the warning band keeps the ring readable on light sand (contrast above 3:1).
+	gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.72, 0.82, 0.86, 0.95, 1.0])  # balance-exempt: ring gradient stops
+	gradient.colors = PackedColorArray([Color(shadow, 0.0), shadow, band, band, rim, rim, Color(rim, 0.0)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
 	tex.fill = GradientTexture2D.FILL_RADIAL
