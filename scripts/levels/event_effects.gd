@@ -546,7 +546,7 @@ func _present_trail(entry: Dictionary) -> void:
 	piglet.fly_path([left, right, left], maxf(float(_cfg.get("actor_fly_seconds", 1.0)), duration), 0.0, false)
 
 
-## Rain: a light blue tint and falling drops over the screen (fewer drops with reduced effects).
+## Rain: a light blue tint and falling drops over the screen, blended additively (fewer drops with reduced effects).
 func _present_rain(entry: Dictionary) -> void:
 	var event_id := String(entry["id"])
 	var layer := CanvasLayer.new()
@@ -590,6 +590,7 @@ func _present_rain(entry: Dictionary) -> void:
 	drops.scale_amount_min = float(_cfg.get("rain_drop_scale", 1.0))
 	drops.scale_amount_max = drops.scale_amount_min
 	drops.color = ArtPalette.color("water")
+	drops.material = _additive_material()
 	drops.preprocess = drops.lifetime
 	layer.add_child(drops)
 	drops.emitting = true
@@ -922,10 +923,7 @@ func _spawn_vent_telegraph(imp: Dictionary) -> void:
 	bubbles.scale_amount_min = float(_cfg.get("geyser_bubble_scale", 0.5)) * 0.5
 	bubbles.scale_amount_max = float(_cfg.get("geyser_bubble_scale", 0.5))
 	bubbles.color = ArtPalette.color("spring_steam")
-	var additive := CanvasItemMaterial.new()
-	# The particle pack circles are white on black: additive blending drops the black.
-	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	bubbles.material = additive
+	bubbles.material = _additive_material()
 	add_child(bubbles)
 	bubbles.global_position = point
 	_track(event_id, bubbles)
@@ -1338,6 +1336,14 @@ func _particles(node_name: String, texture_path: String, full_key: String, reduc
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	p.gravity = Vector2.ZERO
 	return p
+
+
+## Additive blending for the particle pack textures, which are white on an opaque black background: the black adds
+## nothing, so only the tinted shape shows (without it every particle is a black square with a ring, QA-5).
+static func _additive_material() -> CanvasItemMaterial:
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return additive
 
 
 ## A gradient texture of size along dir; hard switches the colours without blending (stripes).
