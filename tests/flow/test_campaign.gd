@@ -3,9 +3,8 @@ extends TestCase
 
 const REAL_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
 		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
-## Levels built so far (L10 before L9, BI-32); the rest are listed but have no scene or data yet.
-const BUILT := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
-		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l10_sky_temple_ruins"]
+## Since FX-1 (BI-31 and BI-32 merged) every campaign level is built.
+const BUILT := REAL_IDS
 
 
 func test_real_campaign() -> void:
@@ -27,6 +26,7 @@ func test_real_campaign() -> void:
 		else:
 			check_eq(e["title_key"], "level.%s.title" % REAL_IDS[i], "%s title key" % REAL_IDS[i])
 	check_eq(c.next_id("l5_volcano_cliffs"), "l6_mangrove_marsh", "L6 follows L5")
+	check_eq(c.next_id("l9_crystal_caves"), "l10_sky_temple_ruins", "L10 follows L9")
 	check_true(c.is_last("l10_sky_temple_ruins"), "L10 is last")
 
 

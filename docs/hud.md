@@ -58,4 +58,4 @@ When the required tasks are done and optional ones are still open (`rules.auto_f
 
 ## Tests
 
-`tests/ui/test_hud_*.gd` and `tests/ui/test_context_prompts.gd` cover the model, rows, timer, warning, hint, banner, cues, prompts, layout at 1280x720 and 1920x1080, live language switch and a German overflow check with the longest fixture texts.
+The task panel builds up to `tasks_max` rows (8 since BI-31; L9 shows seven) and hides the rows beyond the level's task count; seven or eight German rows fit at 1280x720 with the normal `row_separation_px`, so no compact gap is needed. `tests/ui/test_hud_*.gd` and `tests/ui/test_context_prompts.gd` cover the model, rows, timer, warning, hint, banner, cues, prompts, layout at 1280x720 and 1920x1080, live language switch and a German overflow check with the longest fixture texts.

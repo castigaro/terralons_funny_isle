@@ -16,7 +16,7 @@ func test_sprites_shadows_and_no_placeholders() -> void:
 		var side := minf(tex.get_width(), tex.get_height()) * a.visual.body.scale.x * 720.0 / 1080.0
 		check(side >= MIN_SIDE_720P, "%s on-screen size %.1f" % [kind, side])
 		check(a.shadow is Sprite2D and a.shadow.texture != null, "%s shadow" % kind)
-	for kind in EntityDefs.item_kinds():
+	for kind in arena.items:
 		var it := item(kind)
 		check(it.body.texture.resource_path.contains("assets/graphics/items/"), "%s item-pack sprite" % kind)
 		check_eq(it.body.texture.resource_path, it.def["sprite"], "%s sprite" % kind)

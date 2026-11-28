@@ -1,7 +1,8 @@
 extends RefCounted
 ## Declarative level knowledge for the bot: per level the shipped scene and the task steps in play order.
 ## A step names its task, the entity kinds that serve it (tried in order), a zone whose members are already
-## delivered (skip_zone) and the use target node the carried entity goes to.
+## delivered (skip_zone) and the use target node the carried entity goes to. A step with "mode": "slip" serves a
+## count task by slipping one of its "victims" kinds on a thrown item of its kinds (tests/support/bot_slip.gd).
 
 const PLANS := {
 	"l1_beach_camp": {
@@ -95,6 +96,24 @@ const PLANS := {
 					"target": "Actors/MossGardenGate"},
 			{"task": "penguins_to_cool_grotto", "kinds": ["penguin"], "skip_zone": "cool_grotto",
 					"target": "Actors/CoolGrottoGate"},
+		],
+	},
+	"l9_crystal_caves": {
+		"scene": "res://scenes/levels/l9_crystal_caves.tscn",
+		"json": "res://data/levels/l9_crystal_caves.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "slip_two_animals", "mode": "slip", "kinds": ["banana_peel"], "victims": ["goat", "chicken", "crab"],
+					"skip_zone": "", "target": ""},
+			{"task": "hat_on_frog", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Frog1/WearTarget"},
+			{"task": "goats_to_mine_cart", "kinds": ["goat"], "skip_zone": "mine_cart", "target": "Actors/MineCartGate"},
+			{"task": "chickens_to_lantern_nook", "kinds": ["chicken"], "skip_zone": "lantern_nook",
+					"target": "Actors/LanternNookGate"},
+			{"task": "crabs_to_crystal_pool", "kinds": ["crab"], "skip_zone": "crystal_pool",
+					"target": "Actors/CrystalPoolGate"},
+			{"task": "ducks_to_glow_pool", "kinds": ["duck"], "skip_zone": "glow_pool", "target": "Actors/GlowPoolJetty"},
+			{"task": "penguins_to_frost_hollow", "kinds": ["penguin"], "skip_zone": "frost_hollow",
+					"target": "Actors/FrostHollowGate"},
 		],
 	},
 	"l10_sky_temple_ruins": {

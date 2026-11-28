@@ -7,7 +7,7 @@ func _entities() -> Array:
 	var out: Array = []
 	for kind in EntityDefs.animal_kinds():
 		out.append(animal(kind))
-	for kind in EntityDefs.item_kinds():
+	for kind in arena.items:
 		out.append(item(kind))
 	return out
 

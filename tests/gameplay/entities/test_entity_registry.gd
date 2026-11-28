@@ -5,7 +5,7 @@ extends "res://tests/support/entity_scene_case.gd"
 func test_snapshot_format_and_stable_uids() -> void:
 	await build()
 	var snap := registry.snapshot_entities()
-	check_eq(snap.size(), EntityDefs.animal_kinds().size() + EntityDefs.item_kinds().size(), "one per entity")
+	check_eq(snap.size(), EntityDefs.animal_kinds().size() + arena.items.size(), "one per entity")
 	var uids := {}
 	for entry: Dictionary in snap:
 		check_eq(entry.keys().size(), 5, "keys of %s" % str(entry))

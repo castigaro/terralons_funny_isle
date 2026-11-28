@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] – 2026-11-28
+
+Campaign extension, not complete: four new islands, a new item, new events and an options and help round. L10 Sky Temple Ruins (BI-32) was built but is not merged, so this release has nine playable islands and level 10 stays a locked entry on the level select. L1–L5 difficulty, timers and layout are unchanged.
+
+### Added
+
+- Level select with all ten slots on one screen; L6–L9 unlock one after another by winning the level before, and a 1.2.x save file keeps its stars and best times (BI-28).
+- L6 Mangrove Marsh with muddy water, roots and mangrove trees, and the pinching crab that scuttles sideways and slows the castaway for a moment (BI-28).
+- L7 Shipwreck Cove with the barrel barrage event: ring warnings, then barrels that knock loads out of careless hands (BI-29).
+- L8 Bamboo Hot Springs with the geyser burst event: ring warnings, then vents that launch whatever stands on them (BI-30).
+- L9 Crystal Caves with glowing crystals, six required tasks, five events and the banana peel item: grab, carry, throw it, and animals or the castaway slip on it (BI-31).
+- Options and help: reset progress with a confirmation, F11 fullscreen toggle, a Controls screen read from the real input map; the clean exit check found no leak and runs in the smoke stage (BI-33, closes BI-24).
+
+### Changed
+
+- Version raised to 1.3.0 in `project.godot` and `export_presets.cfg`.
+
+### Known limitations
+
+- L10 Sky Temple Ruins with the wind gust event and the campaign-complete screen (BI-32) is not part of this release.
+- No human playtest and no listening pass yet; the exe is unsigned.
+
 ## [1.2.1] – 2026-11-23
 
 Fix round for the findings of the 1.2.0 release QA. Gameplay, tasks, timers, layout and difficulty are unchanged.

@@ -6,7 +6,7 @@
 	"music": "level_2",
 	"seed": 1010,
 	"timer_seconds": 300,
-	"notes": "Default allocation (BI-32): the hardest level and the end of the campaign. The new wind gust first leans the temple banners, drifts leaves and shows a compass chip for 1.5 s, then pushes the castaway, loose animals and loose items along a seeded direction for 2.5 s (walking against it still advances, a dash beats it; nothing is pushed into water, off the plateau or into or out of a goal zone). Required – two ducks into the reflecting pool, two chickens into the bell shrine, two goats into the column hall, the pig into the old kitchen, two penguins into the sky well, two frogs into the lotus basin and the parrot into the bell tower; optional – the hat on a frog; events – a double gust, the parrot steals the hat while the monkey throws coconuts, a goat stampede over the stair lane, a second double gust, a storm shower that scatters the chickens, then wet, slippery steps under a triple gust (the last two overlap). Workload 13 units in 300 s (23.1 s per unit).",
+	"notes": "Default allocation (BI-32): the hardest level and the end of the campaign. The new wind gust first leans the temple banners, drifts leaves and shows a compass chip for 1.5 s, then pushes the castaway, loose animals and loose items along a seeded direction for 2.5 s (walking against it still advances, a dash beats it; nothing is pushed into water, off the plateau or into or out of a goal zone). Required – two ducks into the reflecting pool, two chickens into the bell shrine, two goats into the column hall, the pig into the old kitchen, two penguins into the sky well, two frogs into the lotus basin and the parrot into the bell tower; optional – the hat on a frog before the storm shower (FX-1: the plain hat on a frog is the L9 task); events – a double gust, the parrot steals the hat while the monkey throws coconuts, a goat stampede over the stair lane, a second double gust, a storm shower that scatters the chickens, then wet, slippery steps under a triple gust (the last two overlap). Workload 13 units in 300 s (23.1 s per unit).",
 	"tasks": [
 		{
 			"id": "ducks_to_reflecting_pool",
@@ -125,7 +125,13 @@
 				}
 			],
 			"hint_key": "level.l10_sky_temple_ruins.hat_on_frog.hint",
-			"fail_key": "level.l10_sky_temple_ruins.hat_on_frog.fail"
+			"fail_key": "level.l10_sky_temple_ruins.hat_on_frog.fail",
+			"modifiers": [
+				{
+					"type": "before_event",
+					"event": "storm_shower"
+				}
+			]
 		}
 	],
 	"events": [

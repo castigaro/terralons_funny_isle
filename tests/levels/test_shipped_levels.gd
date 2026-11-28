@@ -2,17 +2,17 @@ extends "res://tests/support/level_case.gd"
 ## Shipped levels (data/levels + scenes/levels): load cleanly, carry their own theme and the music of D-2, have the
 ## event anchors, the feedback director and the event effects, and every use target is reachable on foot.
 
-## Built levels in campaign order (L10 was built while L9 was still open; BI-32).
+## Built levels in campaign order (all ten since FX-1 merged L9 and L10).
 const LEVELS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
-		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l10_sky_temple_ruins"]
-## Listed in the campaign but not built yet (later items of 1.3.0).
-const UNBUILT := ["l9_crystal_caves"]
-const CAMPAIGN_ORDER := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
 		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
-## D-2: levels 1–3 use "Level 1–3", level 4 reuses "Level 2", level 5 reuses "Level 3", level 6 reuses "Level 2", level 7 reuses "Level 1", level 8 reuses "Level 3", level 10 reuses "Level 2".
+## Listed in the campaign but not built yet: none.
+const UNBUILT := []
+const CAMPAIGN_ORDER := LEVELS
+## D-2: levels 1–3 use "Level 1–3", level 4 reuses "Level 2", level 5 reuses "Level 3", level 6 reuses "Level 2", level 7 reuses "Level 1", level 8 reuses "Level 3", levels 9 and 10 reuse "Level 2".
 const MUSIC := {"l1_beach_camp": "level_1", "l2_farm_meadow": "level_2", "l3_jungle": "level_3",
 		"l4_lagoon": "level_2", "l5_volcano_cliffs": "level_3", "l6_mangrove_marsh": "level_2",
-		"l7_shipwreck_cove": "level_1", "l8_bamboo_hot_springs": "level_3", "l10_sky_temple_ruins": "level_2"}
+		"l7_shipwreck_cove": "level_1", "l8_bamboo_hot_springs": "level_3", "l9_crystal_caves": "level_2",
+		"l10_sky_temple_ruins": "level_2"}
 const CAMPAIGN := "res://data/campaign.json"
 
 
@@ -91,7 +91,9 @@ func test_pen_slots_lie_inside_their_zone() -> void:
 			"l7_shipwreck_cove": {"RockPoolGate": "rock_pool", "HenCrateGate": "hen_crate", "GalleyGate": "galley",
 					"LifeboatGate": "lifeboat"},
 			"l8_bamboo_hot_springs": {"BathHouseGate": "bath_house", "MossGardenGate": "moss_garden",
-					"BambooPenGate": "bamboo_pen", "CoolGrottoGate": "cool_grotto"}}
+					"BambooPenGate": "bamboo_pen", "CoolGrottoGate": "cool_grotto"},
+			"l9_crystal_caves": {"CrystalPoolGate": "crystal_pool", "GlowPoolJetty": "glow_pool",
+					"LanternNookGate": "lantern_nook", "MineCartGate": "mine_cart", "FrostHollowGate": "frost_hollow"}}
 	for id in pens:
 		await open_level(_scene(id))
 		for gate_name in pens[id]:

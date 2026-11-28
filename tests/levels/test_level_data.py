@@ -1,5 +1,5 @@
-"""The shipped levels (1–8 and 10) follow the default allocation, the timer, workload and escalation rules and have no
-tutorial or level ids in code."""
+"""The shipped levels 1–10 follow the default allocation, the timer, workload and escalation rules and have no tutorial
+or level ids in code."""
 import csv
 import json
 import re
@@ -24,11 +24,10 @@ def rules():
     return json.loads((REPO / "data" / "balance" / "rules.json").read_text(encoding="utf-8"))
 
 
-# Shipped levels in campaign order; L10 was built while L9 was still open (BI-32), the item merged second inserts L9.
+# Shipped levels in campaign order; all ten are built since FX-1 merged L9 (BI-31) and L10 (BI-32).
 LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh",
-             "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l10_sky_temple_ruins"]
-CAMPAIGN_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh",
-                "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+             "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+CAMPAIGN_IDS = LEVEL_IDS
 
 
 def _has(task, cond_type, **fields):
@@ -100,9 +99,18 @@ def workload(level):
     total = 0
     for task in level["tasks"]:
         for cond in task["conditions"]:
-            if cond["type"] in ("in_zone", "delivered_to", "worn", "held"):
+            if cond["type"] in ("in_zone", "delivered_to", "worn", "held", "count_reached"):
                 total += int(cond.get("count", 1))
     return total
+
+
+def first_start(level):
+    return starts(level)[0]
+
+
+def per_unit(level):
+    """Seconds of the timer per work unit."""
+    return level["timer_seconds"] / workload(level)
 
 
 class LevelDataTest(unittest.TestCase):
@@ -303,6 +311,38 @@ class LevelDataTest(unittest.TestCase):
         self.assertLess(gap(l8), gap(l7))
         self.assertTrue(180 <= l8["timer_seconds"] <= 300)
 
+    def test_crystal_allocation(self):
+        l9 = load("l9_crystal_caves")
+        tasks = self.conds(l9)
+        self.assertEqual(sorted(tasks), ["chickens_to_lantern_nook", "crabs_to_crystal_pool", "ducks_to_glow_pool",
+                                         "goats_to_mine_cart", "hat_on_frog", "penguins_to_frost_hollow",
+                                         "slip_two_animals"])
+        self.assertEqual(required(l9), 6, "exactly 6 required tasks (brief)")
+        self.assertEqual(sum(1 for t in l9["tasks"] if not t["required"]), 1)
+        self.assertEqual(tasks["slip_two_animals"][:2],
+                         (True, [{"type": "count_reached", "counter": "animal_slips", "count": 2}]))
+        self.assertEqual(tasks["hat_on_frog"][:2], (False, [{"type": "worn", "item": "hat", "wearer": "frog"}]))
+        self.assertEqual(len(l9["events"]), 5, "exactly 5 events (brief)")
+        known = {e["type"] for lv in LEVEL_IDS[:8] for e in load(lv)["events"]}
+        for event in l9["events"]:
+            self.assertIn(event["type"], known, event["id"])
+        tracks = {load(lv)["music"] for lv in LEVEL_IDS[:8]}
+        self.assertIn(l9["music"], tracks, "an existing music track")
+        self.assertEqual(l9["theme"], "crystal_caves")
+        self.assertNotIn(l9["theme"], {load(lv)["theme"] for lv in LEVEL_IDS[:8]})
+        self.assertIn("allocation", l9["notes"].lower())
+        self.assertIn("banana peel", l9["notes"])
+
+    def test_l9_ramps_over_l8(self):
+        """L9 is harder than L8; reads only L8 and L9, so it holds whether L10 exists or not."""
+        l8, l9 = load("l8_bamboo_hot_springs"), load("l9_crystal_caves")
+        self.assertEqual(required(l8), 4)
+        self.assertGreater(required(l9), required(l8))
+        self.assertGreater(workload(l9), workload(l8))
+        self.assertLess(per_unit(l9), per_unit(l8))
+        self.assertGreaterEqual(min_gap(l9), min_gap(l8), "no L9 event interval shorter than the shortest of L8")
+        self.assertLessEqual(first_start(l9), first_start(l8))
+        self.assertTrue(180 <= l9["timer_seconds"] <= 300)
     def test_sky_temple_allocation(self):
         l10 = load("l10_sky_temple_ruins")
         tasks = self.conds(l10)
@@ -320,6 +360,9 @@ class LevelDataTest(unittest.TestCase):
             self.assertEqual(tasks[task_id][:2],
                              (True, [{"type": "in_zone", "entity": entity, "zone": zone, "count": count}]), task_id)
         self.assertEqual(tasks["hat_on_frog"][:2], (False, [{"type": "worn", "item": "hat", "wearer": "frog"}]))
+        hat = next(t for t in l10["tasks"] if t["id"] == "hat_on_frog")
+        self.assertEqual(hat["modifiers"], [{"type": "before_event", "event": "storm_shower"}],
+                         "the deadline keeps the L10 hat task apart from the plain L9 hat on the frog")
         winds = [e for e in l10["events"] if e["type"] == "wind_gust"]
         self.assertGreaterEqual(len(winds), 2, "the wind gust comes more than once (one gag)")
         others = [lv for lv in LEVEL_IDS if lv != "l10_sky_temple_ruins"]
@@ -333,9 +376,24 @@ class LevelDataTest(unittest.TestCase):
         self.assertIn("wind gust", l10["notes"])
         self.assertEqual(workload(l10), 13)
 
+    def test_l9_below_l10(self):
+        """L9 < L10 by task count and event density, and the campaign leads from L9 straight to L10 (FX-1)."""
+        l9, l10 = load("l9_crystal_caves"), load("l10_sky_temple_ruins")
+        self.assertLess(len(l9["tasks"]), len(l10["tasks"]))
+        self.assertLess(required(l9), required(l10))
+        self.assertLess(len(l9["events"]), len(l10["events"]))
+        self.assertLess(density(l9), density(l10))
+        self.assertLess(mean_gap(l10), mean_gap(l9))
+        self.assertLess(min_gap(l10), min_gap(l9))
+        self.assertLessEqual(first_start(l10), first_start(l9))
+        self.assertLessEqual(per_unit(l10), per_unit(l9))
+        campaign = json.loads((REPO / "data" / "campaign.json").read_text(encoding="utf-8"))
+        ids = [entry["id"] for entry in campaign["levels"]]
+        self.assertEqual(ids[ids.index("l9_crystal_caves") + 1], "l10_sky_temple_ruins", "L9 unlocks L10")
+        self.assertEqual(ids[-1], "l10_sky_temple_ruins", "L10 is the last level")
+
     def test_l10_is_hardest(self):
-        """L10 ramps over every other level file present, with or without L9 (the item merged second adds an explicit
-        L9 < L10 test)."""
+        """L10 ramps over every other level file present; test_l9_below_l10 adds the explicit L9 < L10 checks."""
         l10 = load("l10_sky_temple_ruins")
         self.assertGreaterEqual(required(l10), 7)
         self.assertGreaterEqual(sum(1 for t in l10["tasks"] if not t["required"]), 1)
@@ -345,7 +403,7 @@ class LevelDataTest(unittest.TestCase):
         self.assertGreaterEqual(density(l10), 0.025)
         self.assertLess(min_gap(l10), 3)
         others = [p.stem for p in sorted(LEVELS.glob("*.json")) if p.stem != "l10_sky_temple_ruins"]
-        self.assertGreaterEqual(len(others), 8)
+        self.assertGreaterEqual(len(others), 9)
         for other_id in others:
             other = load(other_id)
             with self.subTest(level=other_id):

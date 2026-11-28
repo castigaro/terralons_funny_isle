@@ -2,13 +2,17 @@ class_name Item
 extends Node2D
 ## Scene shell of every item kind (coconut, hat, bucket, sand pail …): an item-pack sprite with an idle bob and a
 ## drop shadow. Implements the Grabbable contract, can be worn (wearable items), hops away when a throw lands next
-## to it, hits animals when thrown and respawns home when it became unreachable (A5).
+## to it, hits animals when thrown and respawns home when it became unreachable (A5). A kind with a "slip" block
+## (BI-31) makes the first body that runs onto it slip; the item is then spent (hidden) and respawns home after
+## respawn_seconds.
 
 const GROUP := "level_entity"
 const REGISTRY_GROUP := "entity_registry"
 ## Art groups shared with the castaway and level props (drop shadow and sprite size rules, docs/art_treatment.md).
 const ACTOR_GROUP := "actor"
 const KIND_GROUP := "item"
+## Kind reported by entity_slipped when the castaway slipped.
+const SLIPPER_CASTAWAY := "castaway"
 
 ## Item kind from data/items.json.
 @export var kind := ""
@@ -38,6 +42,10 @@ var _fx_squash_total := 0.0
 var _fx_recoil := Vector2.ZERO
 var _fx_recoil_left := 0.0
 var _fx_recoil_total := 0.0
+var _slip: SlipTrigger = null
+var _slip_cfg: Dictionary = {}
+## Seconds until a spent slip item respawns home; 0 while it is not spent.
+var _spent_left := 0.0
 
 @onready var shadow: Sprite2D = $Shadow
 @onready var visual: Node2D = $Visual
@@ -70,6 +78,10 @@ func setup(new_kind: String, config: EntityConfig = null) -> void:
 	var marker := get_node_or_null(home_marker) as Node2D if not home_marker.is_empty() else null
 	home = marker.global_position if marker != null else global_position
 	_guard = RespawnGuard.new(cfg.respawn_delay)
+	var slip_block: Variant = def.get("slip")
+	_slip = SlipTrigger.new() if slip_block is Dictionary else null
+	_slip_cfg = slip_block if slip_block is Dictionary else {}
+	_spent_left = 0.0
 	_reset_shadow()
 
 
@@ -83,6 +95,12 @@ func _physics_process(delta: float) -> void:
 	if _guard == null:
 		return
 	_fx_step(delta)
+	if _spent_left > 0.0:
+		_spent_left = AnimalBrain._dec(_spent_left, delta)
+		if _spent_left == 0.0:
+			reset_to_home()
+			EventBus.entity_respawned.emit(kind, home)
+		return
 	var reg := registry()
 	if _watch.active():
 		if reg != null and _watch.skimming(cfg.skim_min_progress, cfg.skim_height):
@@ -98,11 +116,58 @@ func _physics_process(delta: float) -> void:
 	_bob_time += delta
 	if _hop == null or not _hop.is_running():
 		body.position = Vector2(0.0, -absf(sin(_bob_time * cfg.item_bob_frequency)) * cfg.item_bob_amplitude) 				+ _fx_recoil_offset()
+	if _slip != null and reg != null:
+		var hit: Object = _slip.check(global_position, is_free() and not is_hopping(), _slip_bodies(reg),
+				cfg.slip_trigger_px, float(_slip_cfg.get("min_trigger_speed", 0.0)))
+		if hit != null and _trigger_slip(hit as Node2D):
+			return
 	var reason: String = reg.call("unreachable_reason", self) if reg != null else ""
 	var protected: bool = reg.call("is_protected", self) if reg != null else false
 	var guard := _guard.tick(delta, reason, is_free(), protected)
 	if guard["commit"]:
 		_respawn(guard["reason"])
+
+
+## Bodies that can slip on this item: the castaway first, then the free animals in tree order.
+func _slip_bodies(reg: Node) -> Array:
+	var out: Array = []
+	var castaway: Node2D = reg.call("get_castaway")
+	if castaway != null and castaway.has_method("slip"):
+		out.append(castaway)
+	for animal: Node2D in reg.call("animals"):
+		if animal.call("is_free"):
+			out.append(animal)
+	return out
+
+
+## Lets body slip along its movement; an accepted slip spends the item. Returns true when it was accepted.
+func _trigger_slip(body: Node2D) -> bool:
+	var v: Vector2 = body.get("velocity")
+	var dir := v.normalized() if v.length() > 1.0 else (body.global_position - global_position).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	if not body.call("slip", dir, _slip_cfg):
+		return false
+	var is_animal: bool = body.has_method("is_animal") and body.call("is_animal")
+	var slipper := String(body.get("kind")) if is_animal else SLIPPER_CASTAWAY
+	EventBus.fx_anchor_node.emit(slipper, body)
+	EventBus.entity_slipped.emit(slipper, body.global_position)
+	_spend()
+	return true
+
+
+## Hides the item until it respawns home after respawn_seconds (no entity_lost: nothing went wrong).
+func _spend() -> void:
+	_stop_hop()
+	_spent_left = float(_slip_cfg.get("respawn_seconds", 1.0))
+	visual.visible = false
+	shadow.visible = false
+	_slip.reset()
+	_guard.reset()
+
+
+func is_spent() -> bool:
+	return _spent_left > 0.0
 
 
 func _respawn(reason: String) -> void:
@@ -126,7 +191,7 @@ func registry() -> Node:
 # --- Grabbable contract and entity API -------------------------------------------------------
 
 func can_grab() -> bool:
-	return not held and not _watch.active()
+	return not held and not _watch.active() and _spent_left == 0.0
 
 
 func on_grabbed(_by: Node2D) -> void:
@@ -236,11 +301,16 @@ func reset_to_home() -> void:
 	body.scale = _body_scale
 	_reset_shadow()
 	_guard.reset()
+	_spent_left = 0.0
+	visual.visible = true
+	shadow.visible = true
+	if _slip != null:
+		_slip.reset()
 
 
 ## True while the item lies on the ground (not carried, flying or worn).
 func is_free() -> bool:
-	return not held and not _watch.active() and wearer == null and worn_by == ""
+	return not held and not _watch.active() and wearer == null and worn_by == "" and _spent_left == 0.0
 
 
 func is_flying() -> bool:
@@ -258,6 +328,8 @@ func get_state_name() -> String:
 		return "flight"
 	if worn_by != "":
 		return "worn"
+	if _spent_left > 0.0:
+		return "spent"
 	return "idle"
 
 

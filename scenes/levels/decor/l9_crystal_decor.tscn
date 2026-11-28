@@ -1,0 +1,731 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/props/decor_prop.tscn" id="2_decor"]
+[ext_resource type="Script" path="res://scripts/levels/crystal_glow.gd" id="3_glow"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/cave_rock_small.png" id="t_cave_rock_small"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/cave_rock_wall.png" id="t_cave_rock_wall"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/crystal_cluster_a.png" id="t_crystal_cluster_a"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/crystal_cluster_b.png" id="t_crystal_cluster_b"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/crystal_cluster_c.png" id="t_crystal_cluster_c"]
+[ext_resource type="Texture2D" path="res://assets/graphics/crystal-derived/crystal_glow.png" id="t_crystal_glow"]
+
+[sub_resource type="CanvasItemMaterial" id="Additive"]
+blend_mode = 1
+
+[node name="CrystalDecor" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Glows" type="Node2D" parent="."]
+
+[node name="Glow001" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(1071, 1605)
+scale = Vector2(0.996, 0.786)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.345
+phase = 6.252
+
+[node name="Glow002" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(960, 826)
+scale = Vector2(1.191, 0.941)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.371
+phase = 4.109
+
+[node name="Glow003" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(1329, 2492)
+scale = Vector2(1.144, 0.903)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.315
+phase = 2.268
+
+[node name="Glow004" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.5, 0.95, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(1228, 2229)
+scale = Vector2(1.142, 0.901)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.352
+phase = 3.079
+
+[node name="Glow005" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(968, 447)
+scale = Vector2(1.167, 0.921)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.347
+phase = 2.4
+
+[node name="Glow006" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(1199, 1090)
+scale = Vector2(1.094, 0.864)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.249
+phase = 5.699
+
+[node name="Glow007" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.5, 0.95, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(1349, 1719)
+scale = Vector2(1.089, 0.859)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.415
+phase = 4.002
+
+[node name="Glow008" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(587, 190)
+scale = Vector2(1.094, 0.864)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.377
+phase = 2.909
+
+[node name="Glow009" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(580, 1350)
+scale = Vector2(0.958, 0.756)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.341
+phase = 1.018
+
+[node name="Glow010" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(1215, 575)
+scale = Vector2(1.176, 0.928)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.229
+phase = 6.252
+
+[node name="Glow011" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.5, 0.95, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(831, 2610)
+scale = Vector2(1.224, 0.966)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.386
+phase = 2.23
+
+[node name="Glow012" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(946, 2245)
+scale = Vector2(0.978, 0.772)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.245
+phase = 5.303
+
+[node name="Glow013" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(439, 2624)
+scale = Vector2(1.153, 0.91)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.324
+phase = 2.984
+
+[node name="Glow014" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(4032, 2108)
+scale = Vector2(1.136, 0.897)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.404
+phase = 4.36
+
+[node name="Glow015" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3790, 1089)
+scale = Vector2(1.007, 0.795)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.407
+phase = 4.473
+
+[node name="Glow016" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3886, 1593)
+scale = Vector2(1.214, 0.959)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.242
+phase = 5.026
+
+[node name="Glow017" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(183, 1730)
+scale = Vector2(0.969, 0.765)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.333
+phase = 4.191
+
+[node name="Glow018" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(4044, 2495)
+scale = Vector2(1.051, 0.83)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.327
+phase = 1.722
+
+[node name="Glow019" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(306, 1208)
+scale = Vector2(1.254, 0.99)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.387
+phase = 1.835
+
+[node name="Glow020" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(433, 1600)
+scale = Vector2(1.132, 0.894)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.412
+phase = 2.721
+
+[node name="Glow021" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3404, 187)
+scale = Vector2(1.161, 0.916)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.223
+phase = 3.531
+
+[node name="Glow022" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(4031, 1342)
+scale = Vector2(1.203, 0.95)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.349
+phase = 0.471
+
+[node name="Glow023" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.5, 0.95, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(173, 2234)
+scale = Vector2(1.024, 0.808)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.226
+phase = 3.098
+
+[node name="Glow024" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3380, 1471)
+scale = Vector2(1.072, 0.846)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.359
+phase = 3.33
+
+[node name="Glow025" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(3663, 2499)
+scale = Vector2(1.053, 0.831)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.263
+phase = 5.699
+
+[node name="Glow026" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(4178, 954)
+scale = Vector2(1.186, 0.936)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.338
+phase = 2.186
+
+[node name="Glow027" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(4013, 577)
+scale = Vector2(1.009, 0.796)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.299
+phase = 0.936
+
+[node name="Glow028" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.75, 0.6, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(194, 824)
+scale = Vector2(1.252, 0.989)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.395
+phase = 5.152
+
+[node name="Glow029" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.5, 0.95, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3644, 1336)
+scale = Vector2(1.081, 0.853)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.408
+phase = 3.028
+
+[node name="Glow030" type="Sprite2D" parent="Glows"]
+self_modulate = Color(1.0, 0.6, 0.85, 1)
+material = SubResource("Additive")
+position = Vector2(3022, 1727)
+scale = Vector2(1.168, 0.922)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.313
+phase = 5.579
+
+[node name="PoolGlow01" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.45, 0.85, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(1280, 896)
+scale = Vector2(1.467, 1.467)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.25
+alpha_min = 0.3
+alpha_max = 0.5
+phase = 18.28
+
+[node name="PoolGlow02" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.45, 0.85, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(3328, 1280)
+scale = Vector2(1.467, 1.467)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.25
+alpha_min = 0.3
+alpha_max = 0.5
+phase = 20.328
+
+[node name="PoolGlow03" type="Sprite2D" parent="Glows"]
+self_modulate = Color(0.45, 0.85, 1.0, 1)
+material = SubResource("Additive")
+position = Vector2(1728, 2304)
+scale = Vector2(2.2, 1.467)
+texture = ExtResource("t_crystal_glow")
+script = ExtResource("3_glow")
+pulse_hz = 0.25
+alpha_min = 0.3
+alpha_max = 0.5
+phase = 18.728
+
+[node name="Walls001" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1073, 2662)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.655
+scale = Vector2(-1, 1)
+
+[node name="Walls002" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(452, 230)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.717
+
+[node name="Walls003" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4039, 358)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.699
+
+[node name="Walls004" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4150, 1254)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.622
+
+[node name="Walls005" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4148, 742)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.767
+scale = Vector2(-1, 1)
+
+[node name="Walls006" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(201, 1126)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.756
+
+[node name="Walls007" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1478, 2406)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.638
+
+[node name="Walls008" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(192, 614)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.74
+
+[node name="Walls009" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3650, 230)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.65
+scale = Vector2(-1, 1)
+
+[node name="Walls010" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1479, 742)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.77
+scale = Vector2(-1, 1)
+
+[node name="Walls011" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3789, 2662)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.659
+scale = Vector2(-1, 1)
+
+[node name="Walls012" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1463, 1126)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.742
+scale = Vector2(-1, 1)
+
+[node name="Walls013" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(204, 2406)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.635
+
+[node name="Walls014" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1200, 230)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.709
+
+[node name="Walls015" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(210, 2022)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.651
+
+[node name="Walls016" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1597, 358)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.735
+scale = Vector2(-1, 1)
+
+[node name="Walls017" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(196, 1510)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.724
+
+[node name="Walls018" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1097, 998)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.661
+scale = Vector2(-1, 1)
+
+[node name="Walls019" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(580, 2662)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.719
+
+[node name="Walls020" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4159, 2022)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.725
+
+[node name="Walls021" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4157, 1638)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.731
+scale = Vector2(-1, 1)
+
+[node name="Walls022" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(813, 230)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.733
+
+[node name="Walls023" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4014, 2406)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.683
+scale = Vector2(-1, 1)
+
+[node name="Walls024" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2877, 2534)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.68
+scale = Vector2(-1, 1)
+
+[node name="Walls025" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2382, 230)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.777
+scale = Vector2(-1, 1)
+
+[node name="Walls026" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3384, 2662)
+texture = ExtResource("t_cave_rock_wall")
+sprite_scale = 0.701
+
+[node name="Crystals001" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1071, 1638)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.524
+
+[node name="Crystals002" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(960, 870)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.627
+
+[node name="Crystals003" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1329, 2534)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.602
+scale = Vector2(-1, 1)
+
+[node name="Crystals004" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1228, 2278)
+texture = ExtResource("t_crystal_cluster_a")
+sprite_scale = 0.601
+scale = Vector2(-1, 1)
+
+[node name="Crystals005" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(968, 486)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.614
+scale = Vector2(-1, 1)
+
+[node name="Crystals006" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1199, 1126)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.576
+scale = Vector2(-1, 1)
+
+[node name="Crystals007" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1349, 1766)
+texture = ExtResource("t_crystal_cluster_a")
+sprite_scale = 0.573
+scale = Vector2(-1, 1)
+
+[node name="Crystals008" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(587, 230)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.576
+
+[node name="Crystals009" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(580, 1382)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.504
+
+[node name="Crystals010" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1215, 614)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.619
+scale = Vector2(-1, 1)
+
+[node name="Crystals011" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(831, 2662)
+texture = ExtResource("t_crystal_cluster_a")
+sprite_scale = 0.644
+
+[node name="Crystals012" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(946, 2278)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.515
+scale = Vector2(-1, 1)
+
+[node name="Crystals013" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(439, 2662)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.607
+
+[node name="Crystals014" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4032, 2150)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.598
+scale = Vector2(-1, 1)
+
+[node name="Crystals015" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3790, 1126)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.53
+
+[node name="Crystals016" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3886, 1638)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.639
+scale = Vector2(-1, 1)
+
+[node name="Crystals017" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(183, 1766)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.51
+scale = Vector2(-1, 1)
+
+[node name="Crystals018" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4044, 2534)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.553
+scale = Vector2(-1, 1)
+
+[node name="Crystals019" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(306, 1254)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.66
+
+[node name="Crystals020" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(433, 1638)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.596
+scale = Vector2(-1, 1)
+
+[node name="Crystals021" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3404, 230)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.611
+scale = Vector2(-1, 1)
+
+[node name="Crystals022" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4031, 1382)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.633
+scale = Vector2(-1, 1)
+
+[node name="Crystals023" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(173, 2278)
+texture = ExtResource("t_crystal_cluster_a")
+sprite_scale = 0.539
+scale = Vector2(-1, 1)
+
+[node name="Crystals024" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3380, 1510)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.564
+scale = Vector2(-1, 1)
+
+[node name="Crystals025" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3663, 2534)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.554
+scale = Vector2(-1, 1)
+
+[node name="Crystals026" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4178, 998)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.624
+
+[node name="Crystals027" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4013, 614)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.531
+
+[node name="Crystals028" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(194, 870)
+texture = ExtResource("t_crystal_cluster_b")
+sprite_scale = 0.659
+scale = Vector2(-1, 1)
+
+[node name="Crystals029" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3644, 1382)
+texture = ExtResource("t_crystal_cluster_a")
+sprite_scale = 0.569
+
+[node name="Crystals030" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3022, 1766)
+texture = ExtResource("t_crystal_cluster_c")
+sprite_scale = 0.615
+scale = Vector2(-1, 1)
+
+[node name="Rocks001" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1742, 2534)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.623
+scale = Vector2(-1, 1)
+
+[node name="Rocks002" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1607, 1382)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.596
+
+[node name="Rocks003" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1614, 998)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.678
+scale = Vector2(-1, 1)
+
+[node name="Rocks004" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2130, 2662)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.675
+scale = Vector2(-1, 1)
+
+[node name="Rocks005" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(4174, 614)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.569
+
+[node name="Rocks006" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(1970, 1510)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.588
+
+[node name="Rocks007" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2611, 2534)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.61
+scale = Vector2(-1, 1)
+
+[node name="Rocks008" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2610, 742)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.648
+
+[node name="Rocks009" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3003, 2150)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.635
+
+[node name="Rocks010" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(2636, 1510)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.583
+scale = Vector2(-1, 1)
+
+[node name="Rocks011" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3012, 1126)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.604
+
+[node name="Rocks012" parent="." groups=["prop"] instance=ExtResource("2_decor")]
+position = Vector2(3130, 486)
+texture = ExtResource("t_cave_rock_small")
+sprite_scale = 0.579
+scale = Vector2(-1, 1)

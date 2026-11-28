@@ -32,6 +32,21 @@
 			"wearable": false,
 			"swims": false,
 			"name_key": "entities.name_sand_pail"
+		},
+		"banana_peel": {
+			"sprite": "res://assets/graphics/crystal-derived/banana_peel.png",
+			"sprite_scale": 0.55,
+			"carry_weight": 1.0,
+			"wearable": false,
+			"swims": false,
+			"name_key": "entities.name_banana_peel",
+			"slip": {
+				"slide_seconds": 0.8,
+				"slide_speed": 360,
+				"min_trigger_speed": 60,
+				"respawn_seconds": 6,
+				"spin_turns": 2
+			}
 		}
 	}
 }
