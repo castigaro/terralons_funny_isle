@@ -110,5 +110,6 @@
 	"wind_swirl_reduced_amount": 10,
 	"wind_swirl_scale": 0.35,
 	"wind_swirl_alpha": 0.45,
+	"wind_swirl_speed": 330,
 	"wind_layer": 1
 }

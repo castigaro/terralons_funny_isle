@@ -40,7 +40,7 @@ func lean(dir: Vector2, share: float) -> void:
 		return
 	_dir = dir.normalized()
 	_share = clampf(share, 0.0, 1.0)
-	if absf(_dir.x) > 0.01:
+	if not is_zero_approx(_dir.x):
 		cloth.scale.x = absf(cloth.scale.x) * signf(_dir.x)
 
 

@@ -1169,7 +1169,7 @@ func _enter_wind_phase(w: Dictionary, phase: String, index: int) -> void:
 		for banner in banners():
 			banner.call("lean", dir, 1.0 if push else float(_cfg.get("wind_banner_warning_share", 0.5)))
 		_aim_particles(leaves, dir, float(_cfg.get("wind_leaf_speed" if push else "wind_leaf_warning_speed", 0.0)), true)
-		_aim_particles(swirl, dir, float(_cfg.get("wind_leaf_speed", 0.0)) * 1.5, push)
+		_aim_particles(swirl, dir, float(_cfg.get("wind_swirl_speed", 0.0)), push)
 		var hud := _level.hud() if _level != null else null
 		var args := {"dir": {"key": WIND_DIR_KEY % String(gust["dir_name"])}}
 		if hud != null:
