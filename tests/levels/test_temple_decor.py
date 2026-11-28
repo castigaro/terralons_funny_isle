@@ -69,7 +69,7 @@ class TempleDecorTest(unittest.TestCase):
         folder = common.REPO / "assets" / "graphics" / "temple-derived"
         names = sorted(p.name for p in folder.glob("*.png"))
         self.assertEqual(names, ["banner.png", "column.png", "column_broken.png", "flagstone_detail@2.png", "leaf.png",
-                                 "pole.png", "stairs.png", "statue.png"])
+                                 "pole.png", "stairs.png", "statue.png", "wind_arrow.png"])
         for name in names:
             for token in DENY:
                 self.assertNotIn(token, re.split(r"[^a-z0-9]+", name.lower()), name)

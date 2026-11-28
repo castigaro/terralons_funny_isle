@@ -234,3 +234,44 @@ func test_same_seed_same_directions() -> void:
 	EventBus.event_triggered.emit("gust_final")
 	await physics_frames(1)
 	check_eq(_effects().wind_directions("gust_final"), first, "the same seed gives the same directions")
+
+
+func test_wind_arrow_has_a_shaft_and_a_single_tip() -> void:
+	check_eq(EventEffects.WIND_ARROW, "res://assets/graphics/temple-derived/wind_arrow.png", "the derived arrow")
+	var tex := load(EventEffects.WIND_ARROW) as Texture2D
+	check(tex != null, "the arrow loads")
+	if tex == null:
+		return
+	var img := tex.get_image()
+	img.decompress()
+	var box := _opaque_box(img)
+	check(float(box.size.x) / float(box.size.y) >= 1.3, "wider than tall: %s" % str(box.size))
+	var right := box.end.x - 1
+	var tip_rows: Array = []
+	for y in range(box.position.y, box.end.y):
+		if img.get_pixel(right, y).a > 0.5:
+			tip_rows.append(y)
+	check_false(tip_rows.is_empty(), "an opaque tip column")
+	if not tip_rows.is_empty():
+		var tip_y := (float(tip_rows[0]) + float(tip_rows[-1])) * 0.5
+		var mid_y := box.position.y + box.size.y * 0.5
+		check(absf(tip_y - mid_y) <= 3.0, "the tip is centred: %.1f vs %.1f" % [tip_y, mid_y])
+		check(tip_rows[-1] - tip_rows[0] + 1 <= box.size.y / 4, "a pointed tip: %d rows" % (tip_rows[-1] - tip_rows[0] + 1))
+	var shaft_x := box.position.x + int(box.size.x * 0.25)
+	var run := 0
+	for y in range(box.position.y, box.end.y):
+		if img.get_pixel(shaft_x, y).a > 0.5:
+			run += 1
+	check(run < box.size.y * 0.5, "the shaft is narrower than the head: %d of %d" % [run, box.size.y])
+
+
+## Bounding box of the pixels with alpha above 0.5 (the soft outline fringe is left out).
+func _opaque_box(img: Image) -> Rect2i:
+	var lo := Vector2i(img.get_width(), img.get_height())
+	var hi := Vector2i(-1, -1)
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.5:
+				lo = Vector2i(mini(lo.x, x), mini(lo.y, y))
+				hi = Vector2i(maxi(hi.x, x), maxi(hi.y, y))
+	return Rect2i(lo, hi - lo + Vector2i.ONE) if hi.x >= 0 else Rect2i()

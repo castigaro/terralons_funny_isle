@@ -8,6 +8,7 @@ extends SceneTree
 ## - statue.png: a friendly stone owl guardian on a plinth.
 ## - banner.png: a warm red pennant with a gold border and a sun disc; pole.png: its wooden pole with a gold finial.
 ## - leaf.png: a small leaf for the wind particles.
+## - wind_arrow.png: a 64x64 east-pointing arrow with a shaft and a sharp head for the wind chip of the HUD.
 ## - flagstone_detail@2.png: a seamless detail texture of cut limestone blocks in running bond with dark joints,
 ##   hairline cracks and speckles for the ground shader.
 ## Every sprite gets the dark drawn outline of the palette style. Deterministic: no randomness and no clock, so a
@@ -54,6 +55,7 @@ func _initialize() -> void:
 		"banner": _banner(),
 		"pole": _pole(),
 		"leaf": _leaf(),
+		"wind_arrow": _wind_arrow(),
 		"flagstone_detail@2": _detail(),
 	}
 	for name in out:
@@ -323,6 +325,22 @@ func _leaf() -> Image:
 				return LEAF.lerp(Color("4f7a26"), 0.5) if vein else LEAF.lerp(LEAF_LIGHT, clampf((c.y - p.y) / 7.0, 0.0, 1.0)))
 	Props._outline(img, 1, OUTLINE)
 	return Props._trim(img, 1)
+
+
+## East-pointing arrow on a 64x64 canvas (rotation 0 = east): a 14 px shaft and a sharp 38 px head, light fill with
+## the 3 px palette outline; not trimmed, so the arrow turns around the canvas centre.
+func _wind_arrow() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	var tip := Vector2(60, 32)
+	var up := Vector2(19, -26).normalized()
+	var down := Vector2(19, 26).normalized()
+	_paint(img, Rect2i(0, 0, 64, 64), func(p: Vector2) -> float:
+				var shaft := _sd_box(p, Vector2(21, 32), Vector2(16, 7), 1.0)
+				var head := maxf(maxf((p - tip).dot(up), (p - tip).dot(down)), 34.0 - p.x)
+				return minf(shaft, head),
+			func(p: Vector2, _d: float) -> Color: return STONE_LIGHT.lerp(Color.WHITE, clampf((40.0 - p.y) / 30.0, 0.0, 1.0) * 0.6))
+	Props._outline(img, 3, OUTLINE)
+	return img
 
 
 # --- Ground detail -----------------------------------------------------------------------------
