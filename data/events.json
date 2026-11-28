@@ -46,6 +46,13 @@
 				"barrels": {"type": "int", "required": false}
 			},
 			"effects": ["drop_held_radius", "knockback_radius"]
+		},
+		"geyser_burst": {
+			"params": {
+				"zone": {"type": "string", "required": true},
+				"bursts": {"type": "int", "required": false}
+			},
+			"effects": ["drop_held_radius", "launch_radius"]
 		}
 	}
 }

@@ -380,6 +380,19 @@
 						"word": "fx.klonk",
 						"strength": "normal"
 					}
+				],
+				"geyser_burst": [
+					{
+						"effect": "puff",
+						"frames": "res://assets/graphics/smoke/PNG/White puff/whitePuff%02d.png",
+						"frame_count": 12,
+						"strength": "big"
+					},
+					{
+						"effect": "popup",
+						"word": "fx.whoosh",
+						"strength": "big"
+					}
 				]
 			}
 		},
@@ -708,6 +721,37 @@
 				{
 					"effect": "popup",
 					"word": "fx.whoosh",
+					"strength": "normal",
+					"anchor": "event_zone"
+				}
+			]
+		},
+		"geyser_burst": {
+			"warning": [
+				{
+					"effect": "emote",
+					"asset": "res://assets/graphics/emotes/PNG/Vector/Style 1/emote_exclamation.png",
+					"strength": "normal",
+					"anchor": "event_zone"
+				},
+				{
+					"effect": "popup",
+					"word": "fx.uhoh",
+					"strength": "normal",
+					"anchor": "event_zone"
+				}
+			],
+			"start": [
+				{
+					"effect": "puff",
+					"frames": "res://assets/graphics/smoke/PNG/White puff/whitePuff%02d.png",
+					"frame_count": 12,
+					"strength": "normal",
+					"anchor": "event_zone"
+				},
+				{
+					"effect": "popup",
+					"word": "fx.blubb",
 					"strength": "normal",
 					"anchor": "event_zone"
 				}

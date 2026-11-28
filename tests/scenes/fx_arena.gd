@@ -122,6 +122,7 @@ func _build_steps() -> void:
 	_add("castaway_dizzy_started", _anchored(cast, "castaway_dizzy_started", ["coconut"]))
 	_add("castaway_pinched", _anchored(cast, "castaway_pinched", ["crab"]))
 	_add("event_impact", _plain("event_impact", [EVENT_MARKER_ID, "barrel_barrage", spots["sand"]]))
+	_add("event_impact:geyser_burst", _plain("event_impact", [EVENT_MARKER_ID, "geyser_burst", spots["sand"]]))
 	_add("animal_fled", _anchored(animals["chicken"], "animal_fled", ["chicken"]))
 	_add("animal_panicked", _anchored(animals["chicken"], "animal_panicked", ["chicken"]))
 	_add("animal_lured", _anchored(animals["monkey"], "animal_lured", ["monkey"]))
