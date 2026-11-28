@@ -7,7 +7,8 @@ extends SceneTree
 ## - crystal_glow.png: a soft white halo for the additive glow pulse under each cluster.
 ## - cave_rock_wall.png and cave_rock_small.png: clusters of dark rounded cave rocks, speckled by the alpha of the
 ##   particle pack's dirt_01 stamps.
-## - banana_peel.png: a yellow banana peel lying open with four floppy tongues, cream insides and a brown stem.
+## - banana_peel.png: a cartoon banana peel: a curved yellow body with a brown stem on top and three drooping peel
+##   flaps with cream insides and brown tips.
 ## - cave_floor_detail@2.png: a seamless cracked rock detail texture (wrapped cells with dark cracks and speckles) for
 ##   the ground shader.
 ## Every sprite gets the dark drawn outline of the palette style. Deterministic: no randomness and no clock, so a
@@ -235,23 +236,43 @@ func _glow() -> Image:
 # --- Banana peel -------------------------------------------------------------------------------
 
 func _peel() -> Image:
-	var img := Image.create(150, 124, false, Image.FORMAT_RGBA8)
-	var c := Vector2(75, 64)
-	var tongues := [[-2.6, 56.0, 0.7], [-0.9, 54.0, -0.6], [0.55, 52.0, 0.65], [2.0, 56.0, -0.55]]
-	for k in tongues.size():
-		var t: Array = tongues[k]
-		_tongue(img, c, float(t[0]), float(t[1]), float(t[2]))
-	_paint(img, Rect2i(Vector2i(c) - Vector2i(30, 26), Vector2i(60, 52)),
-			func(p: Vector2) -> float: return _sd_ellipse(p, c, Vector2(24, 19)),
-			func(p: Vector2, _d: float) -> Color:
-				var q := (p - c) / Vector2(24, 19)
-				return PEEL_DARK.lerp(PEEL, clampf(0.75 - (q.x + q.y) * 0.35, 0.0, 1.0)))
-	var stem := c + Vector2(-6, -8)
-	_paint(img, Rect2i(Vector2i(stem) - Vector2i(10, 10), Vector2i(20, 20)),
-			func(p: Vector2) -> float: return _sd_ellipse(p, stem, Vector2(7, 6)),
-			func(_p: Vector2, _d: float) -> Color: return PEEL_TIP)
+	var img := Image.create(170, 170, false, Image.FORMAT_RGBA8)
+	var c := Vector2(85, 98)
+	_tongue(img, c, 2.95, 70.0, -1.0)
+	_tongue(img, c, 0.19, 70.0, 1.0)
+	_body(img, c, c + Vector2(14, -78), c + Vector2(-18, -42))
+	_tongue(img, c + Vector2(0, 4), 1.75, 56.0, 0.35)
 	Props._outline(img, 3, OUTLINE)
 	return Props._trim(img, 2)
+
+
+## The curved banana body from base to top along a bend control point, tapering to a brown stem.
+func _body(img: Image, base: Vector2, top: Vector2, bend: Vector2) -> void:
+	var pts := PackedVector2Array()
+	var steps := 12
+	var side := []
+	for i in steps + 1:
+		var t := float(i) / steps
+		var at := _bez(base, bend, top, t)
+		var tangent := (_bez(base, bend, top, minf(t + 0.05, 1.0)) - _bez(base, bend, top, maxf(t - 0.05, 0.0))).normalized()
+		var w := 17.0 * (1.0 - 0.75 * t * t) + 1.5
+		side.append([at, Vector2(-tangent.y, tangent.x) * w])
+	for e in side:
+		pts.append(e[0] + e[1])
+	for i in range(side.size() - 1, -1, -1):
+		pts.append(side[i][0] - side[i][1])
+	_paint(img, _poly_box(pts, 3.0), func(p: Vector2) -> float: return _sd_poly(p, pts),
+			func(p: Vector2, _d: float) -> Color:
+				var along := clampf((p.y - base.y) / (top.y - base.y), 0.0, 1.0)
+				var shade := clampf((p.x - _bez(base, bend, top, along).x) / 17.0, -1.0, 1.0)
+				var col := PEEL.lerp(PEEL_DARK, clampf(0.15 + shade * 0.45, 0.0, 1.0))
+				if along > 0.86:
+					col = col.lerp(PEEL_TIP, minf(1.0, (along - 0.86) * 8.0))
+				return col)
+	var stem := top + (top - bend).normalized() * 4.0
+	_paint(img, Rect2i(Vector2i(stem) - Vector2i(8, 8), Vector2i(16, 16)),
+			func(p: Vector2) -> float: return _sd_ellipse(p, stem, Vector2(4.5, 5.5)),
+			func(_p: Vector2, _d: float) -> Color: return PEEL_TIP)
 
 
 ## One floppy peel tongue from the centre at angle, length len and curl (bend of the tip): yellow skin, a cream
@@ -279,10 +300,10 @@ func _tongue(img: Image, c: Vector2, angle: float, length: float, curl: float) -
 			func(p: Vector2, d: float) -> Color:
 				var along := clampf((p - c).length() / length, 0.0, 1.0)
 				var col := PEEL.lerp(PEEL_DARK, along * 0.4)
-				if d < -5.0 and along > 0.25 and along < 0.86:
+				if d < -5.0 and along > 0.25 and along < 0.7:
 					col = col.lerp(PEEL_INSIDE, 0.8)
-				if along > 0.88:
-					col = col.lerp(PEEL_TIP, (along - 0.88) * 6.0)
+				if along > 0.72:
+					col = col.lerp(PEEL_TIP, minf(1.0, (along - 0.72) * 5.0))
 				return col)
 
 

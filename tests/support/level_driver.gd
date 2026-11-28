@@ -6,11 +6,13 @@ extends RefCounted
 ## next_input() wraps it as a CastawayInput for the legacy attach() path.
 ## Goals: {"action": "grab", "node": Node2D} walks to the node and presses interact once the castaway would grab;
 ## {"action": "use", "node": Node2D} carries the object to a use target and presses interact once it would use
-## ("hold": true walks there and waits without pressing); {"action": "throw"} throws the carried object away;
+## ("hold": true walks there and waits without pressing, outside the zone "avoid_zone" when given); {"action": "throw"} throws the carried object away;
 ## {"action": "throw_at", "cell": Vector2i, "dir": Vector2, "avoid_zones": Array} walks to the cell, turns to dir,
 ## walks on along dir until the predicted landing is open water outside avoid_zones and then throws;
 ## {"action": "walk_to", "pos": Vector2} walks towards a point; {"action": "throw_from", "pos": Vector2, "dir": Vector2}
-## walks to the stand point, turns to dir and throws the carried object along it (slip steps, BI-31); {} idles.
+## walks to the stand point, turns to dir with full-strength input and throws the carried object along it, stepping on
+## along dir while another verb blocks the throw; throw_from_stalled() reports a stand point it cannot use (slip steps,
+## BI-31); {} idles.
 
 const REPLAN_TICKS := 12
 const STUCK_TICKS := 45
@@ -27,11 +29,18 @@ const SHORE_REACH_PX := 150.0
 ## far enough that the carried entity never sits inside the target zone.
 const HOLD_NEAR_SHARE := 1.5
 const HOLD_FAR_SHARE := 2.5
+## A staged hold with "avoid_zone" keeps this far outside that zone, so a unit knocked out of the castaway's hands
+## (coconut, gust) does not land in the target zone before the hold ends.
+const HOLD_ZONE_MARGIN_PX := 128.0
 ## throw_at: arrival distance to the cell centre and the facing tolerance before throwing.
 const ARRIVE_PX := 40.0
 const FACE_TOLERANCE_DEG := 6.0
 ## throw_from: the chase steers the victim over the item afterwards, so the throw only needs a rough aim.
 const SLIP_FACE_TOLERANCE_DEG := 12.0
+## throw_from turns with full strength, because a move below the 0.2 InputMap action deadzone reads as no input.
+const SLIP_TURN_MOVE := 1.0
+## Once arrived, the stand point counts as held within ARRIVE_PX plus this drift (turning walks a little along dir).
+const SLIP_TURN_DRIFT_PX := 64.0
 ## After arriving at a throw cell the driver may walk on along the throw direction this far (matches the spot finder).
 const WALK_ON_PX := 144.0
 ## Extra water margin around a predicted landing point (along and across the throw), so a non-swimmer cannot
@@ -64,6 +73,12 @@ var _freeze := 0
 ## Zones a throw_at landing must avoid (set from the goal).
 var throw_avoid_zones: Array = []
 var _arrived_spot := ""
+## throw_from: the current and the latched goal key, the stall ticks since the last press or reset_throw_from() (turning
+## without movement, or aligned while another verb than throw blocks the press) and the last measured position.
+var _from_goal := ""
+var _from_spot := ""
+var throw_from_stall_ticks := 0
+var _from_last_pos := Vector2.ZERO
 
 
 func _init(lvl: LevelBase, planner_fn: Callable) -> void:
@@ -120,9 +135,16 @@ func decide() -> Dictionary:
 	var target := node.global_position
 	var dist := pos.distance_to(target)
 	var hold := bool(goal.get("hold", false))
+	var avoid := level.zone(String(goal.get("avoid_zone", ""))) if hold else null
+	if action == "use" and hold and avoid != null and _near_zone(pos, avoid):
+		out["move"] = _steer(pos + (pos - avoid.global_position).normalized() * castaway.cfg.use_radius)
+		return out
 	if action == "use" and hold and dist <= castaway.cfg.use_radius * HOLD_FAR_SHARE:
 		if dist < castaway.cfg.use_radius * HOLD_NEAR_SHARE:
-			out["move"] = _steer(pos + (pos - target).normalized() * castaway.cfg.use_radius)
+			var away := (pos - target).normalized()
+			if avoid != null and _near_zone(pos + away * castaway.cfg.use_radius, avoid):
+				away = (pos - avoid.global_position).normalized()
+			out["move"] = _steer(pos + away * castaway.cfg.use_radius)
 		return out
 	var interact := false
 	if action == "grab" and verb == CastawayLogic.VERB_GRAB and dist <= castaway.cfg.grab_radius 			and _grab_candidate() == node:
@@ -138,6 +160,12 @@ func decide() -> Dictionary:
 	out["dash"] = dash and not interact
 	out["interact"] = interact
 	return out
+
+
+## True when p lies in zone or within HOLD_ZONE_MARGIN_PX of it (towards its centre).
+func _near_zone(p: Vector2, zone: Zone) -> bool:
+	var inward := (zone.global_position - p).normalized() * HOLD_ZONE_MARGIN_PX
+	return zone.contains_point(p) or zone.contains_point(p + inward)
 
 
 ## What an interact press would grab now (a worn hat may sit closer than the animal wearing it).
@@ -182,18 +210,52 @@ func _throw_from(goal: Dictionary, out: Dictionary) -> Dictionary:
 	var stand: Vector2 = goal.get("pos", castaway.global_position)
 	var dir: Vector2 = (goal.get("dir", Vector2.RIGHT) as Vector2).normalized()
 	var pos := castaway.global_position
-	if pos.distance_to(stand) > ARRIVE_PX:
+	var key := "%s|%s" % [str(stand.round()), str(dir.snapped(Vector2(0.01, 0.01)))]
+	if key != _from_goal:
+		_from_goal = key
+		_from_spot = ""
+		_from_last_pos = pos
+	var latched := _from_spot == key and pos.distance_to(stand) <= ARRIVE_PX + SLIP_TURN_DRIFT_PX
+	if not latched and pos.distance_to(stand) > ARRIVE_PX:
+		_from_spot = ""
 		out["move"] = _steer(stand)
 		return out
+	if _from_spot != key:
+		_from_spot = key
+		_from_last_pos = pos
 	var facing := castaway.get_logic().facing_vector()
 	if absf(rad_to_deg(facing.angle_to(dir))) > SLIP_FACE_TOLERANCE_DEG:
-		out["move"] = dir * 0.2
-		return out
-	if castaway.get_interact_verb() == CastawayLogic.VERB_THROW:
+		out["move"] = dir * SLIP_TURN_MOVE
+	elif castaway.get_interact_verb() == CastawayLogic.VERB_THROW:
 		interacts += 1
 		out["interact"] = true
 		_freeze = THROW_FREEZE_TICKS
+		throw_from_stall_ticks = 0
+		if trace.is_valid():
+			trace.call("throw_from press at %s facing %.0f" % [str(pos.round()), rad_to_deg(facing.angle())])
+		return out
+	else:
+		out["move"] = dir * SLIP_TURN_MOVE
+		throw_from_stall_ticks += 1
+		return out
+	if pos.distance_to(_from_last_pos) > STUCK_PX:
+		_from_last_pos = pos
+	else:
+		throw_from_stall_ticks += 1
 	return out
+
+
+## True when throw_from has stalled (no turning progress or a blocked throw) for more than limit ticks.
+func throw_from_stalled(limit: int) -> bool:
+	return throw_from_stall_ticks > limit
+
+
+## Forgets the throw_from arrival latch and stall count (the slip helper re-plans).
+func reset_throw_from() -> void:
+	_from_goal = ""
+	_from_spot = ""
+	throw_from_stall_ticks = 0
+	_from_last_pos = castaway.global_position
 
 
 ## True when an interact press now would throw the carried object onto open water (no aim target captures it).

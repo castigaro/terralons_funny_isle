@@ -35,7 +35,7 @@
 		},
 		"banana_peel": {
 			"sprite": "res://assets/graphics/crystal-derived/banana_peel.png",
-			"sprite_scale": 0.42,
+			"sprite_scale": 0.55,
 			"carry_weight": 1.0,
 			"wearable": false,
 			"swims": false,

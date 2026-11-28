@@ -81,7 +81,7 @@ func _goal() -> Dictionary:
 					return throw_goal
 			var target := level.get_node(String(step["target"])) as Node2D
 			if is_holding():
-				return {"action": "use", "node": target, "hold": true}
+				return {"action": "use", "node": target, "hold": true, "avoid_zone": String(step.get("skip_zone", ""))}
 			return {"action": "use", "node": target}
 		return {"action": "throw"}
 	if hold_style == HOLD_IDLE and is_holding():
