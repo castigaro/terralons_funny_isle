@@ -1,0 +1,230 @@
+{
+	"format_version": 1,
+	"id": "l10_sky_temple_ruins",
+	"title_key": "level.l10_sky_temple_ruins.title",
+	"theme": "sky_temple_ruins",
+	"music": "level_2",
+	"seed": 1010,
+	"timer_seconds": 300,
+	"notes": "Default allocation (BI-32): the hardest level and the end of the campaign. The new wind gust first leans the temple banners, drifts leaves and shows a compass chip for 1.5 s, then pushes the castaway, loose animals and loose items along a seeded direction for 2.5 s (walking against it still advances, a dash beats it; nothing is pushed into water, off the plateau or into or out of a goal zone). Required – two ducks into the reflecting pool, two chickens into the bell shrine, two goats into the column hall, the pig into the old kitchen, two penguins into the sky well, two frogs into the lotus basin and the parrot into the bell tower; optional – the hat on a frog; events – a double gust, the parrot steals the hat while the monkey throws coconuts, a goat stampede over the stair lane, a second double gust, a storm shower that scatters the chickens, then a triple gust over wet, slippery steps (the last two overlap). Workload 13 units in 300 s (23.1 s per unit).",
+	"tasks": [
+		{
+			"id": "ducks_to_reflecting_pool",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.ducks_to_reflecting_pool.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "duck",
+					"zone": "reflecting_pool",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.ducks_to_reflecting_pool.hint",
+			"fail_key": "level.l10_sky_temple_ruins.ducks_to_reflecting_pool.fail"
+		},
+		{
+			"id": "chickens_to_bell_shrine",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.chickens_to_bell_shrine.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "chicken",
+					"zone": "bell_shrine",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.chickens_to_bell_shrine.hint",
+			"fail_key": "level.l10_sky_temple_ruins.chickens_to_bell_shrine.fail"
+		},
+		{
+			"id": "goats_to_column_hall",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.goats_to_column_hall.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "goat",
+					"zone": "column_hall",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.goats_to_column_hall.hint",
+			"fail_key": "level.l10_sky_temple_ruins.goats_to_column_hall.fail"
+		},
+		{
+			"id": "pig_to_old_kitchen",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.pig_to_old_kitchen.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "pig",
+					"zone": "old_kitchen",
+					"count": 1
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.pig_to_old_kitchen.hint",
+			"fail_key": "level.l10_sky_temple_ruins.pig_to_old_kitchen.fail"
+		},
+		{
+			"id": "penguins_to_sky_well",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.penguins_to_sky_well.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "penguin",
+					"zone": "sky_well",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.penguins_to_sky_well.hint",
+			"fail_key": "level.l10_sky_temple_ruins.penguins_to_sky_well.fail"
+		},
+		{
+			"id": "frogs_to_lotus_basin",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.frogs_to_lotus_basin.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "frog",
+					"zone": "lotus_basin",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.frogs_to_lotus_basin.hint",
+			"fail_key": "level.l10_sky_temple_ruins.frogs_to_lotus_basin.fail"
+		},
+		{
+			"id": "parrot_to_bell_tower",
+			"required": true,
+			"title_key": "level.l10_sky_temple_ruins.parrot_to_bell_tower.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "parrot",
+					"zone": "bell_tower",
+					"count": 1
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.parrot_to_bell_tower.hint",
+			"fail_key": "level.l10_sky_temple_ruins.parrot_to_bell_tower.fail"
+		},
+		{
+			"id": "hat_on_frog",
+			"required": false,
+			"title_key": "level.l10_sky_temple_ruins.hat_on_frog.title",
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "frog"
+				}
+			],
+			"hint_key": "level.l10_sky_temple_ruins.hat_on_frog.hint",
+			"fail_key": "level.l10_sky_temple_ruins.hat_on_frog.fail"
+		}
+	],
+	"events": [
+		{
+			"id": "gust_west_steps",
+			"type": "wind_gust",
+			"window": [
+				10,
+				14
+			],
+			"duration_s": 10,
+			"params": {
+				"gusts": 2
+			}
+		},
+		{
+			"id": "parrot_raid",
+			"type": "parrot_steal_hat",
+			"window": [
+				28,
+				32
+			],
+			"duration_s": 6,
+			"params": {
+				"flee_zone": "parrot_flee"
+			}
+		},
+		{
+			"id": "coconut_lob",
+			"type": "coconut_throw",
+			"window": [
+				30,
+				34
+			],
+			"duration_s": 4,
+			"params": {
+				"thrower_zone": "monkey_ledge",
+				"throws": 3
+			}
+		},
+		{
+			"id": "stair_stampede",
+			"type": "goat_stampede",
+			"window": [
+				48,
+				54
+			],
+			"duration_s": 6,
+			"params": {
+				"lane": "stair_lane"
+			}
+		},
+		{
+			"id": "gust_mid_court",
+			"type": "wind_gust",
+			"window": [
+				66,
+				70
+			],
+			"duration_s": 10,
+			"params": {
+				"gusts": 2
+			}
+		},
+		{
+			"id": "storm_shower",
+			"type": "rain_panic",
+			"window": [
+				84,
+				90
+			],
+			"duration_s": 8,
+			"params": {
+				"kind": "chicken"
+			}
+		},
+		{
+			"id": "gust_final",
+			"type": "wind_gust",
+			"window": [
+				100,
+				104
+			],
+			"duration_s": 16,
+			"params": {
+				"gusts": 3
+			}
+		},
+		{
+			"id": "wet_steps",
+			"type": "mud_trail",
+			"window": [
+				102,
+				108
+			],
+			"duration_s": 12,
+			"params": {
+				"zone": "wet_steps"
+			}
+		}
+	]
+}

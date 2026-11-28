@@ -50,7 +50,9 @@
 		"geyser_ring_outer": "#1d3b3a",
 		"temple_stone": "#d8ccae",
 		"temple_stone_dark": "#a89c80",
+		"temple_stone_light": "#eadfc2",
 		"temple_grass": "#b9c98a",
+		"temple_grass_low": "#87985f",
 		"temple_banner": "#b8433a",
 		"sky_sea": "#7fc4e8"
 	},

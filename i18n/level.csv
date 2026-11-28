@@ -110,3 +110,28 @@ level.l8_bamboo_hot_springs.penguins_to_cool_grotto.fail,The penguins are still 
 level.l8_bamboo_hot_springs.hat_on_duck.title,Hat on a duck,Hut auf eine Ente
 level.l8_bamboo_hot_springs.hat_on_duck.hint,Put the hat on a duck before the parrot grabs it.,"Setz einer Ente den Hut auf, bevor der Papagei ihn klaut."
 level.l8_bamboo_hot_springs.hat_on_duck.fail,"Oops, a geyser or the parrot got the hat first!","Ups, ein Geysir oder der Papagei war schneller beim Hut!"
+level.l10_sky_temple_ruins.title,Sky Temple Ruins,Ruinen des Himmelstempels
+level.l10_sky_temple_ruins.ducks_to_reflecting_pool.title,Ducks to the pool,Enten ins Becken
+level.l10_sky_temple_ruins.ducks_to_reflecting_pool.hint,Carry 2 ducks to the reflecting pool – they love their looks.,Trag 2 Enten ins Spiegelbecken – sie lieben ihr Spiegelbild.
+level.l10_sky_temple_ruins.ducks_to_reflecting_pool.fail,The ducks never saw their reflection!,Die Enten haben ihr Spiegelbild nie gesehen!
+level.l10_sky_temple_ruins.chickens_to_bell_shrine.title,Hens to the shrine,Hühner zum Schrein
+level.l10_sky_temple_ruins.chickens_to_bell_shrine.hint,Carry 2 chickens to the bell shrine before the storm.,Trag 2 Hühner zum Glockenschrein vor dem Sturm.
+level.l10_sky_temple_ruins.chickens_to_bell_shrine.fail,The chickens are still flapping in the wind!,Die Hühner flattern noch im Wind!
+level.l10_sky_temple_ruins.goats_to_column_hall.title,Goats to the hall,Ziegen zur Halle
+level.l10_sky_temple_ruins.goats_to_column_hall.hint,Goats are heavy – carry 2 into the column hall.,Ziegen sind schwer – trag 2 in die Säulenhalle.
+level.l10_sky_temple_ruins.goats_to_column_hall.fail,The goats are still butting the columns!,Die Ziegen rammen noch die Säulen!
+level.l10_sky_temple_ruins.pig_to_old_kitchen.title,Pig to the kitchen,Schwein in die Küche
+level.l10_sky_temple_ruins.pig_to_old_kitchen.hint,The pig smells old soup – carry it to the old kitchen.,Das Schwein riecht alte Suppe – trag es in die Küche.
+level.l10_sky_temple_ruins.pig_to_old_kitchen.fail,The pig is still sniffing around the ruins!,Das Schwein schnüffelt noch in den Ruinen!
+level.l10_sky_temple_ruins.penguins_to_sky_well.title,Penguins to the well,Pinguine zum Brunnen
+level.l10_sky_temple_ruins.penguins_to_sky_well.hint,Walk against the wind or dash through – 2 penguins to the sky well.,Gegen den Wind laufen oder sprinten – 2 Pinguine zum Brunnen.
+level.l10_sky_temple_ruins.penguins_to_sky_well.fail,The penguins got blown around the plateau!,Die Pinguine wurden übers Plateau geweht!
+level.l10_sky_temple_ruins.frogs_to_lotus_basin.title,Frogs to the lotus,Frösche zum Lotus
+level.l10_sky_temple_ruins.frogs_to_lotus_basin.hint,Carry 2 frogs to the lotus basin – mind the wet steps.,Trag 2 Frösche zum Lotusbecken – Vorsicht nasse Stufen.
+level.l10_sky_temple_ruins.frogs_to_lotus_basin.fail,The frogs are still hopping on the old stones!,Die Frösche hüpfen noch auf den alten Steinen!
+level.l10_sky_temple_ruins.parrot_to_bell_tower.title,Parrot to the tower,Papagei in den Turm
+level.l10_sky_temple_ruins.parrot_to_bell_tower.hint,The parrot wants to ring the bells – carry it to the bell tower.,Der Papagei will läuten – trag ihn in den Glockenturm.
+level.l10_sky_temple_ruins.parrot_to_bell_tower.fail,The bells stayed silent – no parrot in the tower!,Die Glocken blieben stumm – kein Papagei im Turm!
+level.l10_sky_temple_ruins.hat_on_frog.title,Hat on a frog,Hut auf einen Frosch
+level.l10_sky_temple_ruins.hat_on_frog.hint,Put the hat on a frog before the parrot or the wind takes it.,"Setz einem Frosch den Hut auf, bevor Papagei oder Wind ihn holen."
+level.l10_sky_temple_ruins.hat_on_frog.fail,"Oops, the wind or the parrot got the hat first!","Ups, der Wind oder der Papagei war schneller beim Hut!"

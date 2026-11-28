@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://scenes/levels/art/volcanic_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/flagstone_detail@2.png" id="2_detail"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/rock_low = Color(0.6588, 0.6118, 0.502, 1)
+shader_parameter/rock_high = Color(0.9176, 0.8745, 0.7608, 1)
+shader_parameter/ash_tint = Color(0.5294, 0.5961, 0.3725, 1)
+shader_parameter/stone_tint = Color(0.8471, 0.8, 0.6824, 1)
+shader_parameter/detail_tex = ExtResource("2_detail")
+shader_parameter/detail_world_px = 320.0
+shader_parameter/detail_strength = 0.7
+shader_parameter/luma_gain = 1.8
+shader_parameter/sand_luma_mean = 0.913

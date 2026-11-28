@@ -1,0 +1,272 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/props/decor_prop.tscn" id="1_decor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/wind_banner.tscn" id="2_banner"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/column.png" id="t_column"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/column_broken.png" id="t_column_broken"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/stairs.png" id="t_stairs"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/statue.png" id="t_statue"]
+
+[node name="TempleDecor" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Banners001" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(1073, 2662)
+
+[node name="Banners002" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(452, 230)
+
+[node name="Banners003" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(4162, 486)
+
+[node name="Banners004" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(4169, 1126)
+
+[node name="Banners005" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(320, 1126)
+
+[node name="Banners006" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(3650, 230)
+
+[node name="Banners007" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(204, 2406)
+
+[node name="Banners008" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(1345, 1126)
+
+[node name="Banners009" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(189, 1638)
+
+[node name="Banners010" parent="." groups=["prop"] instance=ExtResource("2_banner")]
+position = Vector2(4159, 2022)
+
+[node name="Columns001" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1329, 2534)
+texture = ExtResource("t_column")
+sprite_scale = 0.551
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns002" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(833, 230)
+texture = ExtResource("t_column")
+sprite_scale = 0.524
+shadow_width_share = 0.7
+
+[node name="Columns003" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(946, 2278)
+texture = ExtResource("t_column")
+sprite_scale = 0.507
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns004" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(684, 2662)
+texture = ExtResource("t_column")
+sprite_scale = 0.517
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns005" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1091, 742)
+texture = ExtResource("t_column")
+sprite_scale = 0.51
+shadow_width_share = 0.7
+
+[node name="Columns006" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(197, 1894)
+texture = ExtResource("t_column")
+sprite_scale = 0.538
+shadow_width_share = 0.7
+
+[node name="Columns007" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(312, 2278)
+texture = ExtResource("t_column")
+sprite_scale = 0.532
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns008" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(3898, 1126)
+texture = ExtResource("t_column")
+sprite_scale = 0.543
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns009" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(4140, 2406)
+texture = ExtResource("t_column")
+sprite_scale = 0.506
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns010" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(3395, 614)
+texture = ExtResource("t_column")
+sprite_scale = 0.571
+shadow_width_share = 0.7
+
+[node name="Columns011" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(4045, 1510)
+texture = ExtResource("t_column")
+sprite_scale = 0.543
+shadow_width_share = 0.7
+
+[node name="Columns012" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(4169, 742)
+texture = ExtResource("t_column")
+sprite_scale = 0.509
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Columns013" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(3411, 1638)
+texture = ExtResource("t_column")
+sprite_scale = 0.547
+shadow_width_share = 0.7
+
+[node name="Columns014" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(302, 870)
+texture = ExtResource("t_column")
+sprite_scale = 0.561
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns001" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1070, 358)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.6
+shadow_width_share = 0.7
+
+[node name="BrokenColumns002" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1599, 2150)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.579
+shadow_width_share = 0.7
+
+[node name="BrokenColumns003" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1344, 870)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.635
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns004" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1855, 2662)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.599
+shadow_width_share = 0.7
+
+[node name="BrokenColumns005" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1229, 2150)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.574
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns006" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1740, 998)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.586
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns007" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(2111, 2150)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.572
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns008" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1488, 2534)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.559
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns009" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(2483, 2150)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.648
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="BrokenColumns010" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(185, 614)
+texture = ExtResource("t_column_broken")
+sprite_scale = 0.613
+shadow_width_share = 0.7
+
+[node name="Stairs001" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1980, 2406)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.527
+shadow_width_share = 0.7
+
+[node name="Stairs002" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1482, 998)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.515
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Stairs003" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1737, 2022)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.548
+shadow_width_share = 0.7
+
+[node name="Stairs004" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1862, 742)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.523
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Stairs005" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1747, 230)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.578
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Stairs006" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(965, 870)
+texture = ExtResource("t_stairs")
+sprite_scale = 0.537
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Statues001" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(2223, 2278)
+texture = ExtResource("t_statue")
+sprite_scale = 0.513
+shadow_width_share = 0.7
+
+[node name="Statues002" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1848, 486)
+texture = ExtResource("t_statue")
+sprite_scale = 0.55
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Statues003" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(2510, 998)
+texture = ExtResource("t_statue")
+sprite_scale = 0.554
+shadow_width_share = 0.7
+
+[node name="Statues004" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(1711, 2662)
+texture = ExtResource("t_statue")
+sprite_scale = 0.501
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)
+
+[node name="Statues005" parent="." groups=["prop"] instance=ExtResource("1_decor")]
+position = Vector2(849, 486)
+texture = ExtResource("t_statue")
+sprite_scale = 0.528
+shadow_width_share = 0.7
+scale = Vector2(-1, 1)

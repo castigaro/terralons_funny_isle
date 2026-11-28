@@ -3,8 +3,9 @@ extends TestCase
 
 const REAL_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
 		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
-## Levels built in this release; the rest are listed but have no scene or data yet.
-const BUILT := 8
+## Levels built so far (L10 before L9, BI-32); the rest are listed but have no scene or data yet.
+const BUILT := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
+		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l10_sky_temple_ruins"]
 
 
 func test_real_campaign() -> void:
@@ -20,8 +21,8 @@ func test_real_campaign() -> void:
 		check_eq(e["available"], ResourceLoader.exists(e["scene"]), "available follows the scene")
 	for i in REAL_IDS.size():
 		var e := c.entry(REAL_IDS[i])
-		check_eq(e["available"], i < BUILT, "%s availability" % REAL_IDS[i])
-		if i >= BUILT:
+		check_eq(e["available"], BUILT.has(REAL_IDS[i]), "%s availability" % REAL_IDS[i])
+		if not BUILT.has(REAL_IDS[i]):
 			check_eq(e["title_key"], "", "%s has no title yet" % REAL_IDS[i])
 		else:
 			check_eq(e["title_key"], "level.%s.title" % REAL_IDS[i], "%s title key" % REAL_IDS[i])

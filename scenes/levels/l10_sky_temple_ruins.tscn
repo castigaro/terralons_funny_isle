@@ -1,0 +1,602 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/level_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/castaway/castaway.tscn" id="2_castaway"]
+[ext_resource type="Script" path="res://scripts/gameplay/entities/zone.gd" id="3_zone"]
+[ext_resource type="PackedScene" path="res://scenes/entities/animal.tscn" id="4_animal"]
+[ext_resource type="PackedScene" path="res://scenes/entities/item.tscn" id="5_item"]
+[ext_resource type="Script" path="res://scripts/feedback/feedback_director.gd" id="9_director"]
+[ext_resource type="Script" path="res://scripts/levels/event_effects.gd" id="10_effects"]
+[ext_resource type="Script" path="res://scripts/levels/event_anchor.gd" id="11_anchor"]
+[ext_resource type="Script" path="res://scripts/levels/wear_target.gd" id="13_wear"]
+[ext_resource type="Script" path="res://scripts/levels/pen_target.gd" id="14_pen"]
+[ext_resource type="Texture2D" path="res://assets/graphics/temple-derived/stairs.png" id="td_stairs"]
+[ext_resource type="Texture2D" path="res://assets/graphics/splats/PNG/Default (256px)/splat03.png" id="t_splat"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/zone_marker.tscn" id="zm_marker"]
+[ext_resource type="Material" path="res://scenes/levels/art/temple_flagstone_ground_material.tres" id="tf_material"]
+[ext_resource type="PackedScene" path="res://scenes/levels/decor/l10_temple_decor.tscn" id="decor_temple"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_reflecting_pool"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bell_shrine"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_column_hall"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_old_kitchen"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bell_tower"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lotus_basin"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sky_well"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_parrot_flee"]
+size = Vector2(384, 384)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_monkey_ledge"]
+size = Vector2(384, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_stair_lane"]
+size = Vector2(1280, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wet_steps"]
+size = Vector2(512, 256)
+
+[node name="SkyTempleRuins" instance=ExtResource("1_base")]
+level_json_path = "res://data/levels/l10_sky_temple_ruins.json"
+
+[node name="Sand" parent="."]
+tile_map_data = PackedByteArray(0, 0, 2, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 2, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 2, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 2, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 2, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 2, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 3, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 4, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 5, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 6, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 7, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 7, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 8, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 9, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 10, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 11, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 12, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 13, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 14, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 15, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 15, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 16, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 17, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 18, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 19, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 20, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 20, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 20, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 20, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 20, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 20, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 21, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 21, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 22, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 22, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 23, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 23, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 24, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 24, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 25, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 25, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 26, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 26, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 27, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 27, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 2, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 28, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 28, 0, 19, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 2, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 3, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 9, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 10, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 11, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0, 29, 0, 18, 0, 0, 0, 4, 0, 4, 0, 0, 0, 29, 0, 19, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 3, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 6, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 8, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 9, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 10, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 12, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 14, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 15, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 16, 0, 0, 0, 3, 0, 4, 0, 0, 0, 30, 0, 17, 0, 0, 0, 4, 0, 4, 0, 0, 0, 30, 0, 18, 0, 0, 0, 3, 0, 4, 0, 0, 0, 31, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 31, 0, 5, 0, 0, 0, 3, 0, 4, 0, 0, 0, 31, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 31, 0, 7, 0, 0, 0, 3, 0, 4, 0, 0, 0, 31, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 31, 0, 13, 0, 0, 0, 3, 0, 4, 0, 0, 0, 31, 0, 14, 0, 0, 0, 4, 0, 4, 0, 0, 0, 31, 0, 15, 0, 0, 0, 3, 0, 4, 0, 0, 0, 31, 0, 16, 0, 0, 0, 4, 0, 4, 0, 0, 0, 31, 0, 17, 0, 0, 0, 3, 0, 4, 0, 0, 0)
+material = ExtResource("tf_material")
+
+[node name="Grass" parent="."]
+tile_map_data = PackedByteArray(0, 0, 6, 0, 13, 0, 1, 0, 0, 0, 1, 0, 0, 0, 6, 0, 14, 0, 1, 0, 2, 0, 1, 0, 0, 0, 7, 0, 13, 0, 1, 0, 1, 0, 1, 0, 0, 0, 7, 0, 14, 0, 1, 0, 3, 0, 1, 0, 0, 0, 13, 0, 5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 13, 0, 6, 0, 1, 0, 2, 0, 1, 0, 0, 0, 14, 0, 5, 0, 1, 0, 1, 0, 1, 0, 0, 0, 14, 0, 6, 0, 1, 0, 3, 0, 1, 0, 0, 0, 15, 0, 16, 0, 1, 0, 0, 0, 1, 0, 0, 0, 15, 0, 17, 0, 1, 0, 2, 0, 1, 0, 0, 0, 16, 0, 16, 0, 1, 0, 1, 0, 1, 0, 0, 0, 16, 0, 17, 0, 1, 0, 3, 0, 1, 0, 0, 0, 19, 0, 16, 0, 1, 0, 0, 0, 1, 0, 0, 0, 19, 0, 17, 0, 1, 0, 2, 0, 1, 0, 0, 0, 20, 0, 16, 0, 1, 0, 1, 0, 1, 0, 0, 0, 20, 0, 17, 0, 1, 0, 3, 0, 1, 0, 0, 0, 26, 0, 7, 0, 1, 0, 0, 0, 1, 0, 0, 0, 26, 0, 8, 0, 1, 0, 2, 0, 1, 0, 0, 0, 27, 0, 7, 0, 1, 0, 1, 0, 1, 0, 0, 0, 27, 0, 8, 0, 1, 0, 3, 0, 1, 0, 0, 0)
+material = ExtResource("tf_material")
+
+[node name="Shore" parent="."]
+tile_map_data = PackedByteArray(0, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 11, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3, 0, 1, 0, 0, 0, 3, 0, 0, 0, 2, 0, 7, 0, 1, 0, 2, 0, 3, 0, 0, 0, 2, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 9, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 10, 0, 1, 0, 0, 0, 3, 0, 0, 0, 2, 0, 18, 0, 1, 0, 2, 0, 3, 0, 0, 0, 2, 0, 19, 0, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 2, 0, 1, 0, 0, 0, 3, 0, 0, 0, 3, 0, 19, 0, 1, 0, 2, 0, 3, 0, 0, 0, 3, 0, 20, 0, 0, 0, 0, 0, 2, 0, 0, 0, 4, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 5, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 6, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 6, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 7, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 7, 0, 7, 0, 1, 0, 3, 0, 3, 0, 0, 0, 7, 0, 8, 0, 0, 0, 2, 0, 1, 0, 0, 0, 7, 0, 9, 0, 0, 0, 2, 0, 1, 0, 0, 0, 7, 0, 10, 0, 1, 0, 1, 0, 3, 0, 0, 0, 7, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 8, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 8, 0, 7, 0, 0, 0, 1, 0, 2, 0, 0, 0, 8, 0, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 8, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 9, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 9, 0, 7, 0, 0, 0, 1, 0, 2, 0, 0, 0, 9, 0, 10, 0, 0, 0, 1, 0, 0, 0, 0, 0, 9, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 10, 0, 7, 0, 1, 0, 2, 0, 3, 0, 0, 0, 10, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 10, 0, 9, 0, 0, 0, 0, 0, 1, 0, 0, 0, 10, 0, 10, 0, 1, 0, 0, 0, 3, 0, 0, 0, 10, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 11, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 11, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 12, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 12, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 13, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 13, 0, 2, 0, 1, 0, 1, 0, 3, 0, 0, 0, 13, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 14, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 14, 0, 19, 0, 1, 0, 3, 0, 3, 0, 0, 0, 14, 0, 20, 0, 0, 0, 2, 0, 2, 0, 0, 0, 15, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 15, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 16, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 16, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 17, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 17, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 18, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 18, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 19, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 19, 0, 3, 0, 1, 0, 3, 0, 3, 0, 0, 0, 19, 0, 4, 0, 0, 0, 2, 0, 1, 0, 0, 0, 19, 0, 5, 0, 0, 0, 2, 0, 1, 0, 0, 0, 19, 0, 6, 0, 1, 0, 1, 0, 3, 0, 0, 0, 19, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 20, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 2, 0, 1, 0, 0, 0, 3, 0, 0, 0, 20, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 20, 0, 6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 20, 0, 19, 0, 0, 0, 1, 0, 2, 0, 0, 0, 21, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 21, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 21, 0, 6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 21, 0, 19, 0, 1, 0, 2, 0, 3, 0, 0, 0, 21, 0, 20, 0, 0, 0, 0, 0, 2, 0, 0, 0, 22, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 22, 0, 3, 0, 1, 0, 2, 0, 3, 0, 0, 0, 22, 0, 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 22, 0, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 22, 0, 6, 0, 1, 0, 0, 0, 3, 0, 0, 0, 22, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 23, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 23, 0, 12, 0, 1, 0, 3, 0, 3, 0, 0, 0, 23, 0, 13, 0, 0, 0, 2, 0, 1, 0, 0, 0, 23, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 23, 0, 15, 0, 1, 0, 1, 0, 3, 0, 0, 0, 23, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 24, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 24, 0, 12, 0, 0, 0, 1, 0, 2, 0, 0, 0, 24, 0, 15, 0, 0, 0, 1, 0, 0, 0, 0, 0, 24, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 25, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 25, 0, 12, 0, 0, 0, 1, 0, 2, 0, 0, 0, 25, 0, 15, 0, 0, 0, 1, 0, 0, 0, 0, 0, 25, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 26, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 26, 0, 12, 0, 0, 0, 1, 0, 2, 0, 0, 0, 26, 0, 15, 0, 0, 0, 1, 0, 0, 0, 0, 0, 26, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 27, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 27, 0, 12, 0, 1, 0, 2, 0, 3, 0, 0, 0, 27, 0, 13, 0, 0, 0, 0, 0, 1, 0, 0, 0, 27, 0, 14, 0, 0, 0, 0, 0, 1, 0, 0, 0, 27, 0, 15, 0, 1, 0, 0, 0, 3, 0, 0, 0, 27, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 28, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 28, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 29, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 29, 0, 20, 0, 0, 0, 1, 0, 2, 0, 0, 0, 30, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 30, 0, 2, 0, 1, 0, 1, 0, 3, 0, 0, 0, 30, 0, 19, 0, 1, 0, 3, 0, 3, 0, 0, 0, 30, 0, 20, 0, 0, 0, 2, 0, 2, 0, 0, 0, 31, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 31, 0, 3, 0, 1, 0, 1, 0, 3, 0, 0, 0, 31, 0, 8, 0, 1, 0, 3, 0, 3, 0, 0, 0, 31, 0, 9, 0, 0, 0, 2, 0, 1, 0, 0, 0, 31, 0, 10, 0, 0, 0, 2, 0, 1, 0, 0, 0, 31, 0, 11, 0, 1, 0, 1, 0, 3, 0, 0, 0, 31, 0, 18, 0, 1, 0, 3, 0, 3, 0, 0, 0, 31, 0, 19, 0, 0, 0, 2, 0, 2, 0, 0, 0, 32, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 32, 0, 4, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 5, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 6, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 7, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 8, 0, 0, 0, 2, 0, 2, 0, 0, 0, 32, 0, 11, 0, 0, 0, 2, 0, 0, 0, 0, 0, 32, 0, 12, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 13, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 15, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 16, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 17, 0, 0, 0, 2, 0, 1, 0, 0, 0, 32, 0, 18, 0, 0, 0, 2, 0, 2, 0, 0, 0)
+material = ExtResource("tf_material")
+
+[node name="Details" parent="."]
+tile_map_data = PackedByteArray()
+material = ExtResource("tf_material")
+
+[node name="FeedbackDirector" type="Node" parent="." index="5"]
+script = ExtResource("9_director")
+
+[node name="Castaway" parent="Actors" groups=["actor"] instance=ExtResource("2_castaway")]
+position = Vector2(2240, 1728)
+
+[node name="Duck1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "duck"
+home_marker = NodePath("../../HomePoints/duck_1")
+uid = "duck_1"
+position = Vector2(1216, 960)
+
+[node name="Duck2" parent="Actors" instance=ExtResource("4_animal")]
+kind = "duck"
+home_marker = NodePath("../../HomePoints/duck_2")
+uid = "duck_2"
+position = Vector2(1600, 1600)
+
+[node name="Chicken1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "chicken"
+home_marker = NodePath("../../HomePoints/chicken_1")
+uid = "chicken_1"
+position = Vector2(2752, 896)
+
+[node name="Chicken2" parent="Actors" instance=ExtResource("4_animal")]
+kind = "chicken"
+home_marker = NodePath("../../HomePoints/chicken_2")
+uid = "chicken_2"
+position = Vector2(1728, 704)
+
+[node name="Goat1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "goat"
+home_marker = NodePath("../../HomePoints/goat_1")
+uid = "goat_1"
+position = Vector2(3200, 960)
+
+[node name="Goat2" parent="Actors" instance=ExtResource("4_animal")]
+kind = "goat"
+home_marker = NodePath("../../HomePoints/goat_2")
+uid = "goat_2"
+position = Vector2(2752, 1856)
+
+[node name="Pig1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "pig"
+home_marker = NodePath("../../HomePoints/pig_1")
+uid = "pig_1"
+position = Vector2(1344, 1472)
+
+[node name="Penguin1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "penguin"
+home_marker = NodePath("../../HomePoints/penguin_1")
+uid = "penguin_1"
+position = Vector2(2944, 2304)
+
+[node name="Penguin2" parent="Actors" instance=ExtResource("4_animal")]
+kind = "penguin"
+home_marker = NodePath("../../HomePoints/penguin_2")
+uid = "penguin_2"
+position = Vector2(3200, 1536)
+
+[node name="Frog1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "frog"
+home_marker = NodePath("../../HomePoints/frog_1")
+uid = "frog_1"
+position = Vector2(1088, 2432)
+
+[node name="WearTarget" type="Node2D" parent="Actors/Frog1"]
+script = ExtResource("13_wear")
+accepted_kinds = PackedStringArray("hat")
+
+[node name="Frog2" parent="Actors" instance=ExtResource("4_animal")]
+kind = "frog"
+home_marker = NodePath("../../HomePoints/frog_2")
+uid = "frog_2"
+position = Vector2(1856, 2112)
+
+[node name="Parrot1" parent="Actors" instance=ExtResource("4_animal")]
+kind = "parrot"
+home_marker = NodePath("../../HomePoints/parrot_1")
+uid = "parrot_1"
+position = Vector2(2560, 1600)
+
+[node name="Hat1" parent="Actors" instance=ExtResource("5_item")]
+kind = "hat"
+home_marker = NodePath("../../HomePoints/hat_1")
+uid = "hat_1"
+position = Vector2(1984, 1984)
+
+[node name="ReflectingPoolGate" type="Node2D" parent="Actors"]
+position = Vector2(576, 936)
+script = ExtResource("14_pen")
+target_kind = "reflecting_pool"
+accepted_kinds = PackedStringArray("duck")
+
+[node name="Art" type="Sprite2D" parent="Actors/ReflectingPoolGate"]
+z_index = -1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/ReflectingPoolGate"]
+position = Vector2(-128, -296)
+
+[node name="Slot2" type="Marker2D" parent="Actors/ReflectingPoolGate"]
+position = Vector2(128, -296)
+
+[node name="Slot3" type="Marker2D" parent="Actors/ReflectingPoolGate"]
+position = Vector2(0, -424)
+
+[node name="Slot4" type="Marker2D" parent="Actors/ReflectingPoolGate"]
+position = Vector2(-128, -424)
+
+[node name="Slot5" type="Marker2D" parent="Actors/ReflectingPoolGate"]
+position = Vector2(128, -424)
+
+[node name="Puddle" type="Sprite2D" parent="Actors/ReflectingPoolGate"]
+modulate = Color(0.5, 0.78, 0.9, 0.7)
+z_index = -1
+position = Vector2(0, -360)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("t_splat")
+
+[node name="BellShrineGate" type="Node2D" parent="Actors"]
+position = Vector2(2240, 936)
+script = ExtResource("14_pen")
+target_kind = "bell_shrine"
+accepted_kinds = PackedStringArray("chicken")
+
+[node name="Art" type="Sprite2D" parent="Actors/BellShrineGate"]
+z_index = -1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/BellShrineGate"]
+position = Vector2(-128, -296)
+
+[node name="Slot2" type="Marker2D" parent="Actors/BellShrineGate"]
+position = Vector2(128, -296)
+
+[node name="Slot3" type="Marker2D" parent="Actors/BellShrineGate"]
+position = Vector2(0, -424)
+
+[node name="Slot4" type="Marker2D" parent="Actors/BellShrineGate"]
+position = Vector2(-128, -424)
+
+[node name="Slot5" type="Marker2D" parent="Actors/BellShrineGate"]
+position = Vector2(128, -424)
+
+[node name="ColumnHallGate" type="Node2D" parent="Actors"]
+position = Vector2(3776, 936)
+script = ExtResource("14_pen")
+target_kind = "column_hall"
+accepted_kinds = PackedStringArray("goat")
+
+[node name="Art" type="Sprite2D" parent="Actors/ColumnHallGate"]
+z_index = -1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/ColumnHallGate"]
+position = Vector2(-128, -296)
+
+[node name="Slot2" type="Marker2D" parent="Actors/ColumnHallGate"]
+position = Vector2(128, -296)
+
+[node name="Slot3" type="Marker2D" parent="Actors/ColumnHallGate"]
+position = Vector2(0, -424)
+
+[node name="Slot4" type="Marker2D" parent="Actors/ColumnHallGate"]
+position = Vector2(-128, -424)
+
+[node name="Slot5" type="Marker2D" parent="Actors/ColumnHallGate"]
+position = Vector2(128, -424)
+
+[node name="OldKitchenGate" type="Node2D" parent="Actors"]
+position = Vector2(936, 1472)
+script = ExtResource("14_pen")
+target_kind = "old_kitchen"
+accepted_kinds = PackedStringArray("pig")
+
+[node name="Art" type="Sprite2D" parent="Actors/OldKitchenGate"]
+z_index = -1
+rotation = 1.5708
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/OldKitchenGate"]
+position = Vector2(-296, -128)
+
+[node name="Slot2" type="Marker2D" parent="Actors/OldKitchenGate"]
+position = Vector2(-296, 128)
+
+[node name="Slot3" type="Marker2D" parent="Actors/OldKitchenGate"]
+position = Vector2(-424, 0)
+
+[node name="Slot4" type="Marker2D" parent="Actors/OldKitchenGate"]
+position = Vector2(-424, -128)
+
+[node name="Slot5" type="Marker2D" parent="Actors/OldKitchenGate"]
+position = Vector2(-424, 128)
+
+[node name="BellTowerGate" type="Node2D" parent="Actors"]
+position = Vector2(3416, 1472)
+script = ExtResource("14_pen")
+target_kind = "bell_tower"
+accepted_kinds = PackedStringArray("parrot")
+
+[node name="Art" type="Sprite2D" parent="Actors/BellTowerGate"]
+z_index = -1
+rotation = -1.5708
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/BellTowerGate"]
+position = Vector2(296, -128)
+
+[node name="Slot2" type="Marker2D" parent="Actors/BellTowerGate"]
+position = Vector2(296, 128)
+
+[node name="Slot3" type="Marker2D" parent="Actors/BellTowerGate"]
+position = Vector2(424, 0)
+
+[node name="Slot4" type="Marker2D" parent="Actors/BellTowerGate"]
+position = Vector2(424, -128)
+
+[node name="Slot5" type="Marker2D" parent="Actors/BellTowerGate"]
+position = Vector2(424, 128)
+
+[node name="LotusBasinGate" type="Node2D" parent="Actors"]
+position = Vector2(576, 1880)
+script = ExtResource("14_pen")
+target_kind = "lotus_basin"
+accepted_kinds = PackedStringArray("frog")
+
+[node name="Art" type="Sprite2D" parent="Actors/LotusBasinGate"]
+z_index = -1
+rotation = 3.14159
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/LotusBasinGate"]
+position = Vector2(-128, 296)
+
+[node name="Slot2" type="Marker2D" parent="Actors/LotusBasinGate"]
+position = Vector2(128, 296)
+
+[node name="Slot3" type="Marker2D" parent="Actors/LotusBasinGate"]
+position = Vector2(0, 424)
+
+[node name="Slot4" type="Marker2D" parent="Actors/LotusBasinGate"]
+position = Vector2(-128, 424)
+
+[node name="Slot5" type="Marker2D" parent="Actors/LotusBasinGate"]
+position = Vector2(128, 424)
+
+[node name="Puddle" type="Sprite2D" parent="Actors/LotusBasinGate"]
+modulate = Color(0.45, 0.72, 0.55, 0.7)
+z_index = -1
+position = Vector2(0, 360)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("t_splat")
+
+[node name="SkyWellGate" type="Node2D" parent="Actors"]
+position = Vector2(3776, 1880)
+script = ExtResource("14_pen")
+target_kind = "sky_well"
+accepted_kinds = PackedStringArray("penguin")
+
+[node name="Art" type="Sprite2D" parent="Actors/SkyWellGate"]
+z_index = -1
+rotation = 3.14159
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("td_stairs")
+
+[node name="Slot1" type="Marker2D" parent="Actors/SkyWellGate"]
+position = Vector2(-128, 296)
+
+[node name="Slot2" type="Marker2D" parent="Actors/SkyWellGate"]
+position = Vector2(128, 296)
+
+[node name="Slot3" type="Marker2D" parent="Actors/SkyWellGate"]
+position = Vector2(0, 424)
+
+[node name="Slot4" type="Marker2D" parent="Actors/SkyWellGate"]
+position = Vector2(-128, 424)
+
+[node name="Slot5" type="Marker2D" parent="Actors/SkyWellGate"]
+position = Vector2(128, 424)
+
+[node name="Puddle" type="Sprite2D" parent="Actors/SkyWellGate"]
+modulate = Color(0.5, 0.78, 0.9, 0.7)
+z_index = -1
+position = Vector2(0, 360)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("t_splat")
+
+[node name="Spawn" parent="Markers"]
+position = Vector2(2240, 1728)
+
+[node name="duck_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(1216, 960)
+
+[node name="duck_2" type="Marker2D" parent="HomePoints"]
+position = Vector2(1600, 1600)
+
+[node name="chicken_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(2752, 896)
+
+[node name="chicken_2" type="Marker2D" parent="HomePoints"]
+position = Vector2(1728, 704)
+
+[node name="goat_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(3200, 960)
+
+[node name="goat_2" type="Marker2D" parent="HomePoints"]
+position = Vector2(2752, 1856)
+
+[node name="pig_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(1344, 1472)
+
+[node name="penguin_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(2944, 2304)
+
+[node name="penguin_2" type="Marker2D" parent="HomePoints"]
+position = Vector2(3200, 1536)
+
+[node name="frog_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(1088, 2432)
+
+[node name="frog_2" type="Marker2D" parent="HomePoints"]
+position = Vector2(1856, 2112)
+
+[node name="parrot_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(2560, 1600)
+
+[node name="hat_1" type="Marker2D" parent="HomePoints"]
+position = Vector2(1984, 1984)
+
+[node name="reflecting_pool" type="Area2D" parent="Zones"]
+position = Vector2(576, 576)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "reflecting_pool"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/reflecting_pool"]
+shape = SubResource("RectangleShape2D_reflecting_pool")
+
+[node name="bell_shrine" type="Area2D" parent="Zones"]
+position = Vector2(2240, 576)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "bell_shrine"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/bell_shrine"]
+shape = SubResource("RectangleShape2D_bell_shrine")
+
+[node name="column_hall" type="Area2D" parent="Zones"]
+position = Vector2(3776, 576)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "column_hall"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/column_hall"]
+shape = SubResource("RectangleShape2D_column_hall")
+
+[node name="old_kitchen" type="Area2D" parent="Zones"]
+position = Vector2(576, 1472)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "old_kitchen"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/old_kitchen"]
+shape = SubResource("RectangleShape2D_old_kitchen")
+
+[node name="bell_tower" type="Area2D" parent="Zones"]
+position = Vector2(3776, 1472)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "bell_tower"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/bell_tower"]
+shape = SubResource("RectangleShape2D_bell_tower")
+
+[node name="lotus_basin" type="Area2D" parent="Zones"]
+position = Vector2(576, 2240)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "lotus_basin"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/lotus_basin"]
+shape = SubResource("RectangleShape2D_lotus_basin")
+
+[node name="sky_well" type="Area2D" parent="Zones"]
+position = Vector2(3776, 2240)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "sky_well"
+contains = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/sky_well"]
+shape = SubResource("RectangleShape2D_sky_well")
+
+[node name="parrot_flee" type="Area2D" parent="Zones"]
+position = Vector2(1408, 448)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "parrot_flee"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/parrot_flee"]
+shape = SubResource("RectangleShape2D_parrot_flee")
+
+[node name="monkey_ledge" type="Area2D" parent="Zones"]
+position = Vector2(3072, 448)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "monkey_ledge"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/monkey_ledge"]
+shape = SubResource("RectangleShape2D_monkey_ledge")
+
+[node name="stair_lane" type="Area2D" parent="Zones"]
+position = Vector2(2240, 1216)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "stair_lane"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/stair_lane"]
+shape = SubResource("RectangleShape2D_stair_lane")
+
+[node name="wet_steps" type="Area2D" parent="Zones"]
+position = Vector2(1344, 1856)
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_zone")
+zone_id = "wet_steps"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/wet_steps"]
+shape = SubResource("RectangleShape2D_wet_steps")
+
+[node name="EventAnchors" type="Node2D" parent="."]
+
+[node name="gust_west_steps" type="Marker2D" parent="EventAnchors"]
+position = Vector2(2240, 1600)
+script = ExtResource("11_anchor")
+event_id = "gust_west_steps"
+
+[node name="parrot_raid" type="Marker2D" parent="EventAnchors"]
+position = Vector2(1408, 320)
+script = ExtResource("11_anchor")
+event_id = "parrot_raid"
+
+[node name="coconut_lob" type="Marker2D" parent="EventAnchors"]
+position = Vector2(3072, 384)
+script = ExtResource("11_anchor")
+event_id = "coconut_lob"
+
+[node name="stair_stampede" type="Marker2D" parent="EventAnchors"]
+position = Vector2(2240, 1216)
+script = ExtResource("11_anchor")
+event_id = "stair_stampede"
+
+[node name="gust_mid_court" type="Marker2D" parent="EventAnchors"]
+position = Vector2(2240, 1600)
+script = ExtResource("11_anchor")
+event_id = "gust_mid_court"
+
+[node name="storm_shower" type="Marker2D" parent="EventAnchors"]
+position = Vector2(2240, 1600)
+script = ExtResource("11_anchor")
+event_id = "storm_shower"
+
+[node name="gust_final" type="Marker2D" parent="EventAnchors"]
+position = Vector2(2240, 1600)
+script = ExtResource("11_anchor")
+event_id = "gust_final"
+
+[node name="wet_steps" type="Marker2D" parent="EventAnchors"]
+position = Vector2(1344, 1856)
+script = ExtResource("11_anchor")
+event_id = "wet_steps"
+
+[node name="EventEffects" type="Node2D" parent="."]
+script = ExtResource("10_effects")
+
+[node name="reflecting_pool" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "reflecting_pool"
+
+[node name="bell_shrine" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "bell_shrine"
+
+[node name="column_hall" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "column_hall"
+
+[node name="old_kitchen" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "old_kitchen"
+
+[node name="bell_tower" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "bell_tower"
+
+[node name="lotus_basin" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "lotus_basin"
+
+[node name="sky_well" parent="ZoneMarkers" instance=ExtResource("zm_marker")]
+zone_id = "sky_well"
+
+[node name="TempleDecor" parent="Actors" instance=ExtResource("decor_temple")]

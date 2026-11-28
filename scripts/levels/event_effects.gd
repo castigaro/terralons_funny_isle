@@ -1149,7 +1149,7 @@ func _step_wind(delta: float) -> void:
 			_enter_wind_phase(w, String(ph["phase"]), int(ph["index"]))
 		if String(w["phase"]) == WindGust.PHASE_PUSH and delta > 0.0:
 			var gust: Dictionary = w["plan"][int(w["index"])]
-			_wind_entities((gust["dir"] as Vector2) * float(_cfg.get("wind_drift_speed", 0.0)) * delta)
+			push_entities((gust["dir"] as Vector2) * float(_cfg.get("wind_drift_speed", 0.0)) * delta)
 
 
 func _enter_wind_phase(w: Dictionary, phase: String, index: int) -> void:
@@ -1231,8 +1231,8 @@ func _effect_wind_push(_entry: Dictionary) -> void:
 
 
 ## Moves every free, unprotected, grounded entity by step (uid order) unless the target point is blocked (water,
-## rock, prop, bound) or the move would change which goal zones hold it; a blocked entity stays put.
-func _wind_entities(step: Vector2) -> void:
+## rock, prop, bound) or the move would change which goal zones hold it; a blocked entity stays put (public for tests).
+func push_entities(step: Vector2) -> void:
 	var reg := _registry()
 	if reg == null or step == Vector2.ZERO:
 		return

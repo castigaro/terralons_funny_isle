@@ -1,5 +1,5 @@
-"""Levels 1–8 follow the default allocation, the timer, workload and escalation rules and have no tutorial or level ids
-in code."""
+"""The shipped levels (1–8 and 10) follow the default allocation, the timer, workload and escalation rules and have no
+tutorial or level ids in code."""
 import csv
 import json
 import re
@@ -24,9 +24,11 @@ def rules():
     return json.loads((REPO / "data" / "balance" / "rules.json").read_text(encoding="utf-8"))
 
 
+# Shipped levels in campaign order; L10 was built while L9 was still open (BI-32), the item merged second inserts L9.
 LEVEL_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh",
-             "l7_shipwreck_cove", "l8_bamboo_hot_springs"]
-CAMPAIGN_IDS = LEVEL_IDS + ["l9_crystal_caves", "l10_sky_temple_ruins"]
+             "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l10_sky_temple_ruins"]
+CAMPAIGN_IDS = ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh",
+                "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
 
 
 def _has(task, cond_type, **fields):
@@ -69,6 +71,28 @@ def signature(task):
 
 def balance(name):
     return json.loads((REPO / "data" / "balance" / ("%s.json" % name)).read_text(encoding="utf-8"))
+
+
+def required(level):
+    return sum(1 for t in level["tasks"] if t["required"])
+
+
+def density(level):
+    return len(level["events"]) / level["timer_seconds"]
+
+
+def starts(level):
+    return sorted(e["window"][0] for e in level["events"])
+
+
+def mean_gap(level):
+    s = starts(level)
+    return (s[-1] - s[0]) / (len(s) - 1)
+
+
+def min_gap(level):
+    s = starts(level)
+    return min(b - a for a, b in zip(s, s[1:]))
 
 
 def workload(level):
@@ -279,6 +303,69 @@ class LevelDataTest(unittest.TestCase):
         self.assertLess(gap(l8), gap(l7))
         self.assertTrue(180 <= l8["timer_seconds"] <= 300)
 
+    def test_sky_temple_allocation(self):
+        l10 = load("l10_sky_temple_ruins")
+        tasks = self.conds(l10)
+        expected = {
+            "ducks_to_reflecting_pool": ("duck", "reflecting_pool", 2),
+            "chickens_to_bell_shrine": ("chicken", "bell_shrine", 2),
+            "goats_to_column_hall": ("goat", "column_hall", 2),
+            "pig_to_old_kitchen": ("pig", "old_kitchen", 1),
+            "penguins_to_sky_well": ("penguin", "sky_well", 2),
+            "frogs_to_lotus_basin": ("frog", "lotus_basin", 2),
+            "parrot_to_bell_tower": ("parrot", "bell_tower", 1),
+        }
+        self.assertEqual(sorted(tasks), sorted(list(expected) + ["hat_on_frog"]))
+        for task_id, (entity, zone, count) in expected.items():
+            self.assertEqual(tasks[task_id][:2],
+                             (True, [{"type": "in_zone", "entity": entity, "zone": zone, "count": count}]), task_id)
+        self.assertEqual(tasks["hat_on_frog"][:2], (False, [{"type": "worn", "item": "hat", "wearer": "frog"}]))
+        winds = [e for e in l10["events"] if e["type"] == "wind_gust"]
+        self.assertGreaterEqual(len(winds), 2, "the wind gust comes more than once (one gag)")
+        others = [lv for lv in LEVEL_IDS if lv != "l10_sky_temple_ruins"]
+        known = {e["type"] for lv in others for e in load(lv)["events"]}
+        self.assertNotIn("wind_gust", known, "the wind gust is new in L10")
+        for event in l10["events"]:
+            if event["type"] != "wind_gust":
+                self.assertIn(event["type"], known, event["id"])
+        self.assertEqual((l10["theme"], l10["music"]), ("sky_temple_ruins", "level_2"))
+        self.assertNotIn(l10["theme"], {load(lv)["theme"] for lv in others})
+        self.assertIn("wind gust", l10["notes"])
+        self.assertEqual(workload(l10), 13)
+
+    def test_l10_is_hardest(self):
+        """L10 ramps over every other level file present, with or without L9 (the item merged second adds an explicit
+        L9 < L10 test)."""
+        l10 = load("l10_sky_temple_ruins")
+        self.assertGreaterEqual(required(l10), 7)
+        self.assertGreaterEqual(sum(1 for t in l10["tasks"] if not t["required"]), 1)
+        self.assertGreaterEqual(len(l10["events"]), 6)
+        self.assertGreaterEqual(sum(1 for e in l10["events"] if e["type"] == "wind_gust"), 2)
+        self.assertTrue(180 <= l10["timer_seconds"] <= 300)
+        self.assertGreaterEqual(density(l10), 0.025)
+        self.assertLess(min_gap(l10), 3)
+        others = [p.stem for p in sorted(LEVELS.glob("*.json")) if p.stem != "l10_sky_temple_ruins"]
+        self.assertGreaterEqual(len(others), 8)
+        for other_id in others:
+            other = load(other_id)
+            with self.subTest(level=other_id):
+                self.assertGreaterEqual(required(l10), required(other))
+                self.assertGreaterEqual(len(l10["tasks"]), len(other["tasks"]))
+                self.assertGreaterEqual(workload(l10), workload(other))
+                self.assertGreater(density(l10), density(other))
+                self.assertLess(mean_gap(l10), mean_gap(other))
+                if len(other["events"]) >= 2:
+                    self.assertLess(min_gap(l10), min_gap(other))
+                self.assertLessEqual(l10["timer_seconds"] / workload(l10), other["timer_seconds"] / workload(other))
+
+    def test_wind_sounds(self):
+        audio = json.loads((REPO / "data" / "audio.json").read_text(encoding="utf-8"))
+        self.assertEqual(audio["signals"]["event_triggered"]["wind_gust"], "event_warning")
+        self.assertEqual(audio["signals"]["event_impact"]["wind_gust"], "event_whoosh")
+        for sfx in ("event_warning", "event_whoosh"):
+            for rel in audio["sfx"][sfx]["files"]:
+                self.assertTrue((REPO / rel).is_file(), rel)
+
     def test_geyser_sounds(self):
         audio = json.loads((REPO / "data" / "audio.json").read_text(encoding="utf-8"))
         self.assertEqual(audio["signals"]["event_triggered"]["geyser_burst"], "event_bubble")
@@ -344,6 +431,10 @@ class LevelDataTest(unittest.TestCase):
         geyser = lambda e: cfg["geyser_warning_seconds"] + cfg["geyser_gap_seconds"] * (  # noqa: E731
             e["params"].get("bursts", cfg["geyser_burst_count"]) - 1) + cfg["geyser_flight_seconds"]
         self.assertGreaterEqual(cfg["geyser_warning_seconds"], 1.0, "at least 1 s of bubbling before a vent erupts")
+        # Mirror of WindGust.impact_seconds: gusts * (warning + push) + (gusts - 1) * gap.
+        wind = lambda e: (lambda n: n * (cfg["wind_warning_seconds"] + cfg["wind_push_seconds"])  # noqa: E731
+                          + (n - 1) * cfg["wind_gap_seconds"])(e.get("params", {}).get("gusts", cfg["wind_gust_count"]))
+        self.assertGreaterEqual(cfg["wind_warning_seconds"], 1.0, "at least 1 s of warning before a gust pushes")
         for level_id in LEVEL_IDS:
             for event in load(level_id)["events"]:
                 if event["type"] in impact:
@@ -355,6 +446,9 @@ class LevelDataTest(unittest.TestCase):
                 if event["type"] == "geyser_burst":
                     with self.subTest(event="%s.%s" % (level_id, event["id"])):
                         self.assertGreater(event["duration_s"], geyser(event))
+                if event["type"] == "wind_gust":
+                    with self.subTest(event="%s.%s" % (level_id, event["id"])):
+                        self.assertGreater(event["duration_s"], wind(event))
 
     def test_playtest_doc(self):
         path = REPO / "docs" / "playtest.md"
