@@ -1,21 +1,26 @@
 class_name SettingsModel
 extends RefCounted
-## Settings values (pure): language, music and effects volume (linear 0..1, 0 mutes) and the "reduce screen
-## shake and flashes" toggle. sanitize() checks every key on its own; unknown keys are dropped.
+## Settings values (pure): language, music and effects volume (linear 0..1, 0 mutes), the "reduce screen shake and
+## flashes" toggle and the display mode (fullscreen or window). sanitize() checks every key on its own; unknown keys
+## are dropped, a missing key (a 1.2.x file without display_mode) gets its default.
 
 const SCHEMA_VERSION := 1
 const KEY_LOCALE := "locale"
 const KEY_MUSIC := "music_volume"
 const KEY_EFFECTS := "effects_volume"
 const KEY_REDUCE := FxSettings.KEY
-const KEYS := [KEY_LOCALE, KEY_MUSIC, KEY_EFFECTS, KEY_REDUCE]
+const KEY_DISPLAY := "display_mode"
+const DISPLAY_FULLSCREEN := "fullscreen"
+const DISPLAY_WINDOW := "window"
+const DISPLAY_MODES := [DISPLAY_FULLSCREEN, DISPLAY_WINDOW]
+const KEYS := [KEY_LOCALE, KEY_MUSIC, KEY_EFFECTS, KEY_REDUCE, KEY_DISPLAY]
 const I18nScript := preload("res://scripts/autoload/i18n.gd")
 
 
 static func defaults(default_volume: float) -> Dictionary:
 	var volume := clampf(default_volume, 0.0, 1.0)
 	return {"schema_version": SCHEMA_VERSION, KEY_LOCALE: I18nScript.DEFAULT_LOCALE, KEY_MUSIC: volume,
-			KEY_EFFECTS: volume, KEY_REDUCE: false}
+			KEY_EFFECTS: volume, KEY_REDUCE: false, KEY_DISPLAY: DISPLAY_FULLSCREEN}
 
 
 ## Returns a complete, valid settings dictionary; a missing schema_version counts as the current one, a newer
@@ -44,6 +49,8 @@ static func sanitize_value(key: String, value: Variant, fallback: Variant) -> Va
 			return fallback
 		KEY_REDUCE:
 			return value if value is bool else false
+		KEY_DISPLAY:
+			return value if value is String and DISPLAY_MODES.has(value) else DISPLAY_FULLSCREEN
 	return fallback
 
 

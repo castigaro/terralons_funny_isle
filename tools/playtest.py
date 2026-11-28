@@ -27,6 +27,8 @@ SCRIPT = "res://tools/playtest.gd"
 
 LOCALES = ("en", "de")
 DEFAULT_SIZE = "1920x1080"
+# Keeps the playtest window as sized by --resolution instead of the saved display mode.
+DISPLAY_KEEP = "--display=keep"
 SIZE_RE = re.compile(r"^\d+x\d+$")
 
 
@@ -44,7 +46,7 @@ def default_out(locale: str, size: str = DEFAULT_SIZE) -> Path:
 
 def build_args(out: Path, levels: str, every: float, locale: str = "en", size: str = DEFAULT_SIZE) -> list:
     """Godot arguments for the playtest script."""
-    user = [f"--out={out.as_posix()}", f"--every={every}", f"--locale={locale}"]
+    user = [f"--out={out.as_posix()}", f"--every={every}", f"--locale={locale}", DISPLAY_KEEP]
     if levels:
         user.append(f"--levels={levels}")
     return ["--path", str(REPO), "--resolution", size, "-s", SCRIPT, "--"] + user

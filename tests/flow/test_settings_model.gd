@@ -6,7 +6,7 @@ func test_defaults() -> void:
 	var vol := Balance.get_float("audio", "default_volume")
 	var d := SettingsModel.defaults(vol)
 	check_eq(d, {"schema_version": 1, "locale": "en", "music_volume": vol, "effects_volume": vol,
-			"reduce_shake_flashes": false}, "defaults")
+			"reduce_shake_flashes": false, "display_mode": "fullscreen"}, "defaults")
 	check_eq(SettingsModel.KEY_REDUCE, FxSettings.KEY, "shared key with the feedback director")
 
 
@@ -35,3 +35,22 @@ func test_garbage_and_future_versions() -> void:
 	check_eq(SettingsModel.sanitize({"schema_version": 2, "locale": "de"}, 1.0), d, "future version")
 	check_eq(SettingsModel.sanitize({"reduce_shake_flashes": true}, 1.0)["reduce_shake_flashes"], true,
 			"missing version counts as current")
+
+
+func test_display_mode() -> void:
+	check_eq(SettingsModel.KEY_DISPLAY, "display_mode", "key name")
+	check_true(SettingsModel.KEYS.has("display_mode"), "display_mode is a settings key")
+	check_eq(SettingsModel.SCHEMA_VERSION, 1, "schema version unchanged")
+	check_eq(SettingsModel.defaults(1.0)["display_mode"], "fullscreen", "fresh profile is fullscreen")
+	var old := {"schema_version": 1, "locale": "de", "music_volume": 0.3, "effects_volume": 0.6,
+			"reduce_shake_flashes": true}
+	var s := SettingsModel.sanitize(old, 1.0)
+	check_eq(s["display_mode"], "fullscreen", "1.2.x file without the key gets fullscreen")
+	for key in old:
+		check_eq(s[key], old[key], "1.2.x value %s kept" % key)
+	for bad in [42, "tv", null, true, ["window"]]:
+		check_eq(SettingsModel.sanitize_value("display_mode", bad, "window"), "fullscreen",
+				"invalid %s falls back to fullscreen" % var_to_str(bad))
+		check_eq(SettingsModel.sanitize({"display_mode": bad}, 1.0)["display_mode"], "fullscreen", "sanitize %s" % var_to_str(bad))
+	check_eq(SettingsModel.sanitize({"display_mode": "window"}, 1.0)["display_mode"], "window", "window round-trips")
+	check_eq(SettingsModel.sanitize({"display_mode": "fullscreen"}, 1.0)["display_mode"], "fullscreen", "fullscreen kept")

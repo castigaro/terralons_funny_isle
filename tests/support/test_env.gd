@@ -1,6 +1,7 @@
 extends RefCounted
 ## Resets the global environment between tests (loaded by tests/runner.gd); duck-typed so it names no autoload.
-## Also restores Engine.time_scale in case a hit-stop test failed half-way.
+## Also restores Engine.time_scale in case a hit-stop test failed half-way and the project InputMap in case a test
+## rebound a key.
 
 const RELEASED_ACTIONS := ["move_up", "move_down", "move_left", "move_right", "dash", "interact", "finish"]
 
@@ -11,6 +12,7 @@ static func reset() -> void:
 		return
 	tree.paused = false
 	Engine.time_scale = 1.0
+	InputMap.load_from_project_settings()
 	for action in RELEASED_ACTIONS:
 		if InputMap.has_action(action):
 			Input.action_release(action)

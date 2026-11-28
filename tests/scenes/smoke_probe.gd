@@ -3,7 +3,7 @@ extends Node
 ## result lines that the tool parses. Modes: smoke (title and every level with screenshots, music, effects and an
 ## animation check), perf (60 s bot run on one level with raw frame times; with --perf-screen=title instead
 ## perf_menu_seconds on the title with the live menu backdrop) and clip (German clip check of every screen,
-## overlong fixture, castaway height per level at 1920x1080).
+## overlong fixture, castaway height per level at 1920x1080, then settings, the reset dialog and controls in English).
 ## Usage: Godot_v4.7.2-stable_win64.exe --path . --resolution 1920x1080 res://tests/scenes/smoke_probe.tscn --
 ##        --mode=smoke|perf|clip --size=1920x1080 --out=<dir> --data-dir=<dir> [--seed=12345] [--perf-screen=title]
 
@@ -351,21 +351,32 @@ class FrameRecorder extends Node:
 
 func _clip(node: Node, screen_name: String, viewport: Rect2 = Rect2()) -> Array[String]:
 	var rect := viewport if viewport.size != Vector2.ZERO else get_viewport().get_visible_rect()
-	var errors := ClipCheck.check_tree(node, "%s@%s" % [screen_name, _size_name()], "de", rect)
+	var errors := ClipCheck.check_tree(node, "%s@%s" % [screen_name, _size_name()], I18n.get_locale(), rect)
 	return errors
 
 
 func _report_clip(screen_name: String, errors: Array[String]) -> void:
-	print("CLIP screen=%s size=%s locale=de errors=%d" % [screen_name, _size_name(), errors.size()])
+	print("CLIP screen=%s size=%s locale=%s errors=%d" % [screen_name, _size_name(), I18n.get_locale(),
+			errors.size()])
 	for e in errors:
 		print("  clip: %s" % e)
 
 
-func _menu(screen: int, screen_name: String, came_from: int = FlowRules.Screen.NONE) -> void:
+func _menu(screen: int, screen_name: String, came_from: int = FlowRules.Screen.NONE) -> Node:
 	var node: Node = _main.call("show_screen", screen, came_from)
 	await _seconds(1.2)
-	(await _shot_image()).save_png(_shot_path("de_" + screen_name, "1"))
+	(await _shot_image()).save_png(_shot_path(I18n.get_locale() + "_" + screen_name, "1"))
 	_report_clip(screen_name, _clip(node, screen_name))
+	return node
+
+
+## Settings with the open reset dialog (the dialog replaces the panel).
+func _menu_confirm() -> void:
+	var node: Node = _main.call("show_screen", FlowRules.Screen.SETTINGS, FlowRules.Screen.TITLE)
+	node.call("open_confirm")
+	await _seconds(1.2)
+	(await _shot_image()).save_png(_shot_path(I18n.get_locale() + "_settings_confirm", "1"))
+	_report_clip("settings_confirm", _clip(node, "settings_confirm"))
 
 
 func _run_clip() -> void:
@@ -380,12 +391,18 @@ func _run_clip() -> void:
 	await _menu(FlowRules.Screen.LEVEL_SELECT, "level_select", FlowRules.Screen.TITLE)
 	await _menu(FlowRules.Screen.SETTINGS, "settings", FlowRules.Screen.TITLE)
 	await _menu(FlowRules.Screen.CREDITS, "credits", FlowRules.Screen.TITLE)
+	await _menu(FlowRules.Screen.CONTROLS, "controls", FlowRules.Screen.TITLE)
+	await _menu_confirm()
 	await _clip_intro(ids)
 	await _clip_level(ids[0])
 	await _clip_fixture()
 	if _size == Vector2i(1920, 1080):
 		await _measure_castaways(ids)
 	Settings.set_value(SettingsModel.KEY_LOCALE, "en")
+	await get_tree().process_frame
+	await _menu(FlowRules.Screen.SETTINGS, "settings", FlowRules.Screen.TITLE)
+	await _menu(FlowRules.Screen.CONTROLS, "controls", FlowRules.Screen.TITLE)
+	await _menu_confirm()
 
 
 func _clip_intro(ids: Array) -> void:
@@ -445,6 +462,10 @@ func _clip_level(level_id: String) -> void:
 	await _seconds(1.2)
 	(await _shot_image()).save_png(_shot_path("de_pause", "1"))
 	_report_clip("pause", _clip(_main.call("current_screen_node"), "pause"))
+	await _menu(FlowRules.Screen.CONTROLS, "controls_pause", FlowRules.Screen.PAUSE)
+	await _menu(FlowRules.Screen.SETTINGS, "settings_pause", FlowRules.Screen.PAUSE)
+	_main.call("show_screen", FlowRules.Screen.PAUSE)
+	await get_tree().process_frame
 	_main.call("resume_game")
 	await get_tree().process_frame
 	EventBus.level_won.emit(level_id, 3)

@@ -1,4 +1,4 @@
-# Game flow, menus, progress and settings (BI-7)
+# Game flow, menus, progress and settings (BI-7, BI-33)
 
 `scenes/main.tscn` with `scripts/main.gd` is the game flow root. It holds one level instance below `LevelHost` (pausable) and the current menu screen below `UiLayer` (CanvasLayer `ui_layer` = 110 from `data/balance/flow.json`; layer order: feedback screen 5 < HUD 80 < announcer caption 90 < level error panel 100 < menus 110). Screens live in `scenes/ui/menus/` and `scripts/ui/menus/`, extend `MenuScreen` and only emit signals; every transition, the pause and restart keys, the menu music and progress recording happen in `main.gd`. Pure decisions (screens, Next and Back targets, guards, `m:ss`) are in `scripts/flow/flow_rules.gd`.
 
@@ -6,12 +6,13 @@
 
 | Screen | Reached from | Mouse / keyboard | Esc | Other keys |
 |---|---|---|---|---|
-| Title | start | Play, Settings, language toggle (shows the other language by its own name), Credits, Quit | nothing | arrows, Tab, Enter |
+| Title | start | Play, Settings, Controls, language toggle (shows the other language by its own name), Credits, Quit | nothing | arrows, Tab, Enter |
 | Level select | Title Play; pause or result "Level select" | one tile per level in two columns (L1–L5 left, L6–L10 right), Back | back (title) | Enter starts an open level |
-| Settings | Title, pause | English / Deutsch, Music and Effects sliders (0-100 %, step 5, 0 mutes), "Reduce screen shake and flashes", Back | back (title or pause) | arrows change a focused slider |
+| Settings | Title, pause | English / Deutsch, Music and Effects sliders (0-100 %, step 5, 0 mutes), "Reduce screen shake and flashes", Display (Fullscreen / Window), Reset progress (title only), Back | back (title or pause); with the reset dialog open it closes only the dialog | arrows change a focused slider |
+| Controls | Title, pause | every key in use, one row per action group (from the input map), Back | back (title or pause, the level stays paused) | – |
 | Intro card | a level start from the level select or Next | click after the guard | closes (after the guard) | any key after `intro_guard_s`; the card closes on the release of that key or button and never by itself |
 | Playing | intro closed, resume, restart | – | pause | R restarts in place |
-| Pause | Esc while playing | Resume, Restart (R), Settings, Level select, Quit | resume | R restarts |
+| Pause | Esc while playing | Resume, Restart (R), Settings, Controls, Level select, Quit | resume | R restarts |
 | Result | level won or lost | Retry (R), Next level, Level select (enabled after `result_input_delay_s`, at most 2 s) | level select | R retry, Enter next (retry when Next is disabled) |
 | Credits | Title Credits; Next after winning the last level | click after the guard | back | any key returns (title, or level select after the campaign) |
 
@@ -21,7 +22,9 @@ The result screen is the only headline while it is open: `GameFlow.show_screen(R
 
 Next after a result (`FlowRules.next_after_result`): a win of the last campaign level leads to the credits ("Ending" music, D-2); a win leads to the next level; a loss leads to the next level only when it is already unlocked and built, otherwise Next is disabled and Enter retries.
 
-Music: "title" on the title, level select and settings (outside a level), the level's own music in play, "ending" on the credits; settings opened from pause keep the level music.
+F11 (input action `toggle_fullscreen`) works on every screen, also during the intro card, the pause menu, the result and a running level: `Settings._input` toggles the display mode and marks the event handled; it never pauses, resumes or restarts anything.
+
+Music: "title" on the title, level select, settings and controls (outside a level), the level's own music in play, "ending" on the credits; settings opened from pause keep the level music.
 
 ## Campaign
 
@@ -37,9 +40,10 @@ Both files live in the DataDir folder (`-- --data-dir=` beats `TFI_DATA_DIR` bea
 
 `settings.json` (autoload `Settings`):
 
-    {"schema_version": 1, "locale": "en", "music_volume": 1.0, "effects_volume": 1.0, "reduce_shake_flashes": false}
+    {"schema_version": 1, "locale": "en", "music_volume": 1.0, "effects_volume": 1.0, "reduce_shake_flashes": false,
+     "display_mode": "fullscreen"}
 
-English on first start, volumes are linear 0..1 (0 mutes the bus; default `audio.default_volume`). Slider changes apply at once and are saved debounced (`settings_save_debounce_s`), flushed on drag end, when the settings close, on quit and on exit. The reduce toggle is written before `EventBus.settings_changed("reduce_shake_flashes")` is emitted, so the feedback director reads the new value.
+English and fullscreen on first start; a 1.2.x file without `display_mode` loads as fullscreen (schema_version stays 1). Volumes are linear 0..1 (0 mutes the bus; default `audio.default_volume`). Slider changes apply at once and are saved debounced (`settings_save_debounce_s`), flushed on drag end, when the settings close, on quit and on exit. The reduce toggle is written before `EventBus.settings_changed("reduce_shake_flashes")` is emitted, so the feedback director reads the new value.
 
 `progress.json` (autoload `Progress`):
 
@@ -47,6 +51,16 @@ English on first start, volumes are linear 0..1 (0 mutes the bus; default `audio
      "levels": {"l1_beach_camp": {"won": true, "best_stars": 2, "best_time_s": 83.4}}}
 
 Unlocks are derived from wins (the first level is always open, level N+1 opens when level N is won, a won level stays replayable); the stored `unlocked` list is informative only. Level i is unlocked only when level i-1 is won; wins are read in campaign order and stop at the first level that is not won, so a hand-edited file can never put stars on a locked level. Best stars (max) and best time (min completion time = timer length minus time left) are independent records. The result screen shows "New best!" only when an earlier record was beaten: a first win shows its stars and time without the mark.
+
+## Display mode, reset progress and controls (BI-33)
+
+- Display mode: `display_mode` is `fullscreen` (borderless `WINDOW_MODE_FULLSCREEN`) or `window` (decorated, resizable, `window_width` x `window_height` from `flow.json`, shrunk to `window_screen_margin` of the usable screen and centred). The project window mode stays windowed; `Settings` applies the saved mode at boot and on every change through `DisplayMode.apply_to_window` (`scripts/flow/display_mode.gd`). Headless runs and `-- --display=keep` (windowed probes: `tools/smoke.py`, `tools/playtest.py`, `tools/capture_level.py`) never touch the window; tests inject `Settings.display_applier`. The settings button shows the current mode and relabels live after F11 (`EventBus.settings_changed("display_mode")`).
+- Reset progress: only offered when Settings was opened from the title (`set_opened_from`). It opens a confirmation dialog in place of the panel (dim layer, Cancel focused, focus kept on Cancel and Reset); Esc, Cancel and a click outside close it without changes. Confirming calls `Progress.reset_progress()`: the model goes back to the defaults of the current campaign (only the first level open) and `progress.json` is rewritten at once; `settings.json` (language, volumes, display mode) is never touched. A note (`menu.reset.done`, or `menu.reset.failed` when the save fails) shows below the buttons for `toast_s` real seconds.
+- Controls: `ControlsModel.ROWS` (`scripts/ui/controls_model.gd`) names the rows (move, dash, grab/throw, use, pause, restart, hint, finish, fullscreen) and their input actions; `ControlsModel.caps()` reads the keys from `InputMap` at build time and after a language switch (`KeyCap.key_names`, translated through `hud.key.*`; duplicates such as both Shift keys show once; the four move actions are grouped by binding slot, so WASD and the arrow-keys label). Rows are `controls_row_height` high with `controls_row_separation` between them, so the screen fits 1280x720 without scrolling.
+
+## Clean exit (BI-24)
+
+`tools/exit_check.py` starts `res://tests/scenes/exit_probe.tscn` headless 5 times each for title then quit, title then level start then quit, and level then pause menu then quit (own data folder per run) and quits through `main.quit()` (settings flush, `Audio.quit_game()`). Any `ObjectDB instances leaked` or `resources still in use` line, any engine error line, a non-zero exit code or a missing `EXIT_PROBE` line fails; `tools/run_tests.py` runs it in the smoke stage. `python tools/exit_check.py --verbose` names leaked classes when it fails.
 
 ## Layout and texts
 
