@@ -127,11 +127,15 @@ func _campaign_ids() -> Array:
 	return campaign.ids().filter(func(level_id): return bool(campaign.entry(level_id)["available"]))
 
 
+## Wins every campaign level before the last built one, unbuilt ones included, so a level built ahead of an earlier
+## one (L10 before L9) is unlocked too.
 func _unlock_all() -> void:
 	Progress.reset_for_tests()
-	var ids := _campaign_ids()
-	for i in ids.size() - 1:
-		Progress.record_win(ids[i], 3, 60.0)
+	var built := _campaign_ids()
+	var all: Array = Progress.campaign().ids()
+	var last := all.find(built[-1]) if not built.is_empty() else 0
+	for i in last:
+		Progress.record_win(all[i], 3, 60.0)
 
 
 func _level_json(level_id: String) -> Dictionary:
