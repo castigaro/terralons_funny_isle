@@ -1,15 +1,19 @@
 # Backlog – Release 1.3.0
 
-Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-level select and progression), BI-33 (options and help, closes BI-24), BI-29 (L7 Shipwreck Cove, barrel barrage), BI-30 (L8 Bamboo Hot Springs, geyser burst), BI-31 (L9 Crystal Caves, banana peel) and BI-32 (L10 Sky Temple Ruins, wind gust). BI-24 rides along inside BI-33 and is marked done together with it. Build order: BI-28 and BI-33 in parallel, then BI-29 to BI-32 (max 3 at once). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
+Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 are open follow-ups outside the release scope. L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
 
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | BI-28 | L6 Mangrove Marsh with the crab, plus ten-level select and progression | large | clear | no | yes | planned for 1.3.0 |
+| 1 | BI-28 | L6 Mangrove Marsh with the crab, plus ten-level select and progression | large | clear | no | yes | done in 1.3.0 |
 | 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | done in 1.3.0 |
-| 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | planned for 1.3.0 |
-| 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | planned for 1.3.0 |
-| 5 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | planned for 1.3.0 |
-| 6 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | planned for 1.3.0 |
+| 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | done in 1.3.0 |
+| 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | done in 1.3.0 |
+| 1 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | planned for 1.3.0 |
+| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | planned for 1.3.0 |
+| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | planned for 1.3.0 |
+| 3 | BI-35 | No 'Cannot convert argument' warning when a launched nut is freed early | small | clear | no | no | open |
+| 4 | BI-36 | BONUS tag spacing in task rows | small | clear | no | yes | open |
+| 5 | BI-37 | Forced missing-sprite test build proves the export smoke check fails | small | clear | no | no | open |
 | 7 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage) |
 | 1 | BI-15 | Readable display font with full EN/DE glyphs and one-line HUD task names | small | clear | no | yes | done in 1.1.0 |
 | 2 | BI-16 | Result screen with one headline and one star animation | small | clear | no | yes | done in 1.1.0 |
@@ -44,7 +48,7 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 
 ### BI-28 – L6 Mangrove Marsh with the crab, plus ten-level select and progression
 
-- Status: planned for 1.3.0
+- Status: done in 1.3.0
 - Priority: 1
 - Size: large
 - Clarity: clear
@@ -87,7 +91,7 @@ Release 1.3.0 "Ten islands" plans BI-28 (L6 Mangrove Marsh with the crab, ten-le
 
 Swapped: the cannon volley became the barrel barrage (see docs/process/assumptions.md, row 24, A1); the acceptance criteria below keep their original wording and apply to the barrel barrage.
 
-- Status: planned for 1.3.0
+- Status: done in 1.3.0
 - Priority: 3
 - Size: large
 - Clarity: clear
@@ -106,7 +110,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-30 – L8 Bamboo Hot Springs with the geyser burst event
 
-- Status: planned for 1.3.0
+- Status: done in 1.3.0
 - Priority: 4
 - Size: large
 - Clarity: clear
@@ -126,7 +130,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 ### BI-31 – L9 Crystal Caves with the banana peel item
 
 - Status: planned for 1.3.0
-- Priority: 5
+- Priority: 1
 - Size: large
 - Clarity: clear
 - Novel: no
@@ -136,16 +140,17 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 **Acceptance criteria:**
 
-1. L9 Crystal Caves reads as a crystal cave at first sight: textured dark cave floor with soft edges, glowing crystal clusters and rock walls, the whole level fully visible (no fog of war); no placeholder shapes; new CC0 assets recorded in assets/SOURCES.md and the credits; asset validator passes.
+1. L9 Crystal Caves reads as a crystal cave at first sight: textured dark cave floor with soft edges, glowing crystal clusters and rock walls, the whole level fully visible (no fog of war); no placeholder shapes; new CC0 assets (packs without account allowed) recorded in assets/SOURCES.md and the credits; asset validator passes.
 2. New item 'banana_peel' in data/items.json: it can be grabbed, carried, thrown and dropped; an animal or the castaway running onto it slips (spin animation, squeak/slide sound, short slide of at most 1 s) and the peel is used up; at least one L9 task uses it (e.g. make an animal slip into a zone); headless tests cover slip trigger, slide duration and consumption.
-3. L9 is harder than L8: at least 6 required tasks and at least 5 events (or same counts with shorter intervals), timer within 180–300 s; headless comparison test against L8.
+3. L9 has exactly 6 required tasks and 5 events, none of its event intervals shorter than the shortest L8 event interval, timer within 180–300 s; a headless comparison test asserts L9 is harder than L8 and does not depend on L10 existing.
 4. EN and DE texts for level name, tasks, hints and the slip reaction; i18n check passes.
-5. L9 unlocks after winning L8; the bot wins L9 with 3 stars under worst-case event timing; smoke run and export check load L9; L1–L8 unchanged; run_tests passes.
+5. L9 unlocks after winning L8; the bot wins L9 with 3 stars under worst-case event timing; smoke run, visual check and export check load L9; L1–L8 and BI-33 unchanged; run_tests passes.
+6. If merged after BI-32: shared files (level registry, i18n, bot/smoke lists, SOURCES.md, credits) keep both levels, and this item adds/updates the L9 < L10 comparison test and the L9 -> L10 unlock link.
 
 ### BI-32 – L10 Sky Temple Ruins with the wind gust event – the hardest level
 
 - Status: planned for 1.3.0
-- Priority: 6
+- Priority: 1
 - Size: large
 - Clarity: clear
 - Novel: no
@@ -157,10 +162,82 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 1. L10 Sky Temple Ruins reads as ancient temple ruins at first sight: textured weathered stone tiles and grass with soft edges, columns, stairs and statues on a high plateau; clearly different from Volcano Cliffs and Jungle; no placeholder shapes; new CC0 assets recorded in assets/SOURCES.md and the credits; asset validator passes.
 2. New event type 'wind_gust' in data/events.json: flags and leaves show the coming direction for at least 1 s, then a whoosh sound and swirling leaves push the castaway, loose animals and items in a seeded direction for a few seconds (dash still works against it); deterministic; headless tests cover warning, push direction and strength.
-3. L10 is the hardest level: more required tasks than L9 (at least 7) and at least 5 events with the shortest event intervals of all levels, timer within 180–300 s; a headless test asserts L10 has the highest difficulty of L1–L10 by task count and event density.
-4. Winning L10 shows a campaign-complete reaction on the result screen (e.g. a celebration line in EN and DE) instead of a 'next level' button.
+3. L10 has at least 7 required tasks and at least 5 events with the shortest event intervals of all levels, timer within 180–300 s; a headless test asserts L10 has the highest difficulty of all existing levels by task count and event density, without requiring L9 to exist (the item merged second extends it to L9 < L10).
+4. Winning L10 shows a campaign-complete reaction on the result screen (celebration line in EN and DE) instead of a 'next level' button.
 5. EN and DE texts for level name, tasks, hints, the wind reaction and the campaign-complete line; i18n check passes.
-6. L10 unlocks after winning L9; the bot wins L10 with 3 stars under worst-case event timing; smoke run and export check load L10; the full bot playthrough wins L1–L10 with 3 stars; L1–L9 unchanged; run_tests passes.
+6. L10 unlocks after winning L9 (or is wired to L9 by the item merged second); the bot wins L10 with 3 stars under worst-case event timing; smoke run, visual check and export check load L10; L1–L8 and BI-33 unchanged; run_tests passes.
+7. If merged after BI-31: shared files keep both levels, and this item adds/updates the L9 < L10 comparison test and the L9 -> L10 unlock link; the full bot playthrough wins L1–L10 with 3 stars.
+
+### BI-34 – Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag
+
+- Status: planned for 1.3.0
+- Priority: 2
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As the user I want a finished, documented 1.3.0 build covering all ten islands, so that I can test it and publish it afterwards.
+
+**Acceptance criteria:**
+
+1. Version is 1.3.0 in project.godot and in the game; CHANGELOG has a 1.3.0 section listing BI-28, BI-29, BI-30, BI-31, BI-32 and BI-33 and states that L1–L5 difficulty, timers and layout are unchanged.
+2. docs/process/backlog.md has no item with status open or planned: BI-28, BI-29, BI-30 (merge 2637593), BI-31 and BI-32 read 'done in 1.3.0'; an unfinished item is reported as a gap instead.
+3. docs/process/run-report-1.3.0.md covers BI-24 and BI-28 to BI-33 including the stopped first round, the parallel second round, the bot times for L1–L10 and the remaining open points (human playtest, listening pass, unsigned exe, EventActor warning, BONUS tag spacing).
+4. The full bot playthrough wins L1–L10 with 3 stars under worst-case event timing, the visual check covers all ten levels, and the difficulty test confirms L9 > L8 and L10 highest.
+5. A fresh build/TerralonsFunnyIsle.exe is exported via tools/export.py and passes the export smoke over all ten levels including the exit check; the run report names its absolute path and build time.
+6. A local annotated v1.3.0-rc1 tag is set on main only if every criterion above holds; nothing is pushed or published.
+
+### BI-35 – No 'Cannot convert argument' warning when a launched nut is freed early
+
+- Status: open
+- Priority: 3
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As a player I want the game to run without stray engine warnings, so that logs stay clean and rare timing cases cannot misbehave.
+
+**Acceptance criteria:**
+
+1. event_effects.gd::_launch_nut no longer uses a typed EventActor parameter that can receive a freed object; the timer callback checks is_instance_valid before use.
+2. A headless test frees the nut before the timer fires and asserts no error or warning is logged and the event ends normally.
+3. Event behaviour and timing of all levels unchanged; run_tests and the smoke stages pass.
+
+### BI-36 – BONUS tag spacing in task rows
+
+- Status: open
+- Priority: 4
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want the BONUS tag clearly separated from the task title, so that I can read task rows at a glance in EN and DE.
+
+**Acceptance criteria:**
+
+1. The BONUS tag has a visible gap (at least one space width or 8 px) to the task title in EN and DE rows of the HUD and result screen.
+2. Visual check screenshots of a level with a bonus task show the spacing in both languages; no other HUD layout changes.
+3. i18n check and run_tests pass.
+
+### BI-37 – Forced missing-sprite test build proves the export smoke check fails
+
+- Status: open
+- Priority: 5
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As the user I want proof that the exe smoke check really catches a missing sprite in a built exe, so that I can trust a green release check.
+
+**Acceptance criteria:**
+
+1. A tool option exports a throwaway test build under the testdata folder with one sprite deliberately removed, without touching the repo or build/.
+2. The export smoke run on that build exits non-zero and names the missing resource; the smoke run on the normal build stays green.
+3. The procedure is documented in the repo CLAUDE.md/AGENTS.md; BI-26 criterion 3 is reported as verified.
 
 ### BI-15 – Readable display font with full EN/DE glyphs and one-line HUD task names
 
