@@ -183,7 +183,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-34 – Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag
 
-- Status: open – release preparation of the fix round is done up to the tag: version 1.3.0, fresh exe, QA green; no tag is set because FX-2 (QA-5, BI-36) is not merged and FX-3 (BI-35, BI-37) was not started
+- Status: done in 1.3.0 (tag v1.3.0-rc1 after the FX-2 and FX-3 merges and a full release check)
 - Priority: 2
 - Size: small
 - Clarity: clear
@@ -203,7 +203,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-35 – No 'Cannot convert argument' warning when a launched nut is freed early
 
-- Status: open
+- Status: done in 1.3.0
 - Priority: 3
 - Size: small
 - Clarity: clear
@@ -220,7 +220,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-36 – BONUS tag spacing in task rows
 
-- Status: open
+- Status: done in 1.3.0
 - Priority: 4
 - Size: small
 - Clarity: clear
@@ -237,7 +237,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-37 – Forced missing-sprite test build proves the export smoke check fails
 
-- Status: open
+- Status: done in 1.3.0
 - Priority: 5
 - Size: small
 - Clarity: clear
@@ -536,7 +536,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### QA-5 – Cave shard shower draws about a hundred black rings over L9
 
-- Status: open – fix is committed on branch `fix/FX-2` (283049b, additive blending for the rain drops) but not merged; still reproduced on main
+- Status: done in 1.3.0 (FX-2, rain drops drawn with additive blending; light drops instead of black rings)
 - Priority: 1
 - Size: small
 - Clarity: clear

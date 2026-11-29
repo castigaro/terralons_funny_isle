@@ -16,13 +16,20 @@ Campaign extension: five new islands, a new item, new events and an options and 
 - L10 Sky Temple Ruins with the wind gust event, the hardest level, unlocked by winning L9, and the campaign-complete screen (BI-32).
 - Options and help: reset progress with a confirmation, F11 fullscreen toggle, a Controls screen read from the real input map; the clean exit check found no leak and runs in the smoke stage (BI-33, closes BI-24).
 
+- `python tools/export.py --prove-missing-sprite` exports a throwaway build without one sprite below the testdata folder and proves the exe smoke check fails on it (BI-37).
+
 ### Changed
 
 - Version raised to 1.3.0 in `project.godot` and `export_presets.cfg`.
 
+### Fixed
+
+- The L9 shard shower shows light drops instead of about a hundred black rings (QA-5).
+- The BONUS tag in task rows keeps a fixed gap to the task title (BI-36).
+- A coconut freed before its throw is skipped cleanly; a headless test covers it (BI-35).
+
 ### Known limitations
 
-- Open and not part of this build: QA-5 (black rings in the L9 shard shower; fix on branch `fix/FX-2`, not merged), BI-36 (BONUS tag spacing), BI-35 (nut launch warning) and BI-37 (missing-sprite export proof).
 - No human playtest and no listening pass yet; the exe is unsigned.
 
 ## [1.2.1] – 2026-11-23
