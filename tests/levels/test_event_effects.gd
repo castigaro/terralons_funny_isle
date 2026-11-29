@@ -212,6 +212,26 @@ func test_delayed_throws_skip_actors_freed_by_a_restart() -> void:
 	check(_effects().actor_nodes().is_empty(), "no actor launched after restart")
 
 
+func test_coconut_freed_before_its_throw_is_skipped_and_the_event_ends() -> void:
+	# BI-35: a coconut freed before its delayed throw fires must not reach _launch_nut as a freed EventActor.
+	await open_level(L3)
+	EventBus.event_triggered.emit("coconut_volley")
+	await physics_frames(2)
+	var nuts := _effects().actor_nodes().filter(func(n: Node) -> bool: return String(n.name).begins_with("Coconut"))
+	check_false(nuts.is_empty(), "coconuts spawned and waiting for their throw")
+	for nut in nuts:
+		nut.free()
+	var wait := Balance.get_float("events", "coconut_throw_gap_seconds") * 3.0 \
+			+ Balance.get_float("events", "actor_impact_seconds")
+	await physics_frames(int(ceil(wait * 60.0)) + 10)
+	var left := _effects().actor_nodes().filter(func(n: Node) -> bool: return String(n.name).begins_with("Coconut"))
+	check(left.is_empty(), "no freed coconut was launched")
+	EventBus.event_ended.emit("coconut_volley")
+	await physics_frames(2)
+	check(_effects().actor_nodes().is_empty(), "event ends normally and its actors are gone")
+	check_eq(_effects().pending_effects(), 0, "nothing pending")
+
+
 func test_effects_never_change_done_tasks() -> void:
 	await open_level(L2)
 	var ducks: Array = []
