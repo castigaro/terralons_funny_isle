@@ -1,6 +1,17 @@
-# Backlog – Release 1.3.0
+# Backlog – Release 1.3.1
 
-Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 and QA-5 are open follow-ups; BI-32 and BI-34 remain open (gap, see the run report). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
+## Fix round 1.3.1
+
+Findings of the user's playthrough of the published 1.3.0, fixed directly without a process round. Gameplay, layouts, tasks, timers and difficulty are unchanged.
+
+| ID | Title | Status |
+|---|---|---|
+| QA-6 | Event dust, barrage puffs and wave foam draw black squares (black-backed particle textures without additive blending) | done in 1.3.1 |
+| QA-7 | Goal zones without a recognisable look: 17 zones get a small prop or a fence inside their frame | done in 1.3.1 |
+
+## Release 1.3.0
+
+Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 and QA-5 were fixed in the fix round 1.3.0; all items are done. L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
 
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
@@ -9,12 +20,12 @@ Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), op
 | 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | done in 1.3.0 |
 | 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | done in 1.3.0 |
 | 1 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | done in 1.3.0 (merge afa6b17) |
-| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | open (built on feature/BI-32, not merged: process blocker after 2 rework rounds) |
-| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | open (prepared without tag: BI-32 is not merged) |
-| 1 | QA-5 | Cave shard shower draws about a hundred black rings over L9 | small | clear | no | yes | open |
-| 3 | BI-35 | No 'Cannot convert argument' warning when a launched nut is freed early | small | clear | no | no | open |
-| 4 | BI-36 | BONUS tag spacing in task rows | small | clear | no | yes | open |
-| 5 | BI-37 | Forced missing-sprite test build proves the export smoke check fails | small | clear | no | no | open |
+| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | done in 1.3.0 (FX-1, ad43955) |
+| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | done in 1.3.0 (tag v1.3.0) |
+| 1 | QA-5 | Cave shard shower draws about a hundred black rings over L9 | small | clear | no | yes | done in 1.3.0 |
+| 3 | BI-35 | No 'Cannot convert argument' warning when a launched nut is freed early | small | clear | no | no | done in 1.3.0 |
+| 4 | BI-36 | BONUS tag spacing in task rows | small | clear | no | yes | done in 1.3.0 |
+| 5 | BI-37 | Forced missing-sprite test build proves the export smoke check fails | small | clear | no | no | done in 1.3.0 |
 | 7 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage) |
 | 1 | BI-15 | Readable display font with full EN/DE glyphs and one-line HUD task names | small | clear | no | yes | done in 1.1.0 |
 | 2 | BI-16 | Result screen with one headline and one star animation | small | clear | no | yes | done in 1.1.0 |
@@ -54,8 +65,8 @@ Version stays 1.3.0 by the release goal (no tag exists yet; the last tag is v1.2
 | ID | Title | Findings | Status |
 |---|---|---|---|
 | FX-1 | Commit the staged rework, merge main into feature/BI-32, L9 < L10 test and unlock link, merge | BI-32 | done in 1.3.0 (ad43955) |
-| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | open – branch `fix/FX-2` (283049b) committed, merge failed (test run had not exited), not on main |
-| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | open – not started (depends on FX-2) |
+| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | done in 1.3.0 (ae79552) |
+| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | done in 1.3.0 (1628c04) |
 
 No finding is deferred.
 

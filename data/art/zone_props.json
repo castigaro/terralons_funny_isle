@@ -1,0 +1,36 @@
+{
+	"notes": "Goal zone props (QA-7): level id -> zone id -> a texture drawn in the middle of the zone frame, or \"fence\" for a square fence inside it. Pure decoration, read by scripts/levels/zone_marker.gd.",
+	"levels": {
+		"l1_beach_camp": {
+			"cage": "res://assets/graphics/shipwreck-derived/crate.png"
+		},
+		"l3_jungle": {
+			"goat_pen": "fence",
+			"perch": "res://assets/graphics/zone-props-derived/nest.png"
+		},
+		"l6_mangrove_marsh": {
+			"boardwalk": "fence"
+		},
+		"l7_shipwreck_cove": {
+			"galley": "res://assets/graphics/items/PNG/Colored/genericItem_color_114.png",
+			"hen_crate": "res://assets/graphics/shipwreck-derived/crate.png",
+			"lifeboat": "res://assets/graphics/zone-props-derived/dinghy.png"
+		},
+		"l8_bamboo_hot_springs": {
+			"bamboo_pen": "fence",
+			"bath_house": "res://assets/graphics/smoke/PNG/White puff/whitePuff05.png",
+			"cool_grotto": "res://assets/graphics/zone-props-derived/snowflake.png"
+		},
+		"l9_crystal_caves": {
+			"mine_cart": "res://assets/graphics/zone-props-derived/mine_cart.png",
+			"frost_hollow": "res://assets/graphics/zone-props-derived/snowflake.png"
+		},
+		"l10_sky_temple_ruins": {
+			"old_kitchen": "res://assets/graphics/items/PNG/Colored/genericItem_color_114.png",
+			"bell_shrine": "res://assets/graphics/items/PNG/Colored/genericItem_color_152.png",
+			"bell_tower": "res://assets/graphics/zone-props-derived/nest.png",
+			"column_hall": "fence",
+			"sky_well": "res://assets/graphics/zone-props-derived/snowflake.png"
+		}
+	}
+}
