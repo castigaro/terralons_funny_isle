@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] – 2026-11-29
+
+Fix round for two findings of the 1.3.0 playthrough. Gameplay, layouts, tasks, timers and difficulty are unchanged.
+
+### Fixed
+
+- Event effects no longer draw black squares: the goat stampede dust, the barrel barrage and impact puffs and the wave foam blend additively like the rain; a headless test checks every level and event for black-backed textures without additive blending (QA-6).
+- Goal zones are recognisable: 17 zones that were only an empty frame get a small prop inside it – a fence for goat pens, a nest for parrots, a snowflake for penguins, a cooking pot for the pig's kitchen and galley, crates for hens, a bell, a dinghy, a steam puff and a mine cart (QA-7).
+
+### Changed
+
+- Version raised to 1.3.1 in `project.godot` and `export_presets.cfg`.
+
 ## [1.3.0] – 2026-11-28
 
 Campaign extension: five new islands, a new item, new events and an options and help round. All ten islands are playable. L1–L5 difficulty, timers and layout are unchanged.

@@ -13,7 +13,9 @@ const FEEDBACK_PATH := "res://data/feedback.json"
 const MUD_MATERIAL := "mud"
 const SPLAT_FRAMES := "res://assets/graphics/splats/PNG/Default (256px)/splat%02d.png"
 const SPLAT_FRAME_COUNT := 8  # balance-exempt: frames of the splat set in the asset pack
-const RAIN_TEXTURE := "res://assets/graphics/particles/PNG/circle_01.png"
+## Folder of the particle pack, whose textures are white on an opaque black background and always draw additive.
+const PARTICLE_PACK_DIR := "res://assets/graphics/particles/"
+const RAIN_TEXTURE :="res://assets/graphics/particles/PNG/circle_01.png"
 const DUST_TEXTURE := "res://assets/graphics/particles/PNG/dirt_01.png"
 const FOAM_TEXTURE := "res://assets/graphics/particles/PNG/circle_02.png"
 const COCONUT_KIND := "coconut"
@@ -1331,6 +1333,8 @@ func _particles(node_name: String, texture_path: String, full_key: String, reduc
 	var p := CPUParticles2D.new()
 	p.name = node_name
 	p.texture = load(texture_path)
+	if texture_path.begins_with(PARTICLE_PACK_DIR):
+		p.material = _additive_material()
 	var reduced := FxSettings.read_reduce(_settings_path())
 	p.amount = maxi(1, int(_cfg.get(reduced_key if reduced else full_key, 1)))
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
