@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [1.3.0] – 2026-11-28
 
-Campaign extension, not complete: four new islands, a new item, new events and an options and help round. L10 Sky Temple Ruins (BI-32) was built but is not merged, so this release has nine playable islands and level 10 stays a locked entry on the level select. L1–L5 difficulty, timers and layout are unchanged.
+Campaign extension: five new islands, a new item, new events and an options and help round. All ten islands are playable. L1–L5 difficulty, timers and layout are unchanged.
 
 ### Added
 
@@ -13,6 +13,7 @@ Campaign extension, not complete: four new islands, a new item, new events and a
 - L7 Shipwreck Cove with the barrel barrage event: ring warnings, then barrels that knock loads out of careless hands (BI-29).
 - L8 Bamboo Hot Springs with the geyser burst event: ring warnings, then vents that launch whatever stands on them (BI-30).
 - L9 Crystal Caves with glowing crystals, six required tasks, five events and the banana peel item: grab, carry, throw it, and animals or the castaway slip on it (BI-31).
+- L10 Sky Temple Ruins with the wind gust event, the hardest level, unlocked by winning L9, and the campaign-complete screen (BI-32).
 - Options and help: reset progress with a confirmation, F11 fullscreen toggle, a Controls screen read from the real input map; the clean exit check found no leak and runs in the smoke stage (BI-33, closes BI-24).
 
 ### Changed
@@ -21,7 +22,7 @@ Campaign extension, not complete: four new islands, a new item, new events and a
 
 ### Known limitations
 
-- L10 Sky Temple Ruins with the wind gust event and the campaign-complete screen (BI-32) is not part of this release.
+- Open and not part of this build: QA-5 (black rings in the L9 shard shower; fix on branch `fix/FX-2`, not merged), BI-36 (BONUS tag spacing), BI-35 (nut launch warning) and BI-37 (missing-sprite export proof).
 - No human playtest and no listening pass yet; the exe is unsigned.
 
 ## [1.2.1] – 2026-11-23

@@ -2,51 +2,47 @@
 
 ## Wishes of this round
 
-Finish release 1.3.0 after the stopped first round (BI-33, BI-28, BI-29, BI-30 merged): build BI-31 (L9 Crystal Caves with the banana peel) and BI-32 (L10 Sky Temple Ruins with the wind gust, hardest level) in parallel, then prepare 1.3.0 for BI-28 to BI-33. L1–L8 and BI-33 unchanged, no publishing, round ends with a local `v1.3.0-rc1` tag.
+First round (stopped): BI-33, BI-28, BI-29, BI-30 merged. Second round: BI-31 merged, BI-32 not accepted. Fix round 1.3.0 (this update): finish 1.3.0 with an empty backlog – merge BI-32 (L10), fix QA-5 (L9 shard shower rings), BI-36 (BONUS tag spacing), BI-35 (nut launch warning) and BI-37 (missing-sprite export proof), then release check over all ten levels and the local tag `v1.3.0-rc1`.
 
 ## Release goal
 
-Not reached. BI-31 is merged (afa6b17); BI-32 is not. No `v1.3.0-rc1` tag is set and `readyForRelease` is false. The release is prepared as far as it can be: version 1.3.0 in `project.godot` and `export_presets.cfg`, CHANGELOG and README for nine playable islands, a fresh exe. Level 10 stays a locked 'coming soon' entry in this build, and the campaign-complete screen does not exist yet.
+Not reached. Only FX-1 (BI-32) is merged; FX-2 (QA-5, BI-36) failed at the merge step and FX-3 (BI-35, BI-37) was not started because it depends on FX-2. The backlog still has open items, so no `v1.3.0-rc1` tag is set and `readyForRelease` is false. All ten levels are playable on main and the fresh exe was verified.
 
 ## Items
 
-| ID | Title | Path through the process | Status |
-|---|---|---|---|
-| BI-24 | Clean exit without leaked-instance warnings | closed inside BI-33 (first round): not reproduced in 15 runs | done in 1.3.0 |
-| BI-33 | Options and help | first round, merged | done in 1.3.0 |
-| BI-28 | L6 Mangrove Marsh, ten-level select | first round, merged | done in 1.3.0 |
-| BI-29 | L7 Shipwreck Cove, barrel barrage | first round, merged | done in 1.3.0 |
-| BI-30 | L8 Bamboo Hot Springs, geyser burst | first round, merged (2637593) | done in 1.3.0 |
-| BI-31 | L9 Crystal Caves, banana peel | UX guidelines, build, review (blocking: bot lost L9 in the windowed flow because the slip throw deadlocked), one rework (bot turn above the input deadzone, blocked throws re-plan), merged | done in 1.3.0 (afa6b17) |
-| BI-32 | L10 Sky Temple Ruins, wind gust | UX guidelines, build, review R0 (playtest never loaded L10), rework 1 (unlock built-ahead levels in playtest, failing start is an error), review R1 (three doc and comment changes staged but not committed), rework 2 not carried out, review R2 (same blocker) | not accepted after 2 rework rounds, not merged |
-| BI-34 | Release preparation | this report | open, prepared without tag |
+| ID | Title | Findings | Status | Rework rounds |
+|---|---|---|---|---|
+| FX-1 | Merge BI-32 (L10 Sky Temple Ruins) with L9 into main | BI-32 | merged (ad43955) | 0 |
+| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | not merged: committed on `fix/FX-2` (283049b, rain drops drawn with additive blending, tests `test_rain_drops.gd` and `test_tag_gap.gd`), merge step ended before its test run exited | 0 |
+| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | not started (dependency FX-2 not merged) | 0 |
+| BI-34 | Release preparation | – | open, prepared without tag | – |
 
-## Rework rounds
+Earlier rounds: BI-24, BI-33, BI-28, BI-29, BI-30, BI-31 done in 1.3.0 (see below); BI-31 had 1 rework round, BI-32 2 rework rounds in the second round before FX-1 finished it.
 
-- BI-31: 1 round. The review found the windowed bot stuck for 180 s on one spot holding a peel; fixed in 9108e79, afterwards all three plain seeds, hold and inject runs win with 3 stars.
-- BI-32: 2 rework rounds, ended not accepted. Round 1 fixed the real gaps (playtest unlock and exit code, sharper wind arrow). Both later reviews found the same process defect, not a code defect: the staged changes (doc-comment reorder in `scripts/flow/flow_rules.gd`, a comment on `Item.wind_push`, release notes in `docs/playtest.md`) were never committed, and the second rework coder stopped mid-step. The committed code on `feature/BI-32` (febb4b0) passed run_tests, export smoke and the visual check in both reviews.
+## Deferred findings
+
+None deferred by decision. Open because unfinished: QA-5 and BI-36 (fix on `fix/FX-2`, needs a merge after a complete test run), BI-35 and BI-37 (not started).
+
+## Release QA (main at ad43955 plus this release commit)
+
+- Version: 1.3.0 in `project.godot` and `export_presets.cfg` (1.3.0.0).
+- `python tools/run_tests.py`: syntax 64, import 1, gdscript 180, bot 1, python 367, smoke 16 (exit check 15 runs, 0 failed), validators 9, hygiene 2 – all pass.
+- Export: `python tools/export.py` built `D:/projects2/fdp-runs/terralons_funny_isle/build/TerralonsFunnyIsle.exe` (version 1.3.0, 137.4 MB, built 2026-11-29 01:00 local time) and its smoke run reported `SMOKE OK` (content check clean, no unknown kind or missing resource).
+- Visual check: `python tools/playtest.py --out <testdata>/release/pt2` (EN, 1920x1080, 119 screenshots) exited 0, FINISH DONE. Bot results, all 3 stars: L1 14.5 s, L2 35.9 s, L3 38.4 s, L4 62.3 s, L5 65.9 s, L6 65.9 s, L7 82.8 s, L8 106.6 s, L9 129.5 s (43 % of 300 s), L10 71.6 s with the campaign-complete screen; L1 loss and credits reached. All ten levels covered.
+- Screenshots show: title, ten-slot level select without clipping, readable task rows in L9 and L10, distinct themes, L10 campaign-complete result panel with three stars and the Credits button. One real problem, already in the backlog as QA-5: `96_l9_crystal_caves_t049_en.png` still shows about a hundred black rings over L9 (the fix is only on the unmerged branch). No new QA item. DE and 1280x720 were not run in this check.
 
 ## Open points
 
-- BI-32 is the gap: commit the saved patch (`terralons_funny_isle.testdata/release/BI-32-staged-rework.patch`) on `feature/BI-32`, merge main into it, add the L9 < L10 comparison test and the L9 -> L10 unlock link, rerun run_tests and the playtest, merge, then set `v1.3.0-rc1`. The release preparation removed the BI-32 worktree as instructed; the branch and its commits remain.
-- QA-5 (new, open): the L9 shard shower shows about a hundred black rings over the screen.
-- Human playtest, listening pass, unsigned exe, EventActor warning (BI-35), BONUS tag spacing (BI-36), export-check negative test (BI-37) stay open.
-- Observation: L9 result screen shows 'Next level' greyed out because L10 does not exist yet; this resolves with BI-32. The loss screen of L1 focuses 'Next level' by default; not changed by this release.
-- Observation: the plain bot times show the curve flattening at the end (L9 126 s, 42 % of the timer, L8 103 s); a human needs two to three times as long. L10 (BI-32 branch) was won by the bot in about 70 s, faster than L8, so it is hardest by task count and event density only.
+- Merge `fix/FX-2` after a complete run_tests and a visual check of the L9 shower and the BONUS tag in EN and DE at 1920x1080 and 1280x720, then do FX-3, then set `v1.3.0-rc1`.
+- Human playtest, listening pass and exe signing stay out of scope.
+- Observation: L10 is hardest by task count and event density, but the plain bot needs 71.6 s, less than L8 and L9.
 
 ## Process observations
 
-- Parallel items sharing registry, i18n and bot lists went well: BI-31 merged without conflict because BI-32 never reached main.
-- The rework loop has no check that the coder's work is committed before the review starts; two reviews in a row saw the same uncommitted index. A commit-before-review gate would have saved a round.
-- Bot-only completion tests did not catch the L9 windowed deadlock; the windowed playtest did. The visual check earned its place.
+- Merge steps ended while a long `run_tests` run was still active (FX-2, and earlier retries for FX-1): the merge gate needs a longer wait or a run started earlier.
+- A commit-before-review gate was added for this round; the BI-32 uncommitted-rework defect did not recur.
 
-## Release QA
-
-- Version: 1.3.0 in `project.godot`, `export_presets.cfg` (1.3.0.0) and `tests/core/test_export_tool.py`.
-- `python tools/run_tests.py` on main: syntax 62, import 1, gdscript 173, bot 1, python 355, smoke 16 (exit check 15 runs, 0 failed), validators 9 all pass. The hygiene stage reported only this round's own uncommitted CHANGELOG and README edits, made before the run; nothing else changed.
-- Export: `python tools/export.py` built `D:/projects2/fdp-runs/terralons_funny_isle/build/TerralonsFunnyIsle.exe`, version 1.3.0, 137.3 MB, built 2026-11-28 16:39 local time, and its smoke run reported `SMOKE OK` (content check over all sprites and the nine built levels clean, no unknown kind or missing resource).
-- Visual check: `python tools/playtest.py --out <testdata>/release/pt` (EN, 1920x1080, 106 screenshots) exited 0 with FINISH DONE. Bot times and results, all with 3 stars: L1 14.4 s, L2 35.5 s, L3 38.1 s, L4 62.3 s, L5 63.7 s, L6 64.1 s, L7 80.9 s, L8 103.1 s, L9 126.3 s (42 % of 300 s); the L1 loss and the credits were reached. L10 is not playable (not merged), so the check covers nine levels, not ten.
-- What the screenshots show: title and the ten-slot level select (L10 'coming soon', no clipping), settings, intro cards and HUDs of L1–L9 with readable task rows and no clipped text, the textures and themes of every level distinct (sand, farm, jungle, lagoon, basalt, mangrove, shipwreck planks, stone and bamboo, crystal cave), the L9 result and the credits including the new derived art lines. No placeholder shapes seen. One real problem: QA-5 (black rings in `95_l9_crystal_caves_t049_en.png`). In the L9 intro the card overlaps the task panel behind it, which is the usual dimmed backdrop and reads fine.
+## Earlier detail
 
 ## BI-24 – Clean exit without leaked-instance warnings (closed in BI-33)
 

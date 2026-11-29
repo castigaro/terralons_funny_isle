@@ -53,9 +53,9 @@ Version stays 1.3.0 by the release goal (no tag exists yet; the last tag is v1.2
 
 | ID | Title | Findings | Status |
 |---|---|---|---|
-| FX-1 | Commit the staged rework, merge main into feature/BI-32, L9 < L10 test and unlock link, merge | BI-32 | planned |
-| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | planned |
-| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | planned |
+| FX-1 | Commit the staged rework, merge main into feature/BI-32, L9 < L10 test and unlock link, merge | BI-32 | done in 1.3.0 (ad43955) |
+| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | open – branch `fix/FX-2` (283049b) committed, merge failed (test run had not exited), not on main |
+| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | open – not started (depends on FX-2) |
 
 No finding is deferred.
 
@@ -162,7 +162,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-32 – L10 Sky Temple Ruins with the wind gust event – the hardest level
 
-- Status: open – gap of release 1.3.0. The code on `feature/BI-32` (HEAD febb4b0) passed run_tests, export smoke and the visual check (L10 won with 3 stars, campaign-complete screen), but the branch is not merged: after two rework rounds the last three comment and doc changes (flow_rules.gd, item.gd, docs/playtest.md) were never committed. They are saved as a patch in `<repo>.testdata/release/BI-32-staged-rework.patch`. To finish: commit that patch on the branch, merge main into it (L9 is on main now), add the L9 < L10 comparison and the L9 -> L10 unlock link (criteria 6 and 7), run run_tests and the full playtest.
+- Status: done in 1.3.0 (merged into main with L9 in ad43955 by fix round FX-1; staged rework committed, L9 -> L10 unlock link and L9 < L10 comparison test present; bot wins L10 with 3 stars in 71.6 s)
 - Priority: 1
 - Size: large
 - Clarity: clear
@@ -183,7 +183,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### BI-34 – Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag
 
-- Status: open – version 1.3.0, CHANGELOG, README, run report and a fresh exe are done, but no tag is set because BI-32 is not merged (criteria 2, 4 and 6 fail)
+- Status: open – release preparation of the fix round is done up to the tag: version 1.3.0, fresh exe, QA green; no tag is set because FX-2 (QA-5, BI-36) is not merged and FX-3 (BI-35, BI-37) was not started
 - Priority: 2
 - Size: small
 - Clarity: clear
@@ -536,7 +536,7 @@ Swapped: the cannon volley became the barrel barrage (see docs/process/assumptio
 
 ### QA-5 – Cave shard shower draws about a hundred black rings over L9
 
-- Status: open
+- Status: open – fix is committed on branch `fix/FX-2` (283049b, additive blending for the rain drops) but not merged; still reproduced on main
 - Priority: 1
 - Size: small
 - Clarity: clear
