@@ -14,4 +14,10 @@ Two findings of the user's playthrough of the published 1.3.0, fixed directly in
 
 ## Release QA
 
-See the final section, filled after the checks.
+- `python tools/run_tests.py` on 8f8cce6: syntax 64, import 1, gdscript 184, bot 1 (all ten levels won with 3 stars), python 371, smoke 16, validators 9, hygiene 2 – ALL TESTS PASSED.
+- Zone captures (`tools/capture_level.py --focus`) of all 17 zones show the props inside their frames; mid-event captures of the L9 and L10 stampedes, the L7 barrage and the L4 wave show light dust and no black squares.
+- Export: `python tools/export.py` built `build/TerralonsFunnyIsle.exe` (1.3.1, 137.4 MB), `SMOKE OK`.
+
+## Open points
+
+- The windowed bot playtest (`tools/playtest.py`) was not repeated; the headless bot stage covers solvability, and gameplay is unchanged.
