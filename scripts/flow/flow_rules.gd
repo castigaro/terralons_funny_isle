@@ -2,7 +2,7 @@ class_name FlowRules
 extends RefCounted
 ## Pure decisions of the game flow: screens, where Next and Back lead, input guards and time formatting.
 
-enum Screen { NONE, TITLE, LEVEL_SELECT, SETTINGS, CREDITS, INTRO, PLAYING, PAUSE, RESULT }
+enum Screen { NONE, TITLE, LEVEL_SELECT, SETTINGS, CREDITS, INTRO, PLAYING, PAUSE, RESULT, CONTROLS }
 
 const TARGET_LEVEL := "level"
 const TARGET_CREDITS := "credits"
@@ -10,6 +10,11 @@ const TARGET_RETRY := "retry"
 const SECONDS_PER_MINUTE := 60  # balance-exempt: unit conversion
 ## Share of a star pop spent growing to its peak scale (the rest settles back to 1).
 const STAR_RISE_SHARE := 0.6  # balance-exempt: animation curve shape
+
+
+## True for a win whose next stop is the credits: the last campaign level is done (BI-32 campaign-complete screen).
+static func is_campaign_complete(next: Dictionary, won: bool) -> bool:
+	return won and String(next.get("target", "")) == TARGET_CREDITS
 
 
 ## Where Next leads after a result: {target: level|credits|retry, level_id}. A win of the last level leads to the
@@ -28,7 +33,7 @@ static func back_target(screen: int, came_from: int) -> int:
 	match screen:
 		Screen.LEVEL_SELECT, Screen.CREDITS:
 			return came_from if came_from != Screen.NONE else Screen.TITLE
-		Screen.SETTINGS:
+		Screen.SETTINGS, Screen.CONTROLS:
 			return Screen.PAUSE if came_from == Screen.PAUSE else Screen.TITLE
 		Screen.PAUSE:
 			return Screen.PLAYING

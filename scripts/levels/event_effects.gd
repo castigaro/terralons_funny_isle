@@ -29,7 +29,26 @@ const EFFECT_HANDLERS := {
 	"panic_animals": "_effect_panic_animals",
 	"relocate_entities": "_effect_relocate_entities",
 	"slippery_ground": "_effect_slippery_ground",
+	"drop_held_radius": "_effect_drop_held_radius",
+	"knockback_radius": "_effect_knockback_radius",
+	"launch_radius": "_effect_launch_radius",
+	"wind_push": "_effect_wind_push",
 }
+## Effects that need an impact point: they run once per impact of a multi-impact event (barrel barrage, geyser
+## burst), never in the one-shot effect pass after impact_seconds.
+const POINT_EFFECTS := ["drop_held_radius", "knockback_radius", "launch_radius"]
+## Multi-impact event type -> prefix of its balance keys (<prefix>_radius_px, <prefix>_warning_seconds, ...).
+const IMPACT_PREFIX := {"barrel_barrage": "barrage", "geyser_burst": "geyser"}
+const GEYSER_TYPE := "geyser_burst"
+const WIND_TYPE := "wind_gust"
+const LEAF_TEXTURE := "res://assets/graphics/temple-derived/leaf.png"
+const WIND_ARROW := "res://assets/graphics/temple-derived/wind_arrow.png"
+const WIND_WARNING_KEY := "hud.cue.wind.warning"
+const WIND_GUST_KEY := "hud.cue.wind.gust"
+const WIND_DIR_KEY := "hud.wind.dir.%s"
+const STEAM_TEXTURE := "res://assets/graphics/smoke/PNG/White puff/whitePuff05.png"
+const BARREL_TEXTURE := "res://assets/graphics/shipwreck-derived/barrel.png"
+const MIN_SECONDS := 0.001  # balance-exempt: guard against a zero duration in a division
 ## Event type -> presentation method (actor animation and overlays); types without one only show the feedback.
 const PRESENTATIONS := {
 	"parrot_steal_hat": "_present_flyover",
@@ -38,6 +57,9 @@ const PRESENTATIONS := {
 	"rain_panic": "_present_rain",
 	"goat_stampede": "_present_stampede",
 	"wave_wash": "_present_wave",
+	"barrel_barrage": "_present_barrage",
+	"geyser_burst": "_present_geyser",
+	"wind_gust": "_present_wind",
 }
 ## Event type -> animal kind whose sprite plays the event actor.
 const ACTOR_KINDS := {
@@ -63,6 +85,16 @@ var _relocations := {}
 var _cells: Array = []
 var _cells_ready := false
 var _warned := {}
+## Queued impacts of multi-impact events: {event_id, type, index, point, spawn_left, impact_left, warning, spawned,
+## ring, bubbles}.
+var _impacts: Array = []
+var _barrage_points := {}
+## Entities in a geyser flight: {event_id, uid, entity, proxy, left, pos, process_mode, grabbable}.
+var _landings: Array = []
+## Index of the impact whose point effects run right now (seeds the geyser landing spots).
+var _point_index := 0
+## Running wind gusts: {event_id, plan, t, phase, index, leaves, swirl}.
+var _winds: Array = []
 
 
 func _ready() -> void:
@@ -83,6 +115,12 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _impacts.is_empty():
+		_step_impacts(delta)
+	if not _landings.is_empty():
+		_step_landings(delta)
+	if not _winds.is_empty():
+		_step_wind(delta)
 	if _pending.is_empty():
 		return
 	var due: Array = []
@@ -122,6 +160,8 @@ func _on_event_triggered(event_id: String) -> void:
 
 ## Seconds from the trigger to the effects of an event entry.
 func impact_seconds(entry: Dictionary) -> float:
+	if String(entry.get("type", "")) == WIND_TYPE:
+		return float(_cfg.get("wind_warning_seconds", 0.0))
 	var keys: Array = IMPACT_KEYS.get(String(entry.get("type", "")), [])
 	if keys.is_empty():
 		return float(_cfg.get("actor_impact_seconds", 0.0))
@@ -141,6 +181,10 @@ func _on_level_restarted(_level_id: String) -> void:
 func stop_event(event_id: String) -> void:
 	_active.erase(event_id)
 	_pending = _pending.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
+	_impacts = _impacts.filter(func(e: Dictionary) -> bool: return e["event_id"] != event_id)
+	_barrage_points.erase(event_id)
+	_flush_landings(event_id)
+	_stop_wind(event_id)
 	for node in _nodes.get(event_id, []):
 		if is_instance_valid(node):
 			node.queue_free()
@@ -154,12 +198,18 @@ func stop_all() -> void:
 		stop_event(String(event_id))
 	_active.clear()
 	_pending.clear()
+	_impacts.clear()
+	_barrage_points.clear()
+	_flush_landings("")
+	_stop_wind("")
 
 
 func _apply_effects(entry: Dictionary) -> void:
 	_relocations.clear()
 	var spec: Dictionary = _event_types().get(String(entry["type"]), {})
 	for effect in spec.get("effects", []):
+		if POINT_EFFECTS.has(String(effect)):
+			continue
 		var handler := String(EFFECT_HANDLERS.get(String(effect), ""))
 		if handler == "":
 			if not _warned.has(effect):
@@ -335,6 +385,67 @@ func _effect_slippery_ground(entry: Dictionary) -> void:
 		_level.set_surface_override(String(entry["id"]), area, Grabbable.SURFACE_MUD)
 
 
+## Point effects of one impact at point; relocations of an event's impacts accumulate from its first impact on.
+func _apply_point_effects(entry: Dictionary, point: Vector2, index: int) -> void:
+	if index == 0:
+		_relocations.clear()
+	_point_index = index
+	var spec: Dictionary = _event_types().get(String(entry["type"]), {})
+	for effect in spec.get("effects", []):
+		if POINT_EFFECTS.has(String(effect)):
+			call(String(EFFECT_HANDLERS[String(effect)]), entry, point)
+
+
+## Balance value <prefix>_<suffix> of a multi-impact event type (barrage keys for unknown types).
+func _ecfg(event_type: String, suffix: String, fallback: float = 0.0) -> float:
+	return float(_cfg.get("%s_%s" % [String(IMPACT_PREFIX.get(event_type, "barrage")), suffix], fallback))
+
+
+func _effect_drop_held_radius(entry: Dictionary, point: Vector2) -> void:
+	var castaway := _level.castaway() if _level != null else null
+	if castaway == null or not castaway.has_method("knock"):
+		return
+	var event_type := String(entry.get("type", ""))
+	if castaway.global_position.distance_to(point) <= _ecfg(event_type, "radius_px"):
+		castaway.call("knock", _ecfg(event_type, "hop_seconds"))
+
+
+func _effect_knockback_radius(entry: Dictionary, point: Vector2) -> void:
+	var reg := _registry()
+	if reg == null:
+		return
+	var radius := _ecfg(String(entry.get("type", "")), "radius_px")
+	var targets: Array = []
+	for e in reg.entities():
+		if (e as Node2D).global_position.distance_to(point) <= radius and _movable(e):
+			targets.append(e)
+	targets.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get("uid")) < String(b.get("uid")))
+	for e in targets:
+		var offset: Vector2 = (e as Node2D).global_position - point
+		var dir := offset.normalized() if offset != Vector2.ZERO else Vector2.DOWN
+		var want := point + dir * (offset.length() + float(_cfg.get("barrage_knock_px", 0.0)))
+		var pos := knock_point(want, point, radius)
+		e.call("relocate_to", pos)
+		_relocations[String(e.get("uid"))] = pos
+		EventBus.fx_anchor.emit(String(e.get("kind")), pos)
+
+
+## The free cell centre (reachable land outside every pen) nearest to want that lies farther than radius from point;
+## want itself when there is none.
+func knock_point(want: Vector2, point: Vector2, radius: float) -> Vector2:
+	var best := want
+	var best_d := INF
+	for cell in free_cells():
+		var c := _level.cell_center(cell)
+		if c.distance_to(point) <= radius:
+			continue
+		var d := c.distance_to(want)
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
 ## The zone named by the zone or lane param, or null.
 func _area_param(params: Dictionary) -> Zone:
 	var zone_id := String(params.get("zone", params.get("lane", "")))
@@ -435,7 +546,7 @@ func _present_trail(entry: Dictionary) -> void:
 	piglet.fly_path([left, right, left], maxf(float(_cfg.get("actor_fly_seconds", 1.0)), duration), 0.0, false)
 
 
-## Rain: a light blue tint and falling drops over the screen (fewer drops with reduced effects).
+## Rain: a light blue tint and falling drops over the screen, blended additively (fewer drops with reduced effects).
 func _present_rain(entry: Dictionary) -> void:
 	var event_id := String(entry["id"])
 	var layer := CanvasLayer.new()
@@ -479,6 +590,7 @@ func _present_rain(entry: Dictionary) -> void:
 	drops.scale_amount_min = float(_cfg.get("rain_drop_scale", 1.0))
 	drops.scale_amount_max = drops.scale_amount_min
 	drops.color = ArtPalette.color("water")
+	drops.material = _additive_material()
 	drops.preprocess = drops.lifetime
 	layer.add_child(drops)
 	drops.emitting = true
@@ -550,6 +662,662 @@ func _launch_goat(goat_id: int, from: Vector2, to: Vector2) -> void:
 	goat.fly_path([from, to], float(_cfg.get("stampede_run_seconds", 1.0)), 0.0)
 
 
+## Barrel barrage: barrels roll off the wreck (the event anchor) one after another; a ring grows on the ground where
+## each one will land and the barrel lands on it barrage_warning_seconds later. Impacts run on the physics clock.
+func _present_barrage(entry: Dictionary) -> void:
+	var event_id := String(entry["id"])
+	var points := barrage_points_for(entry)
+	_barrage_points[event_id] = points
+	var gap := float(_cfg.get("barrage_gap_seconds", 0.0))
+	var warning := float(_cfg.get("barrage_warning_seconds", 0.0))
+	for i in points.size():
+		_impacts.append({"event_id": event_id, "type": String(entry["type"]), "index": i, "point": points[i],
+				"spawn_left": gap * i, "impact_left": gap * i + warning, "warning": warning, "spawned": false,
+				"ring": null, "bubbles": null})
+	_step_impacts(0.0)
+
+
+## Seeded landing points of a barrage entry: centres of free cells inside the zone param, drawn without replacement
+## and at least barrage_min_spacing_px apart while the candidates allow it; the count is the barrels param or
+## barrage_barrel_count.
+func barrage_points_for(entry: Dictionary) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var count := maxi(1, int(params.get("barrels", _cfg.get("barrage_barrel_count", 1))))
+	return _seeded_zone_points(entry, count, float(_cfg.get("barrage_min_spacing_px", 0.0)))
+
+
+## Seeded free cell centres inside the zone param of entry, drawn without replacement and at least spacing apart
+## while the candidates allow it ([] with a warning when the zone has no free cell).
+func _seeded_zone_points(entry: Dictionary, count: int, spacing: float) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var area := _level.zone(String(params.get("zone", ""))) if _level != null else null
+	var pool: Array = []
+	if area != null:
+		for cell in free_cells():
+			var c := _level.cell_center(cell)
+			if area.contains_point(c):
+				pool.append(c)
+	if pool.is_empty():
+		push_warning("EventEffects: %s %s has no landing cells" % [entry.get("type", ""), entry.get("id", "")])
+		return []
+	var rng := _rng(entry)
+	var chosen: Array = []
+	var rejected: Array = []
+	while chosen.size() < count and not pool.is_empty():
+		var c: Vector2 = pool[rng.randi_range(0, pool.size() - 1)]
+		pool.erase(c)
+		if chosen.any(func(p: Vector2) -> bool: return p.distance_to(c) < spacing):
+			rejected.append(c)
+		else:
+			chosen.append(c)
+	while chosen.size() < count and not rejected.is_empty():
+		chosen.append(rejected.pop_front())
+	return chosen
+
+
+func _step_impacts(delta: float) -> void:
+	var due: Array = []
+	for imp in _impacts:
+		var geyser := String(imp.get("type", "")) == GEYSER_TYPE
+		var warning := maxf(float(imp.get("warning", _cfg.get("barrage_warning_seconds", 1.0))), MIN_SECONDS)
+		imp["spawn_left"] = float(imp["spawn_left"]) - delta
+		imp["impact_left"] = float(imp["impact_left"]) - delta
+		if not imp["spawned"] and float(imp["spawn_left"]) <= 0.0:
+			imp["spawned"] = true
+			if geyser:
+				_spawn_vent_telegraph(imp)
+			else:
+				_spawn_barrel(imp)
+		if imp["spawned"]:
+			_update_ring(imp, warning)
+		if float(imp["impact_left"]) <= 0.0:
+			due.append(imp)
+	for imp in due:
+		_impacts.erase(imp)
+		if String(imp.get("type", "")) == GEYSER_TYPE:
+			_erupt(imp)
+		else:
+			_impact(imp)
+
+
+func _spawn_barrel(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var index := int(imp["index"])
+	var point: Vector2 = imp["point"]
+	var radius := float(_cfg.get("barrage_radius_px", 0.0))
+	var shadow := ArtPalette.color("shadow")
+	shadow.a = 0.5
+	var band := ArtPalette.color("ui_warning")
+	var rim := ArtPalette.outline_color()
+	var gradient := Gradient.new()
+	# A dark rim outside the warning band keeps the ring readable on light sand (contrast above 3:1).
+	gradient.offsets = PackedFloat32Array([0.0, 0.58, 0.72, 0.82, 0.86, 0.95, 1.0])  # balance-exempt: ring gradient stops
+	gradient.colors = PackedColorArray([Color(shadow, 0.0), shadow, band, band, rim, rim, Color(rim, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = maxi(2, int(radius * 2.0))
+	tex.height = tex.width
+	var ring := Sprite2D.new()
+	ring.name = "Ring%d_%s" % [index, event_id]
+	ring.texture = tex
+	ring.z_index = -1
+	add_child(ring)
+	ring.global_position = point
+	_track(event_id, ring)
+	imp["ring"] = ring
+	var barrel := EventActor.make(BARREL_TEXTURE, float(_cfg.get("barrage_barrel_scale", 1.0)))
+	barrel.name = "Barrel%d_%s" % [index, event_id]
+	add_child(barrel)
+	_track(event_id, barrel)
+	var start := _anchor_pos(event_id)
+	barrel.global_position = start
+	barrel.reset_physics_interpolation()
+	barrel.fly_path([start, point], maxf(float(imp["impact_left"]), 0.0), float(_cfg.get("barrage_arc_height", 0.0)))
+
+
+## Grows the ring from barrage_ring_start_share to the full radius over the warning and fades it in; it pulses in
+## the last barrage_ring_pulse_seconds unless effects are reduced.
+func _update_ring(imp: Dictionary, warning: float) -> void:
+	var ring := imp["ring"] as Sprite2D
+	if ring == null or not is_instance_valid(ring):
+		return
+	var event_type := String(imp.get("type", ""))
+	var share := clampf(1.0 - float(imp["impact_left"]) / warning, 0.0, 1.0)
+	var start := _ecfg(event_type, "ring_start_share")
+	ring.scale = Vector2.ONE * lerpf(start, 1.0, share)
+	var alpha := lerpf(_ecfg(event_type, "ring_alpha_min", 1.0), _ecfg(event_type, "ring_alpha_max", 1.0), share)
+	var pulse := _ecfg(event_type, "ring_pulse_seconds")
+	if float(imp["impact_left"]) < pulse and not FxSettings.read_reduce(_settings_path()):
+		alpha *= 0.5 + 0.5 * absf(cos(PI * 2.0 * float(imp["impact_left"]) / maxf(pulse, MIN_SECONDS)))
+	ring.modulate.a = alpha
+
+
+## One landing: the ring goes, the castaway in reach drops his load, things in reach are knocked away, then the
+## impact signal (KLONK sound and popup) and a one-shot dust burst.
+func _impact(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var ring := imp["ring"] as Node
+	if ring != null and is_instance_valid(ring):
+		ring.queue_free()
+	if not _active.has(event_id):
+		return
+	impact_at(_active[event_id], imp["point"], int(imp["index"]))
+
+
+## Runs the point effects of entry at point, emits event_impact and bursts dust (the impact half; public for tests).
+func impact_at(entry: Dictionary, point: Vector2, index: int = 0) -> void:
+	var event_id := String(entry["id"])
+	_apply_point_effects(entry, point, index)
+	EventBus.event_impact.emit(event_id, String(entry["type"]), point)
+	var dust := _particles("Dust%d_%s" % [index, event_id], DUST_TEXTURE, "barrage_puff_amount",
+			"barrage_puff_reduced_amount")
+	dust.one_shot = true
+	dust.explosiveness = 1.0
+	dust.lifetime = float(_cfg.get("barrage_puff_lifetime", 1.0))
+	dust.emission_rect_extents = Vector2.ONE * float(_cfg.get("barrage_radius_px", 0.0)) * 0.5
+	dust.direction = Vector2.UP
+	dust.spread = 180.0  # balance-exempt: all directions
+	dust.initial_velocity_min = float(_cfg.get("barrage_radius_px", 0.0))
+	dust.initial_velocity_max = dust.initial_velocity_min * 2.0
+	dust.color = ArtPalette.color("sand")
+	add_child(dust)
+	dust.global_position = point
+	_track(event_id, dust)
+	dust.emitting = true
+
+
+# --- Geyser burst ----------------------------------------------------------------------------------
+
+## Geyser burst: the vents drawn for the event bubble one after another; a double ring marks each vent and it
+## erupts geyser_warning_seconds later. Impacts and landings run on the physics clock.
+func _present_geyser(entry: Dictionary) -> void:
+	var event_id := String(entry["id"])
+	var points := geyser_points_for(entry)
+	_barrage_points[event_id] = points
+	var gap := float(_cfg.get("geyser_gap_seconds", 0.0))
+	var warning := float(_cfg.get("geyser_warning_seconds", 0.0))
+	for i in points.size():
+		_impacts.append({"event_id": event_id, "type": GEYSER_TYPE, "index": i, "point": points[i],
+				"spawn_left": gap * i, "impact_left": gap * i + warning, "warning": warning, "spawned": false,
+				"ring": null, "bubbles": null})
+	_step_impacts(0.0)
+
+
+## GeyserVent nodes of the level, sorted by node path.
+func vents() -> Array:
+	var out: Array = []
+	if _level == null or not is_inside_tree():
+		return out
+	for node in get_tree().get_nodes_in_group(GeyserVent.GROUP):
+		if node is Node2D and _level.is_ancestor_of(node):
+			out.append(node)
+	out.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get_path()) < String(b.get_path()))
+	return out
+
+
+## Seeded vent points of a geyser entry: the GeyserVents inside the zone param, drawn without replacement; the
+## count is the bursts param or geyser_burst_count (at most the vent count). Without a vent in the zone it falls
+## back to seeded free cells of the zone.
+func geyser_points_for(entry: Dictionary) -> Array:
+	var params: Dictionary = entry.get("params", {})
+	var count := maxi(1, int(params.get("bursts", _cfg.get("geyser_burst_count", 1))))
+	var area := _level.zone(String(params.get("zone", ""))) if _level != null else null
+	var pool: Array = []
+	if area != null:
+		for vent in vents():
+			if area.contains_point((vent as Node2D).global_position):
+				pool.append((vent as Node2D).global_position)
+	if pool.is_empty():
+		return _seeded_zone_points(entry, count, float(_cfg.get("geyser_vent_clear_px", 0.0)))
+	var rng := _rng(entry)
+	var chosen: Array = []
+	while chosen.size() < count and not pool.is_empty():
+		chosen.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+	return chosen
+
+
+## Outline-only ring texture: transparent centre, a light inner band and a dark outer band (readable on moss and
+## stone alike).
+func _geyser_ring_texture(radius: float) -> GradientTexture2D:
+	var inner := ArtPalette.color("geyser_ring_inner")
+	var outer := ArtPalette.color("geyser_ring_outer")
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.66, 0.72, 0.82, 0.86, 0.95, 1.0])  # balance-exempt: ring gradient stops
+	gradient.colors = PackedColorArray([Color(inner, 0.0), Color(inner, 0.0), inner, inner, outer, outer,
+			Color(outer, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = maxi(2, int(radius * 2.0))
+	tex.height = tex.width
+	return tex
+
+
+## The warning on one vent: a growing double ring and rising bubbles (fewer with reduced effects).
+func _spawn_vent_telegraph(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	var index := int(imp["index"])
+	var point: Vector2 = imp["point"]
+	var radius := float(_cfg.get("geyser_radius_px", 0.0))
+	var ring := Sprite2D.new()
+	ring.name = "Ring%d_%s" % [index, event_id]
+	ring.texture = _geyser_ring_texture(radius)
+	ring.z_index = -1
+	add_child(ring)
+	ring.global_position = point
+	_track(event_id, ring)
+	imp["ring"] = ring
+	var bubbles := _particles("Bubbles%d_%s" % [index, event_id], RAIN_TEXTURE, "geyser_bubble_amount",
+			"geyser_bubble_reduced_amount")
+	bubbles.lifetime = float(_cfg.get("geyser_bubble_lifetime", 1.0))
+	bubbles.emission_rect_extents = Vector2.ONE * radius * float(_cfg.get("geyser_bubble_spread_share", 0.5))
+	bubbles.direction = Vector2.UP
+	bubbles.spread = 25.0  # balance-exempt: bubble cone
+	bubbles.initial_velocity_min = radius * 0.5
+	bubbles.initial_velocity_max = radius
+	bubbles.scale_amount_min = float(_cfg.get("geyser_bubble_scale", 0.5)) * 0.5
+	bubbles.scale_amount_max = float(_cfg.get("geyser_bubble_scale", 0.5))
+	bubbles.color = ArtPalette.color("spring_steam")
+	bubbles.material = _additive_material()
+	add_child(bubbles)
+	bubbles.global_position = point
+	_track(event_id, bubbles)
+	bubbles.emitting = true
+	imp["bubbles"] = bubbles
+
+
+## One eruption: ring and bubbles go, the castaway in reach drops his load and hops, things on the vent fly off,
+## then the impact signal (whoosh sound, puff and popup) and a one-shot steam column.
+func _erupt(imp: Dictionary) -> void:
+	var event_id := String(imp["event_id"])
+	for key in ["ring", "bubbles"]:
+		var node: Variant = imp[key]
+		if node != null and is_instance_valid(node):
+			(node as Node).queue_free()
+	if not _active.has(event_id):
+		return
+	erupt_at(_active[event_id], imp["point"], int(imp["index"]))
+
+
+## Runs the point effects of a geyser entry at point, emits event_impact and blows the steam column (public for tests).
+func erupt_at(entry: Dictionary, point: Vector2, index: int = 0) -> void:
+	var event_id := String(entry["id"])
+	_apply_point_effects(entry, point, index)
+	EventBus.event_impact.emit(event_id, String(entry["type"]), point)
+	var steam := _particles("Steam%d_%s" % [index, event_id], STEAM_TEXTURE, "geyser_steam_amount",
+			"geyser_steam_reduced_amount")
+	var lifetime := maxf(float(_cfg.get("geyser_steam_lifetime", 1.0)), MIN_SECONDS)
+	steam.one_shot = true
+	steam.explosiveness = float(_cfg.get("geyser_steam_explosiveness", 1.0))
+	steam.lifetime = lifetime
+	steam.emission_rect_extents = Vector2(float(_cfg.get("geyser_radius_px", 0.0)) * float(_cfg.get("geyser_steam_width_share", 0.5)),
+			float(_cfg.get("geyser_steam_depth_px", 1.0)))
+	steam.direction = Vector2.UP
+	steam.spread = 10.0  # balance-exempt: narrow column
+	steam.initial_velocity_min = float(_cfg.get("geyser_steam_height_px", 0.0)) / lifetime
+	steam.initial_velocity_max = steam.initial_velocity_min * float(_cfg.get("geyser_steam_speed_spread", 1.0))
+	steam.scale_amount_min = float(_cfg.get("geyser_steam_scale", 0.5)) * 0.5
+	steam.scale_amount_max = float(_cfg.get("geyser_steam_scale", 0.5))
+	var ramp := Gradient.new()
+	var white := ArtPalette.color("spring_steam")
+	ramp.colors = PackedColorArray([Color(white, float(_cfg.get("geyser_steam_alpha", 1.0))), Color(white, 0.0)])
+	steam.color_ramp = ramp
+	steam.z_index = 1
+	add_child(steam)
+	steam.global_position = point
+	_track(event_id, steam)
+	steam.emitting = true
+
+
+## Launches the free, unprotected entities within geyser_radius_px of point: each gets a seeded landing spot at once
+## (logic state), its own sprite hides and a proxy flies the arc; it shows again on landing. Seed: level seed +
+## event index * 100 + impact index.
+func _effect_launch_radius(entry: Dictionary, point: Vector2) -> void:
+	var reg := _registry()
+	if reg == null:
+		return
+	var radius := float(_cfg.get("geyser_radius_px", 0.0))
+	var flying := {}
+	for landing in _landings:
+		flying[String(landing["uid"])] = true
+	var targets: Array = []
+	for e in reg.entities():
+		if flying.has(String(e.get("uid"))):
+			continue
+		if (e as Node2D).global_position.distance_to(point) <= radius and _movable(e):
+			targets.append(e)
+	targets.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get("uid")) < String(b.get("uid")))
+	var level_seed := _level.level_def().level_seed if _level.level_def() != null else 0
+	var rng := SeededRng.new(level_seed + int(entry.get("index", 0)) * 100 + _point_index)  # balance-exempt: seed stride per event
+	var taken: Array = []
+	for e in targets:
+		var pos := landing_point(point, rng, taken)
+		taken.append(pos)
+		e.call("relocate_to", pos)
+		_relocations[String(e.get("uid"))] = pos
+		_start_flight(String(entry["id"]), e, point, pos)
+
+
+## A seeded free cell centre (reachable land outside every pen) between geyser_land_min_px and geyser_land_max_px from
+## point, outside every zone, at least geyser_vent_clear_px from every vent and not in taken; the nearest such cell
+## at any distance when the ring has none; point itself when no cell qualifies.
+func landing_point(point: Vector2, rng: SeededRng, taken: Array = []) -> Vector2:
+	var lo := float(_cfg.get("geyser_land_min_px", 0.0))
+	var hi := float(_cfg.get("geyser_land_max_px", 0.0))
+	var clear := float(_cfg.get("geyser_vent_clear_px", 0.0))
+	var vent_points: Array = vents().map(func(v: Node2D) -> Vector2: return v.global_position)
+	var zones: Array = _level.get_node("Zones").get_children().filter(func(z: Node) -> bool: return z is Zone)
+	var ring: Array = []
+	var best := point
+	var best_d := INF
+	for cell in free_cells():
+		var c := _level.cell_center(cell)
+		if vent_points.any(func(v: Vector2) -> bool: return v.distance_to(c) < clear):
+			continue
+		if zones.any(func(z: Zone) -> bool: return z.contains_point(c)):
+			continue
+		if taken.any(func(t: Vector2) -> bool: return t.distance_to(c) < 1.0):
+			continue
+		var d := c.distance_to(point)
+		if d >= lo and d <= hi:
+			ring.append(c)
+		if d < best_d:
+			best_d = d
+			best = c
+	if ring.is_empty():
+		return best
+	return ring[rng.randi_range(0, ring.size() - 1)]
+
+
+## Hides e (sprite, physics, grab) for the flight and sends a proxy with its sprite along the arc.
+func _start_flight(event_id: String, e: Node2D, from: Vector2, to: Vector2) -> void:
+	var kind := String(e.get("kind"))
+	var def: Dictionary = EntityDefs.get_animal(kind) if e.call("is_animal") else EntityDefs.get_item(kind)
+	var flight := float(_cfg.get("geyser_flight_seconds", 1.0))
+	var proxy := EventActor.make(String(def.get("sprite", "")), float(def.get("sprite_scale", 1.0)))
+	proxy.name = "Fly%s_%s" % [e.get("uid"), event_id]
+	add_child(proxy)
+	_track(event_id, proxy)
+	proxy.fly_path([from, to], flight, float(_cfg.get("geyser_arc_height", 0.0)))
+	var grabbable := e.is_in_group(Grabbable.GROUP)
+	_landings.append({"event_id": event_id, "uid": String(e.get("uid")), "entity": e, "proxy": proxy,
+			"left": flight, "pos": to, "process_mode": e.process_mode, "grabbable": grabbable})
+	e.visible = false
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	if grabbable:
+		e.remove_from_group(Grabbable.GROUP)
+
+
+func _step_landings(delta: float) -> void:
+	var due: Array = []
+	for landing in _landings:
+		landing["left"] = float(landing["left"]) - delta
+		if float(landing["left"]) <= 0.0:
+			due.append(landing)
+	for landing in due:
+		_landings.erase(landing)
+		var e := _restore(landing)
+		if e == null:
+			continue
+		if e.has_method("fx_squash"):
+			e.call("fx_squash", float(_cfg.get("geyser_land_squash_x", 1.0)), float(_cfg.get("geyser_land_squash_y", 1.0)),
+					float(_cfg.get("geyser_land_squash_seconds", 0.0)))
+		EventBus.fx_anchor.emit(String(e.get("kind")), e.global_position)
+
+
+## Shows a flying entity again and gives back its physics and grab; returns it, or null once it is gone.
+func _restore(landing: Dictionary) -> Node2D:
+	var proxy: Variant = landing["proxy"]
+	if proxy != null and is_instance_valid(proxy):
+		(proxy as Node).queue_free()
+	var e: Variant = landing["entity"]
+	if e == null or not is_instance_valid(e):
+		return null
+	var node := e as Node2D
+	node.visible = true
+	node.process_mode = int(landing["process_mode"])
+	if bool(landing["grabbable"]) and not node.is_in_group(Grabbable.GROUP):
+		node.add_to_group(Grabbable.GROUP)
+	return node
+
+
+## Lands every flight of event_id ("" = all) at once (event end, restart, leaving the level).
+func _flush_landings(event_id: String) -> void:
+	var keep: Array = []
+	for landing in _landings:
+		if event_id == "" or landing["event_id"] == event_id:
+			_restore(landing)
+		else:
+			keep.append(landing)
+	_landings = keep
+
+# --- Wind gust -------------------------------------------------------------------------------------
+
+## Wind gust: every gust of the seeded plan (WindGust) first shows its direction (banners lean, leaves drift, HUD
+## chip with the compass word) for wind_warning_seconds, then pushes the castaway, loose animals and loose items along
+## it for wind_push_seconds with a whoosh and swirling leaves. Runs on the physics clock.
+func _present_wind(entry: Dictionary) -> void:
+	var event_id := String(entry["id"])
+	var plan := WindGust.plan(entry.get("params", {}), _cfg, _rng(entry))
+	var layer := CanvasLayer.new()
+	layer.name = "Wind_%s" % event_id
+	layer.layer = int(_cfg.get("wind_layer", 1))
+	add_child(layer)
+	_track(event_id, layer)
+	var view := get_viewport_rect().size
+	var leaves := _particles("Leaves", LEAF_TEXTURE, "wind_leaf_amount", "wind_leaf_reduced_amount")
+	leaves.lifetime = float(_cfg.get("wind_leaf_lifetime", 1.0))
+	leaves.emission_rect_extents = view * 0.5
+	leaves.position = view * 0.5
+	leaves.spread = 12.0  # balance-exempt: leaf cone
+	leaves.angle_min = -180.0  # balance-exempt: any start angle
+	leaves.angle_max = 180.0  # balance-exempt: any start angle
+	leaves.angular_velocity_min = -240.0  # balance-exempt: tumbling leaves
+	leaves.angular_velocity_max = 240.0  # balance-exempt: tumbling leaves
+	leaves.scale_amount_min = float(_cfg.get("wind_leaf_scale", 1.0)) * 0.5
+	leaves.scale_amount_max = float(_cfg.get("wind_leaf_scale", 1.0))
+	layer.add_child(leaves)
+	var swirl := _particles("Swirl", STEAM_TEXTURE, "wind_swirl_amount", "wind_swirl_reduced_amount")
+	swirl.lifetime = float(_cfg.get("wind_leaf_lifetime", 1.0)) * 0.5
+	swirl.emission_rect_extents = view * 0.5
+	swirl.position = view * 0.5
+	swirl.spread = 20.0  # balance-exempt: swirl cone
+	swirl.angular_velocity_min = -180.0  # balance-exempt: swirling puffs
+	swirl.angular_velocity_max = 180.0  # balance-exempt: swirling puffs
+	swirl.scale_amount_min = float(_cfg.get("wind_swirl_scale", 1.0)) * 0.5
+	swirl.scale_amount_max = float(_cfg.get("wind_swirl_scale", 1.0))
+	swirl.color = Color(1.0, 1.0, 1.0, float(_cfg.get("wind_swirl_alpha", 1.0)))
+	swirl.emitting = false
+	layer.add_child(swirl)
+	_winds.append({"event_id": event_id, "plan": plan, "t": 0.0, "phase": "", "index": -1, "leaves": leaves,
+			"swirl": swirl})
+	_step_wind(0.0)
+
+
+func _step_wind(delta: float) -> void:
+	for w in _winds.duplicate():
+		w["t"] = float(w["t"]) + delta
+		var ph := WindGust.phase_at(w["plan"], float(w["t"]))
+		if String(ph["phase"]) != String(w["phase"]) or int(ph["index"]) != int(w["index"]):
+			_enter_wind_phase(w, String(ph["phase"]), int(ph["index"]))
+		if String(w["phase"]) == WindGust.PHASE_PUSH and delta > 0.0:
+			var gust: Dictionary = w["plan"][int(w["index"])]
+			push_entities((gust["dir"] as Vector2) * float(_cfg.get("wind_drift_speed", 0.0)) * delta)
+		_keep_wind_cue(w)
+
+
+func _enter_wind_phase(w: Dictionary, phase: String, index: int) -> void:
+	var event_id := String(w["event_id"])
+	var was_push := String(w["phase"]) == WindGust.PHASE_PUSH
+	w["phase"] = phase
+	w["index"] = index
+	var castaway := _level.castaway() if _level != null else null
+	if was_push and castaway != null and castaway.has_method("clear_wind"):
+		castaway.call("clear_wind", event_id)
+	var leaves := w["leaves"] as CPUParticles2D
+	var swirl := w["swirl"] as CPUParticles2D
+	if phase == WindGust.PHASE_WARNING or phase == WindGust.PHASE_PUSH:
+		var gust: Dictionary = w["plan"][index]
+		var dir: Vector2 = gust["dir"]
+		var push := phase == WindGust.PHASE_PUSH
+		for banner in banners():
+			banner.call("lean", dir, 1.0 if push else float(_cfg.get("wind_banner_warning_share", 0.5)))
+		_aim_particles(leaves, dir, float(_cfg.get("wind_leaf_speed" if push else "wind_leaf_warning_speed", 0.0)), true)
+		_aim_particles(swirl, dir, float(_cfg.get("wind_swirl_speed", 0.0)), push)
+		var hud := _level.hud() if _level != null else null
+		var args := {"dir": {"key": WIND_DIR_KEY % String(gust["dir_name"])}}
+		if hud != null:
+			hud.show_event_cue(WIND_GUST_KEY if push else WIND_WARNING_KEY, args, WIND_ARROW, dir.angle(), false)
+		if push:
+			var at := castaway.global_position if castaway != null else _anchor_pos(event_id)
+			EventBus.event_impact.emit(event_id, WIND_TYPE, at)
+			if castaway != null and castaway.has_method("set_wind"):
+				castaway.call("set_wind", event_id, dir * float(_cfg.get("wind_drift_speed", 0.0)))
+		return
+	_aim_particles(leaves, Vector2.ZERO, 0.0, false)
+	_aim_particles(swirl, Vector2.ZERO, 0.0, false)
+	_calm_if_still()
+
+
+## Shows the wind chip again once a cue that blocked it (another event's warning) has gone.
+func _keep_wind_cue(w: Dictionary) -> void:
+	var phase := String(w["phase"])
+	if phase != WindGust.PHASE_WARNING and phase != WindGust.PHASE_PUSH:
+		return
+	var hud := _level.hud() if _level != null else null
+	if hud == null or hud.current_cue_key() != "":
+		return
+	var gust: Dictionary = w["plan"][int(w["index"])]
+	var args := {"dir": {"key": WIND_DIR_KEY % String(gust["dir_name"])}}
+	hud.show_event_cue(WIND_GUST_KEY if phase == WindGust.PHASE_PUSH else WIND_WARNING_KEY, args, WIND_ARROW,
+			(gust["dir"] as Vector2).angle(), false)
+
+
+func _aim_particles(p: CPUParticles2D, dir: Vector2, speed: float, on: bool) -> void:
+	if p == null or not is_instance_valid(p):
+		return
+	if on:
+		p.direction = dir
+		p.initial_velocity_min = speed * 0.5
+		p.initial_velocity_max = speed
+	p.emitting = on
+
+
+## Calms the banners and hides the wind chip when no gust warns or pushes any more.
+func _calm_if_still() -> void:
+	for w in _winds:
+		if String(w["phase"]) == WindGust.PHASE_WARNING or String(w["phase"]) == WindGust.PHASE_PUSH:
+			return
+	for banner in banners():
+		banner.call("calm")
+	var hud := _level.hud() if _level != null else null
+	if hud != null:
+		hud.hide_event_cue()
+
+
+## Ends the gusts of event_id ("" = all): drift off, banners calm, chip hidden (the nodes go with the event).
+func _stop_wind(event_id: String) -> void:
+	var castaway := _level.castaway() if _level != null else null
+	var keep: Array = []
+	for w in _winds:
+		if event_id == "" or w["event_id"] == event_id:
+			if castaway != null and castaway.has_method("clear_wind"):
+				castaway.call("clear_wind", String(w["event_id"]))
+		else:
+			keep.append(w)
+	var had := keep.size() != _winds.size()
+	_winds = keep
+	if event_id == "" and castaway != null and castaway.has_method("clear_all_wind"):
+		castaway.call("clear_all_wind")
+	if had or event_id == "":
+		_calm_if_still()
+
+
+## The push is continuous and runs from the wind timeline; the one-shot effect pass has nothing left to do.
+func _effect_wind_push(_entry: Dictionary) -> void:
+	pass
+
+
+## Moves every free, unprotected, grounded entity by step (uid order) unless the target point is blocked (water,
+## rock, prop, bound) or the move would change which goal zones hold it; a blocked entity stays put (public for tests).
+func push_entities(step: Vector2) -> void:
+	var reg := _registry()
+	if reg == null or step == Vector2.ZERO:
+		return
+	var targets: Array = []
+	for e in reg.entities():
+		if not _movable(e) or e.call("is_flying"):
+			continue
+		if e.has_method("is_hopping") and e.call("is_hopping"):
+			continue
+		targets.append(e)
+	targets.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get("uid")) < String(b.get("uid")))
+	var goal := goal_zones()
+	for e in targets:
+		var pos := (e as Node2D).global_position
+		var to := pos + step
+		if not wind_point_ok(to):
+			continue
+		if _zones_holding(goal, to) != _zones_holding(goal, pos):
+			continue
+		e.call("wind_push", step)
+
+
+## True when a pushed entity may stand at pos: a land cell and no water, rock, prop or bound within
+## wind_clearance_px.
+func wind_point_ok(pos: Vector2) -> bool:
+	if _level == null or not _level.is_land_cell(_level.cell_of(pos)):
+		return false
+	var circle := CircleShape2D.new()
+	circle.radius = float(_cfg.get("wind_clearance_px", 1.0))
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, pos)
+	query.collision_mask = PhysicsLayers.WORLD_SOLID | PhysicsLayers.WATER | PhysicsLayers.BOUNDS
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Goal zones of the level: pens (contains) and every zone named by an in_zone condition of its tasks.
+func goal_zones() -> Array:
+	var out: Array = []
+	if _level == null:
+		return out
+	var ids := {}
+	if _level.level_def() != null:
+		for task in _level.level_def().tasks:
+			for cond in task.get("conditions", []):
+				if String(cond.get("type", "")) == "in_zone":
+					ids[String(cond.get("zone", ""))] = true
+	for z in _level.get_node("Zones").get_children():
+		if z is Zone and ((z as Zone).contains or ids.has(String((z as Zone).zone_id))):
+			out.append(z)
+	return out
+
+
+static func _zones_holding(zones: Array, pos: Vector2) -> Array:
+	var out: Array = []
+	for z in zones:
+		if (z as Zone).contains_point(pos):
+			out.append(z)
+	return out
+
+
+## WindBanner nodes of the level, sorted by node path.
+func banners() -> Array:
+	var out: Array = []
+	if _level == null or not is_inside_tree():
+		return out
+	for node in get_tree().get_nodes_in_group(WindBanner.GROUP):
+		if node is Node2D and _level.is_ancestor_of(node):
+			out.append(node)
+	out.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get_path()) < String(b.get_path()))
+	return out
+
 ## The actor behind an instance id, or null once it is freed or queued for deletion (timers outlive actors).
 func _live_actor(id: int) -> EventActor:
 	var obj := instance_from_id(id)
@@ -568,6 +1336,14 @@ func _particles(node_name: String, texture_path: String, full_key: String, reduc
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	p.gravity = Vector2.ZERO
 	return p
+
+
+## Additive blending for the particle pack textures, which are white on an opaque black background: the black adds
+## nothing, so only the tinted shape shows (without it every particle is a black square with a ring, QA-5).
+static func _additive_material() -> CanvasItemMaterial:
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return additive
 
 
 ## A gradient texture of size along dir; hard switches the colours without blending (stripes).
@@ -777,6 +1553,108 @@ func pending_effects() -> int:
 	return _pending.size()
 
 
+## Impacts still queued (barrel barrage).
+func pending_impacts() -> int:
+	return _impacts.size()
+
+
+## Landing points of a barrage event as drawn at its trigger ([] when none is active).
+func barrage_points(event_id: String) -> Array:
+	return (_barrage_points.get(event_id, []) as Array).duplicate()
+
+
+## Seconds until each queued impact of an event, in impact order.
+func impact_left(event_id: String) -> Array:
+	var out: Array = []
+	for imp in _impacts:
+		if imp["event_id"] == event_id:
+			out.append(float(imp["impact_left"]))
+	return out
+
+
+## Live ring sprites of an event.
+func ring_nodes(event_id: String) -> Array:
+	var out: Array = []
+	for node in _nodes.get(event_id, []):
+		if is_instance_valid(node) and not node.is_queued_for_deletion() and String(node.name).begins_with("Ring"):
+			out.append(node)
+	return out
+
+
 ## uid -> position of every entity moved by the last effects.
 func last_relocations() -> Dictionary:
 	return _relocations.duplicate()
+
+
+## Vent points of a geyser event as drawn at its trigger ([] when none is active).
+func geyser_points(event_id: String) -> Array:
+	return barrage_points(event_id)
+
+
+## Entities still in a geyser flight, as [{uid, left, pos}].
+func pending_landings() -> Array:
+	return _landings.map(func(l: Dictionary) -> Dictionary: return {"uid": l["uid"], "left": l["left"], "pos": l["pos"]})
+
+
+func _live_named(event_id: String, prefix: String) -> Array:
+	var out: Array = []
+	for node in _nodes.get(event_id, []):
+		if is_instance_valid(node) and not node.is_queued_for_deletion() and String(node.name).begins_with(prefix):
+			out.append(node)
+	return out
+
+
+## Live steam columns of a geyser event.
+func steam_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Steam")
+
+
+## Live bubble emitters of a geyser event.
+func bubble_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Bubbles")
+
+
+## Live flight proxies of a geyser event.
+func flight_nodes(event_id: String) -> Array:
+	return _live_named(event_id, "Fly")
+
+# --- Wind test API ---------------------------------------------------------------------------------
+
+## Running wind gusts as [{event_id, phase, index, t}].
+func wind_entries() -> Array:
+	return _winds.map(func(w: Dictionary) -> Dictionary:
+		return {"event_id": w["event_id"], "phase": w["phase"], "index": w["index"], "t": w["t"]})
+
+
+## Phase of a running wind gust ("" when none runs).
+func wind_phase(event_id: String) -> String:
+	for w in _winds:
+		if w["event_id"] == event_id:
+			return String(w["phase"])
+	return ""
+
+
+## Compass names of the gusts of a running wind event, in gust order ([] when none runs).
+func wind_directions(event_id: String) -> Array:
+	for w in _winds:
+		if w["event_id"] == event_id:
+			return (w["plan"] as Array).map(func(g: Dictionary) -> String: return String(g["dir_name"]))
+	return []
+
+
+## Compass name of the current or next gust of a running wind event ("" when none runs).
+func wind_direction(event_id: String) -> String:
+	for w in _winds:
+		if w["event_id"] == event_id and int(w["index"]) >= 0:
+			return String(w["plan"][int(w["index"])]["dir_name"])
+	return ""
+
+
+## Live leaf and swirl emitters of a wind event.
+func leaf_nodes(event_id: String) -> Array:
+	var out: Array = []
+	for layer in _live_named(event_id, "Wind_"):
+		for child in (layer as Node).get_children():
+			if child is CPUParticles2D and not child.is_queued_for_deletion():
+				out.append(child)
+	return out

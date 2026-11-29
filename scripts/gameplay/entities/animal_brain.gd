@@ -3,13 +3,18 @@ extends RefCounted
 ## Pure, generic animal behaviour as one state machine for every kind; all differences come from the kind's data
 ## (data/animals.json) and the balance section "entities". No scene, physics or autoload access: the scene shell
 ## feeds a perception dictionary per tick and moves the body by the returned intent.
-## Priority: CARRIED/FLIGHT > RESPAWNING > BONKED > PANIC > FLEE > LURED > SETTLED/WANDER/IDLE.
+## Priority: CARRIED/FLIGHT > RESPAWNING > SLIPPING > BONKED > PANIC > FLEE > LURED > SETTLED/WANDER/IDLE.
 ## There is no damage of any kind: a bonk only pushes the animal, makes it dizzy and lets it run off for a moment.
+## Optional kind data: "gait": "sideways" squeezes the vertical part of every wander target (sideways_vertical_share),
+## so the animal scuttles left and right; a "pinch" block lets the scene shell pinch the castaway on contact while the
+## animal is free, with cooldown_s between two pinches. A slip (BI-31) slides the animal along a direction for at
+## most SLIP_MAX_SECONDS with linearly falling speed; it ignores the castaway meanwhile.
 
-enum State { IDLE, WANDER, FLEE, PANIC, LURED, SETTLED, BONKED, CARRIED, FLIGHT, RESPAWNING }
+enum State { IDLE, WANDER, FLEE, PANIC, LURED, SETTLED, BONKED, CARRIED, FLIGHT, RESPAWNING, SLIPPING }
 
 const STATE_NAMES := ["idle", "wander", "flee", "panic", "lured", "settled", "bonked", "carried", "flight",
-		"respawning"]
+		"respawning", "slipping"]
+const SLIP_MAX_SECONDS := 1.0  # balance-exempt: upper bound of a slide (brief)
 const EMIT_FLED := "animal_fled"
 const EMIT_PANICKED := "animal_panicked"
 const EMIT_LURED := "animal_lured"
@@ -19,6 +24,8 @@ const MODE_BURST := "burst"
 const MODE_NONE := "none"
 ## States in which the animal behaves normally (no reaction running).
 const NORMAL_STATES := [State.IDLE, State.WANDER, State.SETTLED, State.LURED]
+const GAIT_NORMAL := "normal"
+const GAIT_SIDEWAYS := "sideways"
 
 var def: Dictionary
 var cfg: EntityConfig
@@ -49,6 +56,12 @@ var _panic_dir := Vector2.RIGHT
 var _panic_turn_left := 0.0
 var _bumped := false
 var _side_sign := 1.0
+## Seconds until the next pinch is allowed.
+var pinch_left := 0.0
+## Seconds of the running slide left, its total length and its start velocity.
+var slip_left := 0.0
+var slip_total := 0.0
+var slip_velocity := Vector2.ZERO
 
 
 func _init(kind_def: Dictionary, config: EntityConfig, random: SeededRng, home_pos: Vector2) -> void:
@@ -103,6 +116,36 @@ func scare(from_dir: Vector2, bump: bool) -> void:
 		burst_velocity = dir * cfg.bump_speed()
 
 
+## Slides along dir at speed for seconds (clamped to SLIP_MAX_SECONDS), slowing down linearly; flee and panic end.
+## Ignored (returns false) while carried, flying, respawning, bonked or already slipping.
+func slip(dir: Vector2, speed: float, seconds: float) -> bool:
+	if carried or in_flight or unreachable or bonk_left > 0.0 or slip_left > 0.0 or seconds <= 0.0:
+		return false
+	_clear_reactions()
+	has_target = false
+	slip_total = minf(seconds, SLIP_MAX_SECONDS)
+	slip_left = slip_total
+	slip_velocity = _safe_dir(dir) * speed
+	state = State.SLIPPING
+	return true
+
+
+func is_slipping() -> bool:
+	return slip_left > 0.0
+
+
+## True when the kind pinches and may pinch now: free on the ground and not cooling down.
+func can_pinch() -> bool:
+	return def.get("pinch") is Dictionary and not carried and not in_flight and not unreachable and pinch_left == 0.0
+
+
+## A pinch was accepted by the castaway: starts the cooldown.
+func note_pinch() -> void:
+	var block: Variant = def.get("pinch")
+	if block is Dictionary:
+		pinch_left = float((block as Dictionary).get("cooldown_s", 0.0))
+
+
 func grab() -> void:
 	_clear_reactions()
 	carried = true
@@ -145,6 +188,7 @@ func reset(home_pos: Vector2) -> void:
 	has_target = false
 	pause_left = rng.randf_range(cfg.wander_pause_min, cfg.wander_pause_max)
 	retarget_left = 0.0
+	pinch_left = 0.0
 	state = State.IDLE
 
 
@@ -173,6 +217,11 @@ func tick(delta: float, p: Dictionary) -> Dictionary:
 		velocity = Vector2.ZERO
 		state = State.CARRIED if carried else (State.FLIGHT if in_flight else State.RESPAWNING)
 		return _intent(MODE_NONE, _entry_emits(prev))
+	if slip_left > 0.0:
+		state = State.SLIPPING
+		velocity = slip_velocity * (slip_left / slip_total)
+		slip_left = _dec(slip_left, delta)
+		return _finish(delta, pos, confine, MODE_BURST, prev)
 	if bonk_left == 0.0:
 		_perceive(p, pos)
 	var desired := Vector2.ZERO
@@ -248,6 +297,7 @@ func _entry_emits(prev: State) -> Array:
 
 func _count_down(delta: float) -> void:
 	panic_left = _dec(panic_left, delta)
+	pinch_left = _dec(pinch_left, delta)
 	if fleeing:
 		flee_time += delta
 		flee_forced_left = _dec(flee_forced_left, delta)
@@ -338,7 +388,7 @@ func _wander_vector(delta: float, pos: Vector2, confine: Variant) -> Vector2:
 		pause_left = _dec(pause_left, delta)
 		if pause_left > 0.0:
 			return Vector2.ZERO
-		_pick_target(confine)
+		_pick_target(confine, pos)
 	retarget_left = _dec(retarget_left, delta)
 	var offset := wander_target - pos
 	if offset.length() <= cfg.wander_arrive_distance or retarget_left == 0.0:
@@ -348,12 +398,16 @@ func _wander_vector(delta: float, pos: Vector2, confine: Variant) -> Vector2:
 	return offset.normalized() * minf(_num("speed"), _arrive_speed(offset.length()))
 
 
-func _pick_target(confine: Variant) -> void:
+func _pick_target(confine: Variant, pos: Vector2) -> void:
 	if confine != null:
 		wander_target = confine.call("random_point", rng, cfg.settle_margin)
 	else:
 		var radius := _num("wander_radius") * sqrt(rng.randf())
 		wander_target = home + Vector2.from_angle(rng.randf() * TAU) * radius
+	if def.get("gait", GAIT_NORMAL) == GAIT_SIDEWAYS:
+		var squeezed := Vector2(wander_target.x, pos.y + (wander_target.y - pos.y) * cfg.sideways_vertical_share)
+		if confine == null or confine.call("contains_point", squeezed):
+			wander_target = squeezed
 	has_target = true
 	retarget_left = cfg.wander_retarget_seconds
 
@@ -401,18 +455,20 @@ func _burst(delta: float) -> Vector2:
 ## Ends a burst early (the body hit an obstacle).
 func stop_burst() -> void:
 	burst_left = 0.0
+	slip_left = 0.0
 	velocity = Vector2.ZERO
 
 
 ## Feeds back the velocity that remained after sliding along obstacles.
 func set_walk_velocity(v: Vector2) -> void:
-	if burst_left == 0.0:
+	if burst_left == 0.0 and slip_left == 0.0:
 		velocity = v
 
 
 func _clear_reactions() -> void:
 	bonk_left = 0.0
 	burst_left = 0.0
+	slip_left = 0.0
 	panic_left = 0.0
 	fleeing = false
 	flee_forced_left = 0.0

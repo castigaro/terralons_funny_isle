@@ -26,13 +26,74 @@
 		"lava_hot": "#ff6a1a",
 		"lava_core": "#ffd23f",
 		"volcano_outline": "#f3e3cc",
-		"volcano_shadow_tint": "#4d4040"
+		"volcano_shadow_tint": "#4d4040",
+		"mangrove_water": "#3f4a24",
+		"mangrove_mud_low": "#3a2a1c",
+		"mangrove_mud_high": "#8a7048",
+		"mangrove_moss": "#6f8a3a",
+		"mangrove_shallows": "#66754c",
+		"pinch_tint": "#ffd0c4",
+		"wet_sand_low": "#8c7a5a",
+		"wet_sand_high": "#d6c08f",
+		"wet_sand_damp": "#6f6a55",
+		"wet_sand_ripple": "#e3d3ad",
+		"shipwreck_water": "#3d7f8f",
+		"bamboo_moss_low": "#5f8a3c",
+		"bamboo_moss_high": "#93b867",
+		"bamboo_stone": "#a9b0a2",
+		"bamboo_stone_dark": "#4c5650",
+		"bamboo_stalk": "#a6c24e",
+		"bamboo_leaf": "#4f9a3a",
+		"spring_water": "#3fbfb8",
+		"spring_steam": "#eefaf6",
+		"geyser_ring_inner": "#f4fff9",
+		"geyser_ring_outer": "#1d3b3a",
+		"crystal_floor_low": "#2d293c",
+		"crystal_floor_high": "#706887",
+		"crystal_ash": "#4a4560",
+		"crystal_stone": "#8880a0",
+		"crystal_cyan": "#7fe8f2",
+		"crystal_violet": "#b996ff",
+		"crystal_rose": "#ff9fd0",
+		"cave_water": "#121a33",
+		"temple_stone": "#d8ccae",
+		"temple_stone_dark": "#a89c80",
+		"temple_stone_light": "#eadfc2",
+		"temple_grass": "#b9c98a",
+		"temple_grass_low": "#a3b46e",
+		"temple_banner": "#b8433a",
+		"sky_sea": "#7fc4e8"
 	},
 	"level_overrides": {
 		"l5_volcano_cliffs": {
 			"outline_color_key": "volcano_outline",
 			"halo_color_key": "volcano_outline",
 			"shadow_tint_key": "volcano_shadow_tint"
+		},
+		"l6_mangrove_marsh": {
+			"water_tint_key": "mangrove_water",
+			"water_tint_mix": 0.86,
+			"water_highlight_alpha": 0.06
+		},
+		"l7_shipwreck_cove": {
+			"water_tint_key": "shipwreck_water",
+			"water_tint_mix": 0.6,
+			"water_highlight_alpha": 0.12
+		},
+		"l8_bamboo_hot_springs": {
+			"water_tint_key": "spring_water",
+			"water_tint_mix": 0.62,
+			"water_highlight_alpha": 0.16
+		},
+		"l9_crystal_caves": {
+			"water_tint_key": "cave_water",
+			"water_tint_mix": 0.62,
+			"water_highlight_alpha": 0.16
+		},
+		"l10_sky_temple_ruins": {
+			"water_tint_key": "sky_sea",
+			"water_tint_mix": 0.7,
+			"water_highlight_alpha": 0.22
 		}
 	},
 	"water_tint": "water",
@@ -62,6 +123,11 @@
 		"assets/graphics/pirate-pack-derived/",
 		"assets/graphics/theme-derived/",
 		"assets/graphics/topdown-characters/",
-		"assets/graphics/animals/PNG/Round (outline)/"
+		"assets/graphics/animals/PNG/Round (outline)/",
+		"assets/graphics/mangrove-derived/",
+		"assets/graphics/shipwreck-derived/",
+		"assets/graphics/bamboo-derived/",
+		"assets/graphics/crystal-derived/",
+		"assets/graphics/temple-derived/"
 	]
 }

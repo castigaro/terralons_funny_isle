@@ -95,6 +95,23 @@
 			"volume_db": 0.0,
 			"pitch": 0.8
 		},
+		"pinch": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/metalClick.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 1.0
+		},
+		"slip": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/cloth1.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth2.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth3.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth4.ogg"
+			],
+			"volume_db": 1.0,
+			"pitch": 1.6
+		},
 		"animal_flee": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/pluck_001.ogg",
@@ -220,6 +237,43 @@
 			"volume_db": 0.0,
 			"pitch": 0.6
 		},
+		"event_klonk": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/doorClose_2.ogg",
+				"assets/audio/sfx-rpg/OGG/doorClose_3.ogg",
+				"assets/audio/sfx-rpg/OGG/doorClose_4.ogg"
+			],
+			"volume_db": 2.0,
+			"pitch": 0.55
+		},
+		"event_creak": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/creak2.ogg",
+				"assets/audio/sfx-rpg/OGG/creak3.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 0.8
+		},
+		"event_bubble": {
+			"files": [
+				"assets/audio/sfx-interface/Audio/drop_001.ogg",
+				"assets/audio/sfx-interface/Audio/drop_002.ogg",
+				"assets/audio/sfx-interface/Audio/drop_003.ogg",
+				"assets/audio/sfx-interface/Audio/drop_004.ogg"
+			],
+			"volume_db": 0.0,
+			"pitch": 1.45
+		},
+		"event_whoosh": {
+			"files": [
+				"assets/audio/sfx-rpg/OGG/cloth1.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth2.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth3.ogg",
+				"assets/audio/sfx-rpg/OGG/cloth4.ogg"
+			],
+			"volume_db": 2.0,
+			"pitch": 0.55
+		},
 		"timer_warning": {
 			"files": [
 				"assets/audio/sfx-interface/Audio/tick_001.ogg",
@@ -249,7 +303,8 @@
 		"monkey": 1.1,
 		"parrot": 1.5,
 		"penguin": 1.0,
-		"frog": 1.3
+		"frog": 1.3,
+		"crab": 1.3
 	},
 	"signals": {
 		"castaway_step": {
@@ -277,6 +332,12 @@
 		},
 		"castaway_dizzy_started": {
 			"default": "dizzy"
+		},
+		"castaway_pinched": {
+			"default": "pinch"
+		},
+		"entity_slipped": {
+			"default": "slip"
 		},
 		"animal_fled": {
 			"default": "animal_flee"
@@ -310,7 +371,16 @@
 			"coconut_throw": "event_coconut",
 			"rain_panic": "event_rain",
 			"wave_wash": "splash",
-			"mud_trail": "event_mud"
+			"mud_trail": "event_mud",
+			"barrel_barrage": "event_creak",
+			"geyser_burst": "event_bubble",
+			"wind_gust": "event_warning"
+		},
+		"event_impact": {
+			"default": "land",
+			"barrel_barrage": "event_klonk",
+			"geyser_burst": "event_whoosh",
+			"wind_gust": "event_whoosh"
 		},
 		"timer_warning": {
 			"default": "timer_warning",

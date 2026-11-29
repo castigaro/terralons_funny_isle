@@ -21,7 +21,7 @@ EXPECTED = {
     "invalid_timer_low": "timer_seconds: 179 outside",
     "invalid_timer_high": "timer_seconds: 301 outside",
     "invalid_too_few_tasks": "tasks: 2 task(s)",
-    "invalid_too_many_tasks": "tasks: 6 task(s)",
+    "invalid_too_many_tasks": "tasks: 9 task(s)",
     "invalid_no_optional": "optional task",
     "invalid_no_required": "required task",
     "invalid_missing_hint_key": "hint_key: missing",
@@ -171,8 +171,16 @@ class ValidateLevelsTest(unittest.TestCase):
     def test_event_catalogue(self):
         data = json.loads((REPO / "data" / "events.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_levels.validate_event_types(data), [])
-        self.assertEqual(set(data["types"]), {"parrot_steal_hat", "goat_stampede", "coconut_throw", "rain_panic",
-                                              "wave_wash", "mud_trail"})
+        # The 1.0.0 types stay; 1.3.0 levels add their own (barrel_barrage, BI-29; geyser_burst, BI-30;
+        # wind_gust, BI-32).
+        self.assertLessEqual({"parrot_steal_hat", "goat_stampede", "coconut_throw", "rain_panic", "wave_wash",
+                              "mud_trail", "barrel_barrage", "geyser_burst", "wind_gust"}, set(data["types"]))
+        self.assertEqual(data["types"]["barrel_barrage"]["effects"], ["drop_held_radius", "knockback_radius"])
+        self.assertEqual(data["types"]["geyser_burst"]["effects"], ["drop_held_radius", "launch_radius"])
+        self.assertTrue(data["types"]["geyser_burst"]["params"]["zone"]["required"])
+        self.assertEqual(data["types"]["wind_gust"]["effects"], ["wind_push"])
+        self.assertEqual({k: v["required"] for k, v in data["types"]["wind_gust"]["params"].items()},
+                         {"direction": False, "gusts": False})
         bad = json.loads(json.dumps(data))
         bad["types"]["wave_wash"]["effects"] = ["explode"]
         bad["types"]["mud_trail"]["params"]["zone"]["type"] = "vector"

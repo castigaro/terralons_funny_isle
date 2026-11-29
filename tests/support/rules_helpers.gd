@@ -79,10 +79,10 @@ static func apply_effects(snapshot: Dictionary, effects: Array) -> Dictionary:
 	var out: Dictionary = snapshot.duplicate(true)
 	for effect in effects:
 		match effect:
-			"relocate_entities":
+			"relocate_entities", "launch_radius", "wind_push":
 				for e in out["entities"]:
 					e["zones"] = []
-			"take_held":
+			"take_held", "drop_held_radius":
 				out["player"]["held"] = ""
 				for e in out["entities"]:
 					e["held_by"] = ""

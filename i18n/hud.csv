@@ -14,6 +14,7 @@ hud.key.space,Space,Leertaste
 hud.key.enter,Enter,Eingabe
 hud.key.kp_enter,Enter,Eingabe
 hud.key.shift,Shift,Umschalt
+hud.key.escape,Esc,Esc
 hud.star_goal,needs {time} left,braucht {time} Rest
 hud.star_goal_tip,Finish all tasks with at least {time} left to earn 3 stars.,Erledige alle Aufgaben mit mindestens {time} Rest für 3 Sterne.
 hud.required,Must,Pflicht
@@ -24,3 +25,16 @@ hud.cue.warn.coconut_throw,Coconuts incoming!,Kokosnüsse im Anflug!
 hud.cue.warn.rain_panic,Rain is coming!,Gleich regnet es!
 hud.cue.warn.wave_wash,Big wave ahead!,Große Welle!
 hud.cue.warn.mud_trail,Mud ahead!,Achtung Matsch!
+hud.cue.warn.barrel_barrage,Barrels incoming!,Fässer im Anflug!
+hud.cue.warn.geyser_burst,Vents bubbling – step back!,Quellen brodeln – zurück!
+hud.cue.warn.wind_gust,Wind is rising – hold on!,Wind kommt auf – festhalten!
+hud.cue.wind.warning,Wind blows {dir}!,Wind weht nach {dir}!
+hud.cue.wind.gust,Gust to the {dir}!,Windstoß nach {dir}!
+hud.wind.dir.north,north,Norden
+hud.wind.dir.north_east,northeast,Nordosten
+hud.wind.dir.east,east,Osten
+hud.wind.dir.south_east,southeast,Südosten
+hud.wind.dir.south,south,Süden
+hud.wind.dir.south_west,southwest,Südwesten
+hud.wind.dir.west,west,Westen
+hud.wind.dir.north_west,northwest,Nordwesten

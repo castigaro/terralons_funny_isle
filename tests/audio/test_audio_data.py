@@ -94,5 +94,19 @@ class AudioDataTest(unittest.TestCase):
             self.assertGreaterEqual(spec.get("cooldown_seconds", 0), 0)
 
 
+class PinchSoundTest(unittest.TestCase):
+    def test_castaway_pinched_plays_the_pinch_sound(self):
+        data = load(AUDIO)
+        self.assertEqual(data["signals"]["castaway_pinched"], {"default": "pinch"})
+        spec = data["sfx"]["pinch"]
+        self.assertTrue(spec["files"])
+        for rel in spec["files"]:
+            self.assertTrue((REPO / rel).is_file(), rel)
+        self.assertNotIn("bus", spec, "the pinch plays on the default Effects bus")
+        feedback = load(REPO / "data" / "feedback.json")["signals"]["castaway_pinched"]["default"]
+        self.assertEqual([e["effect"] for e in feedback], ["popup"], "a popup word only, no shake or flash")
+        self.assertEqual(feedback[0]["word"], "fx.pinch")
+
+
 if __name__ == "__main__":
     unittest.main()

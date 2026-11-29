@@ -45,5 +45,7 @@
 	"carry_weight_min": 0.5,
 	"carry_weight_max": 2.0,
 	"slippery_accel_factor": 0.25,
-	"slippery_friction_factor": 0.12
+	"slippery_friction_factor": 0.12,
+	"pinch_max_seconds": 1.5,
+	"pinch_hop_height": 22
 }

@@ -1,0 +1,11 @@
+{
+	"schema_version": 1,
+	"unlocked": ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"],
+	"levels": {
+		"l1_beach_camp": {"won": true, "best_stars": 3, "best_time_s": 61.25},
+		"l2_farm_meadow": {"won": true, "best_stars": 2, "best_time_s": 140.5},
+		"l3_jungle": {"won": true, "best_stars": 3, "best_time_s": 118.0},
+		"l4_lagoon": {"won": true, "best_stars": 1, "best_time_s": 201.75},
+		"l5_volcano_cliffs": {"won": true, "best_stars": 3, "best_time_s": 155.5}
+	}
+}

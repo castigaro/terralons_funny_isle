@@ -32,6 +32,46 @@ func test_water_backdrop_animates_and_repeats() -> void:
 	check((mat.get_shader_parameter("water_tint") as Color).is_equal_approx(ArtPalette.color("water")), "palette tint")
 
 
+func test_water_tint_mix_defaults_and_level_override() -> void:
+	var code := FileAccess.get_file_as_string("res://scenes/levels/art/water.gdshader")
+	check_has(code, "uniform float tint_mix = 0.35;", "tint_mix uniform with the 1.2.x default")
+	var shared := (load("res://scenes/levels/level_base.tscn") as PackedScene).instantiate()
+	var shared_mat := (shared.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
+	shared.free()
+	var campaign: Campaign = Campaign.load_file("res://data/campaign.json")["campaign"]
+	for id in ["l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves",
+			"l10_sky_temple_ruins", "l1_beach_camp"]:
+		await open_level(String(campaign.entry(id)["scene"]))
+		var mat := (level.get_node("WaterBackdrop") as Sprite2D).material as ShaderMaterial
+		var tint := mat.get_shader_parameter("water_tint") as Color
+		var mix_value: Variant = mat.get_shader_parameter("tint_mix")
+		var own_tint := {"l6_mangrove_marsh": "mangrove_water", "l7_shipwreck_cove": "shipwreck_water",
+				"l8_bamboo_hot_springs": "spring_water", "l9_crystal_caves": "cave_water",
+				"l10_sky_temple_ruins": "sky_sea"}
+		if own_tint.has(id):
+			var key := String(own_tint[id])
+			check(tint.is_equal_approx(ArtPalette.color(key)), "%s: own water tint %s" % [id, key])
+			var block: Dictionary = ArtPalette.data()["level_overrides"][id]
+			check(absf(float(mix_value) - float(block["water_tint_mix"])) < 0.001, "%s: own tint mix" % id)
+			check(float(mix_value) > 0.35, "%s: murkier than the default mix (%s)" % [id, str(mix_value)])
+			var hl := mat.get_shader_parameter("highlight") as Color
+			check(absf(hl.a - float(block["water_highlight_alpha"])) < 0.001, "%s: dimmer highlight bands" % id)
+			check(mat != shared_mat, "%s: own material, the shared one stays untouched" % id)
+		else:
+			check(tint.is_equal_approx(ArtPalette.color("water")), "%s: palette tint unchanged" % id)
+			check(mix_value == null or absf(float(mix_value) - 0.35) < 0.001, "%s: default mix" % id)
+		level.queue_free()
+		await frames(1)
+	var tint_after: Variant = shared_mat.get_shader_parameter("water_tint")
+	check(tint_after == null or (tint_after as Color).is_equal_approx(ArtPalette.color("water")),
+			"shared material not mutated")
+	var bad: Dictionary = (ArtPalette.read()["data"] as Dictionary).duplicate(true)
+	bad["level_overrides"] = {"x": {"water_tint_mix": 2.0, "water_tint_key": "nope", "odd": "water"}}
+	check_eq(ArtPalette.validate(bad).size(), 3, "bad mix, unknown colour and unknown key rejected")
+	bad["level_overrides"] = {"x": {"water_tint_mix": 0.5, "water_tint_key": "water"}}
+	check_eq(ArtPalette.validate(bad), [], "numeric mix and colour key accepted")
+
+
 func test_sway_hash_matches_the_shader() -> void:
 	var code := FileAccess.get_file_as_string(SWAY_SHADER)
 	var block := code.substr(code.find("sway-hash-begin"), code.find("sway-hash-end") - code.find("sway-hash-begin"))

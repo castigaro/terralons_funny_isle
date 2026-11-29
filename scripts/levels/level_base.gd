@@ -26,6 +26,8 @@ const ANCHOR_PLAYER := "player"
 const ANCHOR_ZONE := "zone:"
 const ANCHOR_ENTITY := "entity:"
 const ANCHOR_TARGET := "target:"
+## Counter of count_reached conditions raised by every animal slip (BI-31); generic, not a task id.
+const SLIP_COUNTER := "animal_slips"
 
 ## Level file (res:// path), validated by LevelDef.
 @export_file("*.json") var level_json_path := ""
@@ -101,6 +103,8 @@ func _ready() -> void:
 	_session = LevelSession.new(_def, EventBus, Balance.get_section("rules"), session_options)
 	_protection = EntityProtection.new(_session, _def)
 	_registry.set_protection(_protection.is_protected, _protection.confine_zone)
+	if not EventBus.entity_slipped.is_connected(_on_entity_slipped):
+		EventBus.entity_slipped.connect(_on_entity_slipped)
 	_camera.setup(_castaway, _bounds)
 	if _castaway.has_method("reset_to"):
 		_castaway.call("reset_to", spawn_position(), spawn_facing())
@@ -346,6 +350,18 @@ func result_mode() -> bool:
 	return _result_on
 
 
+func _exit_tree() -> void:
+	if EventBus.entity_slipped.is_connected(_on_entity_slipped):
+		EventBus.entity_slipped.disconnect(_on_entity_slipped)
+
+
+## An animal slip raises the animal_slips counter; a castaway slip does not count (BI-31 A4).
+func _on_entity_slipped(kind: String, _position: Vector2) -> void:
+	if _failed or _session == null or EntityDefs.get_animal(kind).is_empty():
+		return
+	_session.report_count(SLIP_COUNTER)
+
+
 ## Forwards a delivery by a use target to the session (delivered_to conditions); ignored while failed.
 func report_delivery(entity: String, target: String) -> void:
 	if _failed or _session == null:
@@ -540,7 +556,7 @@ func _size_backdrop() -> void:
 	backdrop.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	backdrop.global_position = rect.position
 	backdrop.region_rect = Rect2(Vector2.ZERO, rect.size)
-	ArtPalette.apply_to(backdrop.material)
+	backdrop.material = ArtPalette.apply_level_water(backdrop.material, self)
 
 
 # --- Surfaces and walkable cells ----------------------------------------------------------------------

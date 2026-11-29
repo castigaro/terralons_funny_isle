@@ -1,7 +1,10 @@
 extends TestCase
-## Campaign: the real five-level list, the fixture list, availability, navigation and broken files.
+## Campaign: the real ten-level list, the fixture list, availability, navigation and broken files.
 
-const REAL_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"]
+const REAL_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs",
+		"l6_mangrove_marsh", "l7_shipwreck_cove", "l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+## Since FX-1 (BI-31 and BI-32 merged) every campaign level is built.
+const BUILT := REAL_IDS
 
 
 func test_real_campaign() -> void:
@@ -15,8 +18,16 @@ func test_real_campaign() -> void:
 		check_eq(e["scene"], Campaign.SCENE_DIR + REAL_IDS[i] + ".tscn", "scene path")
 		check_eq(e["json"], Campaign.JSON_DIR + REAL_IDS[i] + ".json", "json path")
 		check_eq(e["available"], ResourceLoader.exists(e["scene"]), "available follows the scene")
-	check_true(c.entry("l1_beach_camp")["available"], "L1 available")
-	check_true(c.entry("l2_farm_meadow")["available"], "L2 available")
+	for i in REAL_IDS.size():
+		var e := c.entry(REAL_IDS[i])
+		check_eq(e["available"], BUILT.has(REAL_IDS[i]), "%s availability" % REAL_IDS[i])
+		if not BUILT.has(REAL_IDS[i]):
+			check_eq(e["title_key"], "", "%s has no title yet" % REAL_IDS[i])
+		else:
+			check_eq(e["title_key"], "level.%s.title" % REAL_IDS[i], "%s title key" % REAL_IDS[i])
+	check_eq(c.next_id("l5_volcano_cliffs"), "l6_mangrove_marsh", "L6 follows L5")
+	check_eq(c.next_id("l9_crystal_caves"), "l10_sky_temple_ruins", "L10 follows L9")
+	check_true(c.is_last("l10_sky_temple_ruins"), "L10 is last")
 
 
 func test_fixture_campaign_and_navigation() -> void:

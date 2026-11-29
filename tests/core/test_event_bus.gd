@@ -11,6 +11,9 @@ const FROZEN := [
 	"entity_respawned", "event_warning", "fx_anchor", "fx_anchor_node",
 	"announcer_line",
 	"level_restarted",
+	"castaway_pinched",
+	"event_impact",
+	"entity_slipped",
 ]
 
 var _got: Array = []

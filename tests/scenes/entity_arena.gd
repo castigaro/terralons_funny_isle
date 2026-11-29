@@ -2,7 +2,8 @@ extends Node2D
 ## Test arena for animals and items (tests only, also runnable windowed): level bounds (group level_bounds), a rock,
 ## a water strip with a surface provider, a respawn_area pocket behind a wall, a cage zone (pen), a pond zone on the
 ## water, one animal per kind and one item per kind at their home points, the castaway and the EntityRegistry.
-## Set animal_kinds / item_kinds before adding the arena to the tree to build only some entities (null = all).
+## Set animal_kinds / item_kinds before adding the arena to the tree to build only some entities (null = all, except
+## slip items such as the banana peel, which only join when listed, so they never trip the other entity tests).
 ## Windowed: Godot_v4.7.2-stable_win64.exe --path . res://tests/scenes/entity_arena.tscn [-- --arena-demo]
 ## [--arena-shot=<png path>] saves a screenshot of the running demo every 2 seconds and [--arena-quit=<s>] ends it.
 
@@ -27,11 +28,11 @@ const BOUND_THICKNESS := 200.0
 const ANIMAL_HOMES := {
 	"chicken": Vector2(320, 220), "duck": Vector2(330, 560), "goat": Vector2(560, 240), "pig": Vector2(760, 200),
 	"monkey": Vector2(600, 520), "parrot": Vector2(1250, 230), "penguin": Vector2(180, 420),
-	"frog": Vector2(1000, 520),
+	"frog": Vector2(1000, 520), "crab": Vector2(1460, 400),
 }
 const ITEM_HOMES := {
 	"coconut": Vector2(460, 680), "hat": Vector2(820, 640), "bucket": Vector2(1000, 160),
-	"sand_pail": Vector2(1150, 330),
+	"sand_pail": Vector2(1150, 330), "banana_peel": Vector2(1120, 60),
 }
 
 var animal_kinds: Variant = null
@@ -55,7 +56,7 @@ func _ready() -> void:
 	if animal_kinds == null:
 		animal_kinds = EntityDefs.animal_kinds()
 	if item_kinds == null:
-		item_kinds = EntityDefs.item_kinds()
+		item_kinds = EntityDefs.item_kinds().filter(func(k: String) -> bool: return not EntityDefs.get_item(k).has("slip"))
 	_floor(AREA, TEX_SAND)
 	_floor(CAGE, TEX_GRASS)
 	_floor(WATER, TEX_WATER)

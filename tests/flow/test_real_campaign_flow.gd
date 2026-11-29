@@ -8,7 +8,10 @@ const CAMPAIGN := "res://data/campaign.json"
 const REAL_LEVELS := "res://data/levels"
 const L1 := "l1_beach_camp"
 const L2 := "l2_farm_meadow"
-const LATER := ["l3_jungle", "l4_lagoon", "l5_volcano_cliffs"]
+const LATER := ["l3_jungle", "l4_lagoon", "l5_volcano_cliffs", "l6_mangrove_marsh", "l7_shipwreck_cove",
+		"l8_bamboo_hot_springs", "l9_crystal_caves", "l10_sky_temple_ruins"]
+## Every campaign level is built since FX-1, so no tile shows "Coming soon".
+const UNBUILT := []
 const LevelDriver := preload("res://tests/support/level_driver.gd")
 const LIMIT_TICKS := 60 * 200
 
@@ -68,6 +71,8 @@ func test_title_to_l1_win_and_next_to_l2() -> void:
 	check_eq(select.call("tile_state", L2), "locked", "L2 locked")
 	for id in LATER:
 		check_eq(select.call("tile_state", id), "locked", "%s locked" % id)
+	for id in UNBUILT:
+		check_eq(select.call("tile_state", id), "soon", "%s coming soon" % id)
 	check_eq(focused(), select.call("tile_button", L1), "L1 focused")
 	await key(KEY_ENTER)
 	check_eq(screen(), FlowRules.Screen.INTRO, "intro card")

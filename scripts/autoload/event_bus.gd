@@ -73,3 +73,13 @@ signal fx_anchor_node(kind: String, node: Node2D)
 # Announcer caption (BI-9): emitted by the Audio autoload when a line starts; seconds is how long to show it.
 @warning_ignore("unused_signal")
 signal announcer_line(line_id: String, caption_key: String, seconds: float)
+# Pinch (BI-28): an animal with a "pinch" block pinched the castaway; cause is its kind.
+@warning_ignore("unused_signal")
+signal castaway_pinched(cause: String)
+# Impact (BI-29): one landing of a multi-impact event at a world position (barrel barrage).
+@warning_ignore("unused_signal")
+signal event_impact(event_id: String, event_type: String, position: Vector2)
+# Slip (BI-31): an animal or the castaway slipped on an item with a "slip" block; kind is the slipper's kind
+# ("castaway" for the castaway).
+@warning_ignore("unused_signal")
+signal entity_slipped(kind: String, position: Vector2)

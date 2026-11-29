@@ -88,3 +88,57 @@ func test_slider_save_is_debounced_and_flushed() -> void:
 	Settings.set_value(SettingsModel.KEY_MUSIC, 0.6, false)
 	await frames(int(ceilf(Balance.get_float("flow", "settings_save_debounce_s") * 60.0)) + 5)
 	check_eq(read_json(Settings.file_path())["music_volume"], 0.6, "written after the debounce")
+
+
+const REAL_CAMPAIGN := "res://data/campaign.json"
+const OLD_IDS := ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"]
+const L6 := "l6_mangrove_marsh"
+const L7 := "l7_shipwreck_cove"
+
+
+## Copies a 1.2.x progress.json fixture into a fresh data folder and loads it through the Progress autoload.
+func _load_old_save(sub: String, fixture: String) -> Dictionary:
+	var dir := use_data_dir(sub)
+	var original: Dictionary = read_json(fixture)
+	write_file(dir.path_join("progress.json"), FileAccess.get_file_as_string(fixture))
+	Progress.use_campaign(REAL_CAMPAIGN)
+	check_eq(Progress.last_status(), "ok", "%s loads" % fixture)
+	return original
+
+
+func _check_old_values(original: Dictionary, label: String) -> void:
+	var model := Progress.model()
+	for level_id in OLD_IDS:
+		var raw: Variant = (original["levels"] as Dictionary).get(level_id)
+		if raw == null:
+			check_false(model.is_won(level_id), "%s: %s not won" % [label, level_id])
+			continue
+		check_true(model.is_won(level_id), "%s: %s won" % [label, level_id])
+		check_eq(model.best_stars(level_id), int(raw["best_stars"]), "%s: %s stars" % [label, level_id])
+		check_eq(model.best_time(level_id), float(raw["best_time_s"]), "%s: %s best time" % [label, level_id])
+
+
+func test_1_2_x_save_with_l5_won_unlocks_l6() -> void:
+	var original := _load_old_save("persist_old_l5_won", "res://tests/fixtures/flow/progress_1_2_x_l5_won.json")
+	check_eq(Progress.campaign().size(), 10, "ten-level campaign")
+	_check_old_values(original, "loaded")
+	check_true(Progress.model().is_unlocked(L6), "L6 unlocked because L5 was won")
+	check_false(Progress.model().is_unlocked(L7), "L7 locked until L6 is won")
+	check_eq(Progress.model().first_open_id(), L6, "focus goes to L6")
+	Progress.save()
+	var saved: Dictionary = read_json(Progress.file_path())
+	check_eq(saved["schema_version"], 1.0, "schema version stays 1")
+	Progress.reload()
+	_check_old_values(original, "re-saved")
+	Progress.record_win(L6, 3, 170.0)
+	check_true(Progress.model().is_unlocked(L7), "L7 unlocks after winning L6")
+	Progress.reset_for_tests()
+
+
+func test_1_2_x_save_with_l5_open_keeps_l6_locked() -> void:
+	var original := _load_old_save("persist_old_l5_open", "res://tests/fixtures/flow/progress_1_2_x_l5_open.json")
+	_check_old_values(original, "loaded")
+	check_true(Progress.model().is_unlocked("l5_volcano_cliffs"), "L5 open")
+	check_false(Progress.model().is_unlocked(L6), "L6 locked while L5 is not won")
+	check_eq(Progress.model().first_open_id(), "l5_volcano_cliffs", "focus stays on L5")
+	Progress.reset_for_tests()

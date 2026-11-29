@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/geyser_vent.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/graphics/bamboo-derived/stone_vent.png" id="2_stone"]
+[ext_resource type="Texture2D" path="res://assets/graphics/smoke/PNG/White puff/whitePuff05.png" id="3_puff"]
+
+[sub_resource type="Gradient" id="WispRamp"]
+colors = PackedColorArray(0.92, 0.98, 0.96, 0, 0.92, 0.98, 0.96, 0.45, 0.92, 0.98, 0.96, 0)
+offsets = PackedFloat32Array(0, 0.3, 1)
+
+[node name="GeyserVent" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Stone" type="Sprite2D" parent="."]
+z_index = -2
+z_as_relative = false
+texture = ExtResource("2_stone")
+
+[node name="Wisps" type="CPUParticles2D" parent="."]
+z_index = 1
+z_as_relative = false
+amount = 6
+lifetime = 2.2
+preprocess = 2.2
+texture = ExtResource("3_puff")
+emission_shape = 1
+emission_sphere_radius = 16.0
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(3, -14)
+initial_velocity_min = 18.0
+initial_velocity_max = 30.0
+scale_amount_min = 0.12
+scale_amount_max = 0.22
+color_ramp = SubResource("WispRamp")

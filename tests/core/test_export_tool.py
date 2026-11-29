@@ -61,8 +61,8 @@ class PresetTest(unittest.TestCase):
         match = re.search(r'^exclude_filter="([^"]*)"', text, re.M)
         self.assertIsNotNone(match)
         self.assertIn("tests/*", match.group(1))
-        self.assertIn('application/file_version="1.2.1.0"', text)
-        self.assertIn('application/product_version="1.2.1.0"', text)
+        self.assertIn('application/file_version="1.3.0.0"', text)
+        self.assertIn('application/product_version="1.3.0.0"', text)
 
     def test_gitignore(self):
         lines = [ln.strip() for ln in (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()]
@@ -79,7 +79,7 @@ class PresetTest(unittest.TestCase):
 
     def test_release_version(self):
         text = (REPO / "project.godot").read_text(encoding="utf-8")
-        self.assertIn('config/version="1.2.1"', text)
+        self.assertIn('config/version="1.3.0"', text)
 
 
 
@@ -90,6 +90,29 @@ class ContentProblemsTest(unittest.TestCase):
 
     def test_clean_output_has_no_problems(self):
         self.assertEqual(export.content_problems(chr(10).join(["Godot Engine v4.7.2", "SMOKE OK"])), [])
+
+
+class MissingSpriteProofTest(unittest.TestCase):
+    def test_problems_naming_the_removed_sprite_are_kept(self):
+        out = chr(10).join(["rc=1", "SMOKE FAIL level l1_beach_camp: unknown kind chicken",
+                            "WARNING: Animal: unknown kind goat", "SMOKE OK"])
+        named = export.proof_missing_problems(out)
+        self.assertEqual(named, ["SMOKE FAIL level l1_beach_camp: unknown kind chicken"])
+
+    def test_clean_output_names_nothing(self):
+        self.assertEqual(export.proof_missing_problems(chr(10).join(["rc=0", "SMOKE OK"])), [])
+
+    def test_proof_lives_below_testdata_and_removes_a_real_sprite(self):
+        self.assertTrue(export.PROOF_DIR.is_relative_to(common.TESTDATA))
+        self.assertTrue((REPO / export.PROOF_SPRITE).is_file())
+
+    def test_option_dispatches_to_the_proof(self):
+        original = export.prove_missing_sprite
+        export.prove_missing_sprite = lambda: 42
+        try:
+            self.assertEqual(export.main(["--prove-missing-sprite"]), 42)
+        finally:
+            export.prove_missing_sprite = original
 
 
 if __name__ == "__main__":

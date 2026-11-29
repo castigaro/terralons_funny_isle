@@ -3,7 +3,9 @@ extends CharacterBody2D
 ## Scene shell of every animal kind: runs the generic AnimalBrain on the perception from the EntityRegistry, moves
 ## the body, respawns it home when it became unreachable (A5) and reports reactions on the EventBus. Implements
 ## the Grabbable contract, so the castaway can grab, carry and throw it. Animals are never harmed: a hit only
-## pushes them and makes them dizzy for a moment.
+## pushes them and makes them dizzy for a moment. A kind with a "pinch" block pinches the castaway when he touches
+## it while it is free (never while carried or flying); the castaway decides whether the pinch lands. Running onto a
+## slip item makes it slide and spin (BI-31).
 
 const GROUP := "level_entity"
 const REGISTRY_GROUP := "entity_registry"
@@ -109,6 +111,23 @@ func _physics_process(delta: float) -> void:
 	_move(intent, delta)
 	_emit(intent)
 	_present(intent, delta)
+	_try_pinch(reg)
+
+
+## Pinches the castaway in contact (not dashing, not carrying this animal); only an accepted pinch starts the
+## cooldown.
+func _try_pinch(reg: Node) -> void:
+	if reg == null or not brain.can_pinch():
+		return
+	var castaway: Node2D = reg.call("get_castaway")
+	if castaway == null or not castaway.has_method("pinch"):
+		return
+	if castaway.call("get_carried") == self or bool(castaway.call("is_dashing")):
+		return
+	if castaway.global_position.distance_to(global_position) > cfg.pinch_contact_px + body_radius():
+		return
+	if castaway.call("pinch", kind, def["pinch"]):
+		brain.note_pinch()
 
 
 func _move(intent: Dictionary, delta: float) -> void:
@@ -221,11 +240,30 @@ func panic(seconds: float) -> void:
 	brain.panic(seconds)
 
 
+## A slip on an item (BI-31): params is its "slip" block (slide_speed, slide_seconds, spin_turns). The animal slides
+## along dir and spins; returns false while it cannot slip.
+func slip(dir: Vector2, params: Dictionary) -> bool:
+	if not is_free() or not brain.slip(dir, float(params.get("slide_speed", 0.0)),
+			float(params.get("slide_seconds", 0.0))):
+		return false
+	visual.play_spin(int(params.get("spin_turns", 1)), brain.slip_total)
+	return true
+
+
 func relocate_to(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	_wall_normal = Vector2.ZERO
 	reset_physics_interpolation()
+
+
+## A wind gust (BI-32) pushes the free animal by offset; walls and water bodies stop it. Returns the applied offset.
+func wind_push(offset: Vector2) -> Vector2:
+	if not is_free() or offset == Vector2.ZERO:
+		return Vector2.ZERO
+	var from := global_position
+	move_and_collide(offset)
+	return global_position - from
 
 
 func reset_to_home() -> void:

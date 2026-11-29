@@ -59,6 +59,8 @@ var _star_label: Label
 var _star_state: TextureRect
 var _cue_panel: PanelContainer
 var _cue_icon: TextureRect
+## Turned copy of the cue icon (event cues with a direction); a child of the icon, so the container never resets it.
+var _cue_turn: TextureRect
 var _cue_label: Label
 var _banner: PanelContainer
 var _banner_label: Label
@@ -70,6 +72,9 @@ var _verb_label: Label
 var _hint_key := ""
 var _hint_left := 0.0
 var _cue_key := ""
+## Format args of the shown cue (event cues with a value, e.g. the wind direction) and the key of the last event cue.
+var _cue_args := {}
+var _event_cue_key := ""
 var _verb := "none"
 var _warning := false
 var _pulse_time := 0.0
@@ -195,6 +200,11 @@ func _build() -> void:
 	_cue_panel.add_child(cue_box)
 	_cue_icon = _icon("CueIcon", "")
 	cue_box.add_child(_cue_icon)
+	_cue_turn = _icon("CueTurn", "")
+	_cue_turn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cue_turn.pivot_offset = _cue_turn.custom_minimum_size / 2.0
+	_cue_turn.visible = false
+	_cue_icon.add_child(_cue_turn)
 	_cue_label = _label("CueLabel", int(_cfg.get("cue_font_size", 1)))
 	cue_box.add_child(_cue_label)
 	_cue_panel.visible = false
@@ -551,19 +561,55 @@ func _on_event_warning(_event_id: String, event_type: String, _seconds_until: fl
 	_show_cue(WARN_KEY_PREFIX + event_type, ICON_WARN, false)
 
 
-func _show_cue(key: String, icon: String, priority: bool) -> void:
+func _show_cue(key: String, icon: String, priority: bool, args: Dictionary = {}, icon_rotation: float = 0.0) -> bool:
 	var result := _throttle.offer(key, _clock, priority)
 	if result == HudModel.CueThrottle.Result.BLOCKED:
-		return
+		return false
 	_cue_key = key
-	_cue_icon.texture = load(icon) if icon != "" and ResourceLoader.exists(icon) else null
+	_cue_args = args.duplicate(true)
+	var tex: Texture2D = load(icon) if icon != "" and ResourceLoader.exists(icon) else null
+	var turned := not is_zero_approx(icon_rotation)
+	_cue_icon.texture = null if turned else tex
+	_cue_turn.texture = tex if turned else null
+	_cue_turn.rotation = icon_rotation
+	_cue_turn.visible = turned
 	_apply_cue_text()
 	_cue_panel.visible = true
 	force_layout()
+	return true
+
+
+## An event cue with format args and an icon turned by icon_rotation (BI-32: the wind direction chip, the compass
+## word carries the direction, the arrow only repeats it). It never cuts off a visible event warning cue. Returns false
+## when it was not shown.
+func show_event_cue(key: String, args: Dictionary, icon: String, icon_rotation: float, priority: bool) -> bool:
+	if _cue_panel.visible and _cue_key.begins_with(WARN_KEY_PREFIX):
+		return false
+	var shown := _show_cue(key, icon, priority, args, icon_rotation)
+	if shown:
+		_event_cue_key = key
+	return shown
+
+
+## Hides the cue when it is still the last event cue shown by show_event_cue.
+func hide_event_cue() -> void:
+	if _cue_panel.visible and _cue_key == _event_cue_key:
+		_hide_cue()
+	_event_cue_key = ""
+
+
+## Rotation of the visible cue icon in radians (0 for an upright icon).
+func current_cue_icon_rotation() -> float:
+	return _cue_turn.rotation if _cue_panel.visible and _cue_turn.visible else 0.0
+
+
+## Format args of the visible cue.
+func current_cue_args() -> Dictionary:
+	return _cue_args.duplicate(true) if _cue_panel.visible else {}
 
 
 func _apply_cue_text() -> void:
-	_cue_label.text = _text(_cue_key)
+	_cue_label.text = I18n.t(_cue_key, _cue_args) if not _cue_args.is_empty() else _text(_cue_key)
 	var size_max := int(_cfg.get("cue_font_size", 1))
 	var size_min := int(_cfg.get("cue_min_font_size", size_max))
 	var limit := float(_cfg.get("cue_max_width_px", 1)) - float(_cfg.get("icon_size_px", 0)) \
@@ -577,6 +623,9 @@ func _apply_cue_text() -> void:
 func _hide_cue() -> void:
 	_cue_panel.visible = false
 	_cue_key = ""
+	_cue_args = {}
+	_cue_turn.visible = false
+	_cue_turn.rotation = 0.0
 
 
 func current_cue_key() -> String:
@@ -912,6 +961,7 @@ func overflow_sample(title_keys: Array = [], hint_key_override: String = "") -> 
 	_cue_key = _longest(cue_keys)
 	_apply_cue_text()
 	_cue_icon.texture = load(ICON_HINT)
+	_cue_turn.visible = false
 	_cue_panel.visible = true
 	_banner.visible = true
 	var verbs: Dictionary = config().get("verbs", {})

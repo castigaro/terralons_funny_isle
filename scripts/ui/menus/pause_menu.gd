@@ -1,10 +1,11 @@
 extends MenuScreen
-## Pause menu (Esc): Resume, Restart (R), Settings, Level select and Quit over the frozen level. Esc resumes and
+## Pause menu (Esc): Resume, Restart (R), Settings, Controls, Level select and Quit over the frozen level. Esc resumes and
 ## R restarts from here as well.
 
 signal resume_pressed
 signal restart_pressed
 signal settings_pressed
+signal controls_pressed
 signal level_select_pressed
 signal quit_pressed
 
@@ -16,6 +17,7 @@ const ICON_QUIT := "res://assets/ui/ui-pack/PNG/Yellow/Default/icon_cross.png"
 var resume_button: Button
 var restart_button: Button
 var settings_button: Button
+var controls_button: Button
 var level_select_button: Button
 var quit_button: Button
 
@@ -27,6 +29,7 @@ func _build() -> void:
 	resume_button = _add(column, make_button("menu.resume", ICON_RESUME), resume_pressed)
 	restart_button = _add(column, make_button("menu.restart", ICON_RESTART), restart_pressed)
 	settings_button = _add(column, make_button("menu.settings"), settings_pressed)
+	controls_button = _add(column, make_button("menu.controls"), controls_pressed)
 	level_select_button = _add(column, make_button("menu.level_select", ICON_LEVELS), level_select_pressed)
 	quit_button = _add(column, make_button("menu.quit", ICON_QUIT), quit_pressed)
 	_first_focus = resume_button

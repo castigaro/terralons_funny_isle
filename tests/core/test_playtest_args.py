@@ -17,6 +17,10 @@ class PlaytestArgsTest(unittest.TestCase):
         self.assertEqual(args[args.index("--") - 1], playtest.SCRIPT)
         self.assertGreater(args.index("--locale=de"), args.index("--"))
 
+    def test_display_mode_is_kept(self):
+        args = playtest.build_args(Path("out"), "", 9.0)
+        self.assertGreater(args.index("--display=keep"), args.index("--"))
+
     def test_default_locale_is_english(self):
         self.assertIn("--locale=en", playtest.build_args(Path("out"), "l1", 9.0))
 
@@ -47,6 +51,19 @@ class PlaytestArgsTest(unittest.TestCase):
                 playtest.main(["--size", "huge"])
             finally:
                 sys.stderr = stderr
+
+    def test_exit_code_needs_finish_done(self):
+        self.assertEqual(playtest.exit_code(0, ["PLAYTEST level=l1 won=true", "FINISH DONE"]), 0)
+        self.assertEqual(playtest.exit_code(0, ["FINISH FAILED cannot start l10_sky_temple_ruins"]), 1)
+        self.assertEqual(playtest.exit_code(1, ["FINISH DONE"]), 1)
+        self.assertEqual(playtest.exit_code(0, []), 1)
+
+    def test_playtest_script_unlocks_ahead_and_fails_loudly(self):
+        text = (common.REPO / "tools" / "playtest.gd").read_text(encoding="utf-8")
+        self.assertIn('load("res://tests/support/unlock_ahead.gd")', text)
+        self.assertIn('"wins_needed"', text)
+        self.assertIn('_finish("FAILED " + ", ".join(failures), 1)', text)
+        self.assertIn("campaign_complete=", text)
 
 
 if __name__ == "__main__":

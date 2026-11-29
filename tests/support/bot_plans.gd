@@ -1,7 +1,8 @@
 extends RefCounted
 ## Declarative level knowledge for the bot: per level the shipped scene and the task steps in play order.
 ## A step names its task, the entity kinds that serve it (tried in order), a zone whose members are already
-## delivered (skip_zone) and the use target node the carried entity goes to.
+## delivered (skip_zone) and the use target node the carried entity goes to. A step with "mode": "slip" serves a
+## count task by slipping one of its "victims" kinds on a thrown item of its kinds (tests/support/bot_slip.gd).
 
 const PLANS := {
 	"l1_beach_camp": {
@@ -56,6 +57,83 @@ const PLANS := {
 			{"task": "pig_to_mud_pool", "kinds": ["pig"], "skip_zone": "mud_pool", "target": "Actors/MudGate"},
 			{"task": "shelter_flock", "kinds": ["chicken", "goat"], "skip_zone": "shelter",
 					"target": "Actors/ShelterGate"},
+		],
+	},
+	"l6_mangrove_marsh": {
+		"scene": "res://scenes/levels/l6_mangrove_marsh.tscn",
+		"json": "res://data/levels/l6_mangrove_marsh.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_crab", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Crab1/WearTarget"},
+			{"task": "coconut_to_monkey", "kinds": ["coconut"], "skip_zone": "",
+					"target": "Actors/Monkey1/DeliveryTarget"},
+			{"task": "crabs_to_tide_pool", "kinds": ["crab"], "skip_zone": "tide_pool", "target": "Actors/TidePoolGate"},
+			{"task": "frogs_to_lily_pads", "kinds": ["frog"], "skip_zone": "lily_pads", "target": "Actors/LilyPadJetty"},
+			{"task": "goat_to_boardwalk", "kinds": ["goat"], "skip_zone": "boardwalk", "target": "Actors/BoardwalkGate"},
+		],
+	},
+	"l7_shipwreck_cove": {
+		"scene": "res://scenes/levels/l7_shipwreck_cove.tscn",
+		"json": "res://data/levels/l7_shipwreck_cove.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "penguin_to_lifeboat", "kinds": ["penguin"], "skip_zone": "lifeboat", "target": "Actors/LifeboatGate"},
+			{"task": "chickens_to_hen_crate", "kinds": ["chicken"], "skip_zone": "hen_crate", "target": "Actors/HenCrateGate"},
+			{"task": "crabs_to_rock_pool", "kinds": ["crab"], "skip_zone": "rock_pool", "target": "Actors/RockPoolGate"},
+			{"task": "pigs_to_galley", "kinds": ["pig"], "skip_zone": "galley", "target": "Actors/GalleyGate"},
+			{"task": "hat_on_chicken", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Chicken1/WearTarget"},
+		],
+	},
+	"l8_bamboo_hot_springs": {
+		"scene": "res://scenes/levels/l8_bamboo_hot_springs.tscn",
+		"json": "res://data/levels/l8_bamboo_hot_springs.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_duck", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Duck1/WearTarget"},
+			{"task": "goats_to_bamboo_pen", "kinds": ["goat"], "skip_zone": "bamboo_pen", "target": "Actors/BambooPenGate"},
+			{"task": "ducks_to_bath_house", "kinds": ["duck"], "skip_zone": "bath_house", "target": "Actors/BathHouseGate"},
+			{"task": "frogs_to_moss_garden", "kinds": ["frog"], "skip_zone": "moss_garden",
+					"target": "Actors/MossGardenGate"},
+			{"task": "penguins_to_cool_grotto", "kinds": ["penguin"], "skip_zone": "cool_grotto",
+					"target": "Actors/CoolGrottoGate"},
+		],
+	},
+	"l9_crystal_caves": {
+		"scene": "res://scenes/levels/l9_crystal_caves.tscn",
+		"json": "res://data/levels/l9_crystal_caves.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "slip_two_animals", "mode": "slip", "kinds": ["banana_peel"], "victims": ["goat", "chicken", "crab"],
+					"skip_zone": "", "target": ""},
+			{"task": "hat_on_frog", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Frog1/WearTarget"},
+			{"task": "goats_to_mine_cart", "kinds": ["goat"], "skip_zone": "mine_cart", "target": "Actors/MineCartGate"},
+			{"task": "chickens_to_lantern_nook", "kinds": ["chicken"], "skip_zone": "lantern_nook",
+					"target": "Actors/LanternNookGate"},
+			{"task": "crabs_to_crystal_pool", "kinds": ["crab"], "skip_zone": "crystal_pool",
+					"target": "Actors/CrystalPoolGate"},
+			{"task": "ducks_to_glow_pool", "kinds": ["duck"], "skip_zone": "glow_pool", "target": "Actors/GlowPoolJetty"},
+			{"task": "penguins_to_frost_hollow", "kinds": ["penguin"], "skip_zone": "frost_hollow",
+					"target": "Actors/FrostHollowGate"},
+		],
+	},
+	"l10_sky_temple_ruins": {
+		"scene": "res://scenes/levels/l10_sky_temple_ruins.tscn",
+		"json": "res://data/levels/l10_sky_temple_ruins.json",
+		"hold_style": "staged",
+		"steps": [
+			{"task": "hat_on_frog", "kinds": ["hat"], "skip_zone": "", "target": "Actors/Frog1/WearTarget"},
+			{"task": "parrot_to_bell_tower", "kinds": ["parrot"], "skip_zone": "bell_tower",
+					"target": "Actors/BellTowerGate"},
+			{"task": "goats_to_column_hall", "kinds": ["goat"], "skip_zone": "column_hall",
+					"target": "Actors/ColumnHallGate"},
+			{"task": "chickens_to_bell_shrine", "kinds": ["chicken"], "skip_zone": "bell_shrine",
+					"target": "Actors/BellShrineGate"},
+			{"task": "ducks_to_reflecting_pool", "kinds": ["duck"], "skip_zone": "reflecting_pool",
+					"target": "Actors/ReflectingPoolGate"},
+			{"task": "pig_to_old_kitchen", "kinds": ["pig"], "skip_zone": "old_kitchen", "target": "Actors/OldKitchenGate"},
+			{"task": "frogs_to_lotus_basin", "kinds": ["frog"], "skip_zone": "lotus_basin",
+					"target": "Actors/LotusBasinGate"},
+			{"task": "penguins_to_sky_well", "kinds": ["penguin"], "skip_zone": "sky_well", "target": "Actors/SkyWellGate"},
 		],
 	},
 }

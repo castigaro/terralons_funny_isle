@@ -4,6 +4,8 @@ extends MenuScreen
 ## click. Next is disabled when it would only retry (loss with the next level still locked); Retry gets the focus.
 ## One headline and one star row: earned stars pop in once, one after another (result_star_interval_s apart), and
 ## then stay; reduce motion, a second setup() or pressing a button snaps them to their final look.
+## Winning the last campaign level shows the campaign-complete heading, a celebration line and a Credits button in
+## place of "Next level" (BI-32).
 
 signal retry_pressed
 signal next_pressed
@@ -20,6 +22,7 @@ var stars: Array = []
 var time_label: Label
 var best_label: Label
 var missing_label: Label
+var campaign_label: Label
 var retry_button: Button
 var next_button: Button
 var level_select_button: Button
@@ -63,6 +66,10 @@ func _build() -> void:
 	missing_label = make_wrapping_label("")
 	missing_label.visible = false
 	box.add_child(missing_label)
+	campaign_label = make_wrapping_label("menu.result.campaign_line")
+	campaign_label.name = "CampaignLine"
+	campaign_label.visible = false
+	box.add_child(campaign_label)
 	var buttons := HBoxContainer.new()
 	buttons.name = "Buttons"
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -82,11 +89,15 @@ func _add(box: Control, button: Button, sig: Signal) -> Button:
 	return button
 
 
-## data: {won: bool, stars: int, time_left: float, new_best: bool, missing_keys: Array, next_enabled: bool}.
+## data: {won: bool, stars: int, time_left: float, new_best: bool, missing_keys: Array, next_enabled: bool,
+## campaign_complete: bool}; campaign_complete only counts on a win.
 func setup(data: Dictionary) -> void:
 	_data = data.duplicate()
 	var won := bool(data.get("won", false))
-	bind_text(heading, "menu.result.won" if won else "menu.result.lost")
+	var complete := won and bool(data.get("campaign_complete", false))
+	bind_text(heading, "menu.result.campaign_complete" if complete else ("menu.result.won" if won else "menu.result.lost"))
+	campaign_label.visible = complete
+	bind_text(next_button, "menu.result.to_credits" if complete else "menu.next")
 	var count := int(data.get("stars", 0))
 	for i in stars.size():
 		(stars[i] as TextureRect).texture = load(STAR_FULL if i < count else STAR_EMPTY)

@@ -114,6 +114,53 @@ func test_credits_after_winning_the_last_level() -> void:
 	check_eq(Audio.current_music(), "title", "title music again")
 
 
+func test_campaign_complete_after_winning_the_last_level() -> void:
+	await open_flow("result_campaign", "res://tests/fixtures/flow/campaign_two.json")
+	Progress.record_win(SAMPLE, 1, 20.0)
+	await _start(SMALL)
+	await win_level()
+	var result := screen_node()
+	check_eq((result.get("heading") as Label).text, "You finished the campaign!", "campaign-complete heading")
+	var line: Label = result.get("campaign_label")
+	check_true(line.visible, "celebration line shown")
+	check_eq(line.text, "All ten islands are safe – what a castaway!", "celebration line")
+	check_eq((result.get("next_button") as Button).text, "Credits", "Next reads Credits")
+	await wait_guard()
+	check_eq(focused(), result.get("next_button"), "Credits focused")
+	await key(KEY_ENTER)
+	check_eq(screen(), FlowRules.Screen.CREDITS, "Enter opens the credits")
+
+
+func test_campaign_complete_in_german() -> void:
+	await open_flow("result_campaign_de", "res://tests/fixtures/flow/campaign_two.json")
+	I18n.set_locale("de")
+	Progress.record_win(SAMPLE, 1, 20.0)
+	await _start(SMALL)
+	await win_level()
+	var result := screen_node()
+	check_eq((result.get("heading") as Label).text, "Kampagne geschafft!", "German heading")
+	check_eq((result.get("campaign_label") as Label).text, "Alle zehn Inseln gerettet – was für ein Inselheld!",
+			"German line")
+	check_eq((result.get("next_button") as Button).text, "Abspann", "German Credits button")
+	I18n.set_locale("en")
+
+
+func test_normal_win_and_loss_show_no_campaign_line() -> void:
+	await open_flow("result_campaign_normal")
+	var result: Node = null
+	await _start()
+	await win_level()
+	result = screen_node()
+	check_eq((result.get("heading") as Label).text, "Level complete!", "normal win heading")
+	check_false((result.get("campaign_label") as Label).visible, "no line on a normal win")
+	check_eq((result.get("next_button") as Button).text, "Next level", "Next level button")
+	result.call("setup", {"won": false, "stars": 0, "time_left": 0.0, "missing_keys": [], "next_enabled": false,
+			"campaign_complete": true})
+	check_eq((result.get("heading") as Label).text, "Time's up!", "a loss ignores campaign_complete")
+	check_false((result.get("campaign_label") as Label).visible, "no line on a loss")
+	check_eq((result.get("next_button") as Button).text, "Next level", "Next level button on a loss")
+
+
 
 func _best_shown() -> bool:
 	return (screen_node().get("best_label") as Label).visible

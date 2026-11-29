@@ -1,6 +1,7 @@
 class_name SmokeContent
 extends RefCounted
-## Content check of the smoke mode: every animal and item sprite loads and every campaign level builds with only known kinds.
+## Content check of the smoke mode: every animal and item sprite loads and every available campaign level builds with only known kinds
+## (levels whose scene does not exist yet are skipped).
 
 ## Returns "" when all sprites load and all levels instantiate with resolved kinds, else the first problem found.
 static func problem(host: Node) -> String:
@@ -13,6 +14,8 @@ static func problem(host: Node) -> String:
 		if reason != "":
 			return reason
 	for level_id in Progress.campaign().ids():
+		if not Progress.campaign().entry(level_id)["available"]:
+			continue
 		var reason := await _level_problem(host, String(level_id))
 		if reason != "":
 			return reason

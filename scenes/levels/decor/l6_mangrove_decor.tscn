@@ -1,0 +1,802 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/props/sway_prop.tscn" id="1_sway"]
+[ext_resource type="Texture2D" path="res://assets/graphics/mangrove-derived/mangrove_tree.png" id="t_mangrove_tree"]
+[ext_resource type="Texture2D" path="res://assets/graphics/mangrove-derived/mangrove_roots.png" id="t_mangrove_roots"]
+[ext_resource type="Texture2D" path="res://assets/graphics/mangrove-derived/reeds.png" id="t_reeds"]
+
+[node name="MangroveDecor" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Tree001" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1088, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.539
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree002" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4314, 1024)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.529
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree003" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(448, 1306)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.599
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree004" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(704, 102)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.599
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree005" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(38, 640)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.594
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree006" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1446, 2458)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.514
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree007" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3776, 1178)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.502
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree008" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1216, 102)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.602
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree009" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1446, 1306)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.506
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree010" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3904, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.558
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree011" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(38, 1792)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.519
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree012" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(38, 2176)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.545
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree013" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4314, 2432)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.521
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree014" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(704, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.541
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree015" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4314, 1664)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.57
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree016" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(832, 794)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.557
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree017" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4314, 2048)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.519
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree018" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2624, 2022)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.501
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree019" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2214, 870)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.576
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree020" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2624, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.544
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree021" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3264, 2330)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.612
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree022" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3520, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.588
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree023" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1856, 102)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.617
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree024" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2010, 512)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.514
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree025" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3136, 102)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.51
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree026" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3110, 538)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.599
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree027" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2112, 2842)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.524
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Tree028" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3418, 1280)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.508
+shadow_width_share = 0.6
+occlusion_fade = true
+
+[node name="Tree029" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3520, 102)
+texture = ExtResource("t_mangrove_tree")
+sprite_scale = 0.551
+shadow_width_share = 0.6
+occlusion_fade = true
+flip_h = true
+
+[node name="Roots001" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(832, 608)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.442
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots002" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(832, 224)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.41
+shadow_width_share = 0.8
+
+[node name="Roots003" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1344, 1120)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.386
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots004" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(576, 992)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.448
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots005" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1216, 224)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.479
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots006" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(832, 2656)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.47
+shadow_width_share = 0.8
+
+[node name="Roots007" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4160, 2528)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.469
+shadow_width_share = 0.8
+
+[node name="Roots008" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(192, 1888)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.427
+shadow_width_share = 0.8
+
+[node name="Roots009" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(192, 1120)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.436
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots010" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3392, 224)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.449
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots011" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4032, 1888)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.467
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots012" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3776, 2656)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.416
+shadow_width_share = 0.8
+
+[node name="Roots013" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4160, 736)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.391
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots014" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3392, 2144)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.39
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots015" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3392, 2528)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.475
+shadow_width_share = 0.8
+
+[node name="Roots016" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2880, 2144)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.433
+shadow_width_share = 0.8
+
+[node name="Roots017" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3008, 2528)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.432
+shadow_width_share = 0.8
+
+[node name="Roots018" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3264, 1120)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.381
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots019" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3264, 608)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.446
+shadow_width_share = 0.8
+
+[node name="Roots020" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2624, 2656)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.386
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots021" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2880, 608)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.426
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots022" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1856, 736)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.457
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots023" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2240, 2016)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.444
+shadow_width_share = 0.8
+
+[node name="Roots024" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2240, 2656)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.45
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots025" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1600, 224)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.381
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots026" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1728, 2016)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.41
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots027" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1728, 2656)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.414
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots028" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2112, 992)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.439
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Roots029" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1472, 2272)
+texture = ExtResource("t_mangrove_roots")
+sprite_scale = 0.417
+shadow_width_share = 0.8
+flip_h = true
+
+[node name="Reeds001" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1589, 2278)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.472
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds002" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(988, 230)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.453
+shadow_width_share = 0.7
+
+[node name="Reeds003" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1216, 1203)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.509
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds004" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1088, 51)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.543
+shadow_width_share = 0.7
+
+[node name="Reeds005" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(933, 614)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.497
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds006" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1984, 2739)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.518
+shadow_width_share = 0.7
+
+[node name="Reeds007" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1572, 1126)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.516
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds008" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1363, 2278)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.435
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds009" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1216, 2611)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.452
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds010" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1886, 998)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.432
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds011" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1701, 1894)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.518
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds012" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1984, 819)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.543
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds013" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(448, 179)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.456
+shadow_width_share = 0.7
+
+[node name="Reeds014" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1589, 2534)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.451
+shadow_width_share = 0.7
+
+[node name="Reeds015" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2513, 2150)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.548
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds016" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2368, 1843)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.544
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds017" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3776, 179)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.534
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds018" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(64, 435)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.49
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds019" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2340, 870)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.435
+shadow_width_share = 0.7
+
+[node name="Reeds020" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3508, 230)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.423
+shadow_width_share = 0.7
+
+[node name="Reeds021" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3008, 2739)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.425
+shadow_width_share = 0.7
+
+[node name="Reeds022" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3026, 2278)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.544
+shadow_width_share = 0.7
+
+[node name="Reeds023" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2394, 2662)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.525
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds024" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3136, 435)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.445
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds025" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3264, 51)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.457
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds026" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3012, 742)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.526
+shadow_width_share = 0.7
+
+[node name="Reeds027" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2880, 51)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.498
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds028" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3392, 2355)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.451
+shadow_width_share = 0.7
+
+[node name="Reeds029" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3625, 2662)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.447
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds030" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3258, 998)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.468
+shadow_width_share = 0.7
+
+[node name="Reeds031" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2903, 358)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.486
+shadow_width_share = 0.7
+
+[node name="Reeds032" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3904, 2662)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.518
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds033" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(192, 2483)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.464
+shadow_width_share = 0.7
+
+[node name="Reeds034" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(208, 2150)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.518
+shadow_width_share = 0.7
+
+[node name="Reeds035" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(64, 1587)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.457
+shadow_width_share = 0.7
+
+[node name="Reeds036" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(2368, 51)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.518
+shadow_width_share = 0.7
+
+[node name="Reeds037" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3648, 1331)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.528
+shadow_width_share = 0.7
+
+[node name="Reeds038" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3776, 1843)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.548
+shadow_width_share = 0.7
+
+[node name="Reeds039" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3520, 1075)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.507
+shadow_width_share = 0.7
+
+[node name="Reeds040" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3643, 2022)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.49
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds041" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3904, 1331)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.452
+shadow_width_share = 0.7
+
+[node name="Reeds042" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(64, 947)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.484
+shadow_width_share = 0.7
+
+[node name="Reeds043" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(3776, 1075)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.44
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds044" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1984, 179)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.547
+shadow_width_share = 0.7
+
+[node name="Reeds045" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(433, 1126)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.465
+shadow_width_share = 0.7
+
+[node name="Reeds046" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4154, 998)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.541
+shadow_width_share = 0.7
+
+[node name="Reeds047" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1882, 614)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.523
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds048" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(435, 2406)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.511
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds049" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1750, 230)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.466
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds050" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(950, 2662)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.438
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds051" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4288, 691)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.421
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds052" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(587, 870)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.537
+shadow_width_share = 0.7
+
+[node name="Reeds053" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(4174, 1894)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.468
+shadow_width_share = 0.7
+flip_h = true
+
+[node name="Reeds054" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(576, 1331)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.461
+shadow_width_share = 0.7
+
+[node name="Reeds055" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(1489, 230)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.46
+shadow_width_share = 0.7
+
+[node name="Reeds056" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(832, 1331)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.547
+shadow_width_share = 0.7
+
+[node name="Reeds057" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(430, 2662)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.487
+shadow_width_share = 0.7
+
+[node name="Reeds058" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(960, 819)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.443
+shadow_width_share = 0.7
+
+[node name="Reeds059" parent="." groups=["prop"] instance=ExtResource("1_sway")]
+position = Vector2(704, 2739)
+texture = ExtResource("t_reeds")
+sprite_scale = 0.526
+shadow_width_share = 0.7

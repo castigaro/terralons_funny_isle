@@ -1,5 +1,5 @@
 extends Control
-## Game flow root: title, level select, settings, credits, intro card, pause and result screens over one level
+## Game flow root: title, level select, settings, controls, credits, intro card, pause and result screens over one level
 ## instance (LevelHost), with the menu music, the pause and restart keys and progress recording. Screens only emit
 ## signals; every transition happens here. Also runs the headless smoke mode (-- --smoke). See docs/flow.md.
 
@@ -14,6 +14,7 @@ const SCREEN_SCENES := {
 	FlowRules.Screen.INTRO: "res://scenes/ui/menus/intro_card.tscn",
 	FlowRules.Screen.PAUSE: "res://scenes/ui/menus/pause_menu.tscn",
 	FlowRules.Screen.RESULT: "res://scenes/ui/menus/result_screen.tscn",
+	FlowRules.Screen.CONTROLS: "res://scenes/ui/menus/controls.tscn",
 }
 const MUSIC_MENU := "title"
 const MUSIC_ENDING := "ending"
@@ -123,7 +124,7 @@ func show_screen(screen: int, came_from: int = FlowRules.Screen.NONE) -> MenuScr
 ## True for a menu screen shown without a level behind it; no announcer caption may show there.
 func _is_bare_menu(screen: int) -> bool:
 	return _level == null and screen in [FlowRules.Screen.TITLE, FlowRules.Screen.LEVEL_SELECT,
-			FlowRules.Screen.SETTINGS, FlowRules.Screen.CREDITS]
+			FlowRules.Screen.SETTINGS, FlowRules.Screen.CREDITS, FlowRules.Screen.CONTROLS]
 
 
 func _clear_screen() -> void:
@@ -171,13 +172,17 @@ func _connect_screen(screen: int, node: MenuScreen) -> void:
 		FlowRules.Screen.TITLE:
 			node.connect("play_pressed", show_screen.bind(FlowRules.Screen.LEVEL_SELECT, FlowRules.Screen.TITLE))
 			node.connect("settings_pressed", show_screen.bind(FlowRules.Screen.SETTINGS, FlowRules.Screen.TITLE))
+			node.connect("controls_pressed", show_screen.bind(FlowRules.Screen.CONTROLS, FlowRules.Screen.TITLE))
 			node.connect("credits_pressed", show_screen.bind(FlowRules.Screen.CREDITS, FlowRules.Screen.TITLE))
 			node.connect("language_pressed", toggle_language)
 			node.connect("quit_pressed", quit)
 		FlowRules.Screen.LEVEL_SELECT:
 			node.connect("level_chosen", start_level_flow.bind(true))
 			node.connect("back_pressed", go_back)
-		FlowRules.Screen.SETTINGS, FlowRules.Screen.CREDITS:
+		FlowRules.Screen.SETTINGS:
+			node.call("set_opened_from", int(_came_from.get(screen, FlowRules.Screen.NONE)))
+			node.connect("back_pressed", go_back)
+		FlowRules.Screen.CREDITS, FlowRules.Screen.CONTROLS:
 			node.connect("back_pressed", go_back)
 		FlowRules.Screen.INTRO:
 			node.connect("dismissed", _on_intro_dismissed)
@@ -185,6 +190,7 @@ func _connect_screen(screen: int, node: MenuScreen) -> void:
 			node.connect("resume_pressed", resume_game)
 			node.connect("restart_pressed", restart_level)
 			node.connect("settings_pressed", show_screen.bind(FlowRules.Screen.SETTINGS, FlowRules.Screen.PAUSE))
+			node.connect("controls_pressed", show_screen.bind(FlowRules.Screen.CONTROLS, FlowRules.Screen.PAUSE))
 			node.connect("level_select_pressed", abandon_to_level_select)
 			node.connect("quit_pressed", quit)
 		FlowRules.Screen.RESULT:
@@ -217,7 +223,7 @@ func _update_music() -> void:
 	match _screen:
 		FlowRules.Screen.TITLE, FlowRules.Screen.LEVEL_SELECT:
 			Audio.play_music(MUSIC_MENU)
-		FlowRules.Screen.SETTINGS:
+		FlowRules.Screen.SETTINGS, FlowRules.Screen.CONTROLS:
 			if _level == null:
 				Audio.play_music(MUSIC_MENU)
 		FlowRules.Screen.CREDITS:
@@ -360,7 +366,8 @@ func _on_level_lost(event_level_id: String, open_tasks: Array) -> void:
 func _show_result(won: bool, stars: int, time_left: float, new_best: bool, missing_keys: Array) -> void:
 	_next = FlowRules.next_after_result(Progress.campaign(), Progress.model(), _level_id, won)
 	_last_result = {"won": won, "stars": stars, "time_left": time_left, "new_best": new_best,
-			"missing_keys": missing_keys, "next_enabled": _next["target"] != FlowRules.TARGET_RETRY}
+			"missing_keys": missing_keys, "next_enabled": _next["target"] != FlowRules.TARGET_RETRY,
+			"campaign_complete": FlowRules.is_campaign_complete(_next, won)}
 	get_tree().paused = true
 	var screen := show_screen(FlowRules.Screen.RESULT)
 	screen.call("setup", _last_result)

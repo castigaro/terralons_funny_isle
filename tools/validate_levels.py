@@ -59,7 +59,7 @@ ITEMS_FILE = "data/items.json"
 AUDIO_FILE = "data/audio.json"
 
 EFFECTS = ("relocate_entities", "take_held", "take_worn", "stun_player", "panic_animals", "slippery_ground",
-           "steal_wearable")
+           "steal_wearable", "drop_held_radius", "knockback_radius", "launch_radius", "wind_push")
 PARAM_TYPES = ("string", "int", "float", "bool")
 
 

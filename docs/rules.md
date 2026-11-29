@@ -16,7 +16,7 @@ The rules engine in `scripts/rules/` is pure GDScript (`RefCounted` classes, no 
 | Key | Default | Meaning |
 |---|---|---|
 | `timer_min_seconds`, `timer_max_seconds` | 180, 300 | Allowed level timer range. |
-| `tasks_min`, `tasks_max` | 3, 5 | Tasks per level. |
+| `tasks_min`, `tasks_max` | 3, 8 | Tasks per level (`tasks_max` 8 since BI-31, so L9 can have six and L10 (BI-32) seven required tasks plus the optional one; R-15 exception in `docs/process/requirements.md`). |
 | `events_min` | 2 | Events per level. |
 | `timer_warning_seconds` | 10 | `timer_warning` fires once when the remaining time first drops to this value. |
 | `three_star_time_share` | 0.25 | Share of the timer that must be left for 3 stars (D-4); a level may override it. |
@@ -51,7 +51,7 @@ The rules engine in `scripts/rules/` is pure GDScript (`RefCounted` classes, no 
 
 - `id` equals the file name stem. All ids match `^[a-z][a-z0-9_]*$` and are unique across the level, its tasks and its events. `player`, condition type names and event type names are reserved and cannot be used as ids.
 - `timer_seconds` is an integer within the balance range. `seed` is an integer. `three_star_share` is optional and must be strictly between 0 and 1.
-- There are 3–5 tasks, with at least one required and at least one optional task (A1). Each task has `hint_key` (R-22) and `fail_key` (A9, the reason cue). Both keys must exist with non-empty EN and DE text. Real level texts go to `i18n/level.csv` (the key prefix equals the file stem: `level.<level>.<task>.title|hint|fail`, `level.<level>.title`, shared prompts `level.prompt.<action>`).
+- There are 3–8 tasks, with at least one required and at least one optional task (A1). Each task has `hint_key` (R-22) and `fail_key` (A9, the reason cue). Both keys must exist with non-empty EN and DE text. Real level texts go to `i18n/level.csv` (the key prefix equals the file stem: `level.<level>.<task>.title|hint|fail`, `level.<level>.title`, shared prompts `level.prompt.<action>`).
 - There are at least 2 events. Each has a known `type`, a `window` `[min_s, max_s]` with `0 <= min <= max < timer_seconds`, `duration_s > 0`, and `params` that match the type's parameter schema.
 - `notes` is an optional free-text string for designers (for example the default allocation); it is never shown or translated.
 - Unknown fields are rejected everywhere.
@@ -66,7 +66,7 @@ A task is done when all of its `conditions` and all of its `modifiers` hold at t
 | `held` | `entity` | The player carries an entity of that kind. |
 | `worn` | `item`, `wearer`=`player` | The player wears `item`, or an entity of kind `item` has `worn_by == wearer`. |
 | `delivered_to` | `entity`, `target`, `count`=1 | The cumulative deliveries reported via `report_delivery(entity, target)` reach `count`. |
-| `count_reached` | `counter`, `count` | The cumulative `report_count(counter, n)` total reaches `count`. |
+| `count_reached` | `counter`, `count` | The cumulative `report_count(counter, n)` total reaches `count`. Counters: `animal_slips` (BI-31), raised by `LevelBase` for every `entity_slipped` of an animal kind; a castaway slip does not count. |
 | `before_time` | `seconds` (0 < s ≤ timer) | Elapsed gameplay time is ≤ `seconds`. It cannot be the only condition. |
 | `before_event` (modifier only) | `event` (an event id of this level) | The event has not triggered yet. It is allowed only on optional tasks. |
 

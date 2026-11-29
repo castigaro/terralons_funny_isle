@@ -1,11 +1,12 @@
 class_name CastawayLogic
 extends RefCounted
-## Pure real-time castaway rules: movement, dash, interact (grab, use, throw), bonk, dizzy and immunity.
+## Pure real-time castaway rules: movement, dash, interact (grab, use, throw), bonk, dizzy, immunity and the short
+## walk slowdown of a pinch and the slide of a slip (BI-31).
 ## Gets its config injected and never touches autoloads or the scene tree, so it runs in pure tests.
 ## Rules: dash cooldown counts from the dash start; input is never buffered; while dizzy or knocked back
-## all input is ignored; the castaway carries at most one object.
+## all input is ignored, and so while sliding after a slip; the castaway carries at most one object.
 
-enum Locomotion { IDLE, RUN, DASH, KNOCKBACK }
+enum Locomotion { IDLE, RUN, DASH, KNOCKBACK, SLIDE }
 
 const VERB_NONE := "none"
 const VERB_GRAB := "grab"
@@ -17,6 +18,8 @@ const POSE_CARRY := "carry"
 const POSE_DASH := "dash"
 const POSE_THROW := "throw"
 const POSE_DIZZY := "dizzy"
+const POSE_SLIP := "slip"
+const SLIP_MAX_SECONDS := 1.0  # balance-exempt: upper bound of a slide (brief)
 
 var cfg: CastawayConfig
 var locomotion: Locomotion = Locomotion.IDLE
@@ -31,10 +34,20 @@ var throw_pose_left := 0.0
 var dizzy_left := 0.0
 var immunity_left := 0.0
 var knock_left := 0.0
+## Seconds of walk slowdown left after a pinch and the walk speed share while it runs.
+var slow_left := 0.0
+var slow_factor := 1.0
 var dash_dir := Vector2.ZERO
 var knock_dir := Vector2.ZERO
+## Seconds of the running slide left, its total length, direction and start speed.
+var slide_left := 0.0
+var slide_total := 0.0
+var slide_dir := Vector2.ZERO
+var slide_speed := 0.0
 var _verb := VERB_NONE
 var _verb_kind := ""
+## External drift per source (wind gust, BI-32): added to the step velocity in every mode, never to velocity itself.
+var _winds := {}
 
 
 func _init(config: CastawayConfig) -> void:
@@ -45,7 +58,7 @@ func _init(config: CastawayConfig) -> void:
 func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld) -> CastawayStep:
 	var out := CastawayStep.new()
 	if delta <= 0.0:
-		out.velocity = velocity
+		out.velocity = velocity + drift()
 		out.mode = _mode()
 		out.verb = _verb
 		out.verb_target_kind = _verb_kind
@@ -53,12 +66,13 @@ func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld
 	cooldown_left = _dec(cooldown_left, delta)
 	throw_pose_left = _dec(throw_pose_left, delta)
 	immunity_left = _dec(immunity_left, delta)
+	slow_left = _dec(slow_left, delta)
 	if dizzy_left > 0.0:
 		dizzy_left = _dec(dizzy_left, delta)
 		if dizzy_left == 0.0:
 			out.dizzy_ended = true
 			immunity_left = cfg.dizzy_immunity_seconds
-	var accepts_input := not is_dizzy() and locomotion != Locomotion.KNOCKBACK
+	var accepts_input := not is_dizzy() and locomotion != Locomotion.KNOCKBACK and locomotion != Locomotion.SLIDE
 	var move := input.move.limit_length(1.0) if accepts_input else Vector2.ZERO
 	if accepts_input and input.dash_pressed and cooldown_left == 0.0 and locomotion != Locomotion.DASH:
 		dash_dir = move.normalized() if move != Vector2.ZERO else facing_vector()
@@ -79,6 +93,10 @@ func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld
 			velocity = knock_dir * cfg.knockback_speed() * minf(knock_left, delta) / delta
 			knock_left = _dec(knock_left, delta)
 			out.mode = CastawayStep.MODE_BURST
+		Locomotion.SLIDE:
+			velocity = slide_dir * slide_speed * slide_left / slide_total
+			slide_left = _dec(slide_left, delta)
+			out.mode = CastawayStep.MODE_BURST
 		_:
 			var surface := world.surface_at(pos) if world != null else Grabbable.SURFACE_SAND
 			_walk(move, delta, surface)
@@ -87,8 +105,11 @@ func step(input: CastawayInput, delta: float, pos: Vector2, world: CastawayWorld
 		locomotion = Locomotion.RUN if velocity != Vector2.ZERO else Locomotion.IDLE
 	if accepts_input and move != Vector2.ZERO and locomotion != Locomotion.DASH:
 		facing_angle = lerp_angle(facing_angle, move.angle(), minf(1.0, cfg.turn_speed * delta))
-	out.velocity = velocity
+	out.velocity = velocity + drift()
 	if locomotion == Locomotion.KNOCKBACK and knock_left == 0.0:
+		locomotion = Locomotion.IDLE
+		velocity = Vector2.ZERO
+	if locomotion == Locomotion.SLIDE and slide_left == 0.0:
 		locomotion = Locomotion.IDLE
 		velocity = Vector2.ZERO
 	if accepts_input and input.interact_pressed and throw_pose_left == 0.0:
@@ -105,6 +126,7 @@ func _walk(move: Vector2, delta: float, surface: String = Grabbable.SURFACE_SAND
 	var target := move * cfg.move_speed
 	if carried != null:
 		target *= cfg.carry_speed_factor / _carry_weight()
+	target *= speed_factor()
 	var rate := cfg.move_accel if move != Vector2.ZERO else cfg.move_decel
 	if surface == Grabbable.SURFACE_MUD:
 		rate *= cfg.slippery_accel_factor if move != Vector2.ZERO else cfg.slippery_friction_factor
@@ -249,6 +271,46 @@ func bonk(from_direction: Vector2) -> Dictionary:
 	return {"accepted": true, "dropped": dropped}
 
 
+## A pinch: the walk runs at factor of its speed for seconds (clamped to pinch_max_seconds). Dash, grab and throw
+## stay unaffected. Returns false (ignored) while dashing, dizzy, immune or already slowed, so pinches never stack.
+func apply_pinch(factor: float, seconds: float) -> bool:
+	if is_dashing() or is_dizzy() or immunity_left > 0.0 or slow_left > 0.0 or seconds <= 0.0:
+		return false
+	slow_factor = clampf(factor, 0.0, 1.0)
+	slow_left = minf(seconds, cfg.pinch_max_seconds)
+	return true
+
+
+## A slip: slides along dir at speed for seconds (clamped to SLIP_MAX_SECONDS) with linearly falling speed; input
+## is ignored meanwhile. Returns false (ignored) while dashing, dizzy, knocked back, immune or already sliding.
+func apply_slip(dir: Vector2, speed: float, seconds: float) -> bool:
+	var busy := is_dashing() or is_dizzy() or locomotion == Locomotion.KNOCKBACK or is_sliding()
+	if busy or immunity_left > 0.0 or seconds <= 0.0:
+		return false
+	slide_dir = dir.normalized() if dir != Vector2.ZERO else facing_vector()
+	slide_speed = maxf(speed, 0.0)
+	slide_total = minf(seconds, SLIP_MAX_SECONDS)
+	slide_left = slide_total
+	throw_pose_left = 0.0
+	locomotion = Locomotion.SLIDE
+	_verb = VERB_NONE
+	_verb_kind = ""
+	return true
+
+
+func is_sliding() -> bool:
+	return locomotion == Locomotion.SLIDE
+
+
+func is_slowed() -> bool:
+	return slow_left > 0.0
+
+
+## Share of the walk speed: the pinch factor while slowed, else 1.
+func speed_factor() -> float:
+	return slow_factor if slow_left > 0.0 else 1.0
+
+
 ## Empties the carry slot without a bonk (an event snatched the object); returns the object or null.
 func release_carried() -> Object:
 	var dropped := carried
@@ -260,10 +322,11 @@ func release_carried() -> Object:
 
 ## Ends a dash or knockback burst (the shell hit an obstacle) and stops.
 func stop_motion() -> void:
-	if locomotion == Locomotion.DASH or locomotion == Locomotion.KNOCKBACK:
+	if locomotion == Locomotion.DASH or locomotion == Locomotion.KNOCKBACK or locomotion == Locomotion.SLIDE:
 		locomotion = Locomotion.IDLE
 	dash_left = 0.0
 	knock_left = 0.0
+	slide_left = 0.0
 	velocity = Vector2.ZERO
 
 
@@ -273,8 +336,33 @@ func set_walk_velocity(v: Vector2) -> void:
 		velocity = v
 
 
+## Sets the drift velocity of one source (a wind gust event id); a zero vector removes it.
+func set_wind(source: String, v: Vector2) -> void:
+	if v == Vector2.ZERO:
+		_winds.erase(source)
+	else:
+		_winds[source] = v
+
+
+func clear_wind(source: String) -> void:
+	_winds.erase(source)
+
+
+func clear_all_wind() -> void:
+	_winds.clear()
+
+
+## Sum of every drift source.
+func drift() -> Vector2:
+	var sum := Vector2.ZERO
+	for v in _winds.values():
+		sum += v
+	return sum
+
+
 ## Clears every state for a level (re)start.
 func reset_to(facing: float) -> void:
+	_winds.clear()
 	locomotion = Locomotion.IDLE
 	velocity = Vector2.ZERO
 	facing_angle = facing
@@ -285,8 +373,14 @@ func reset_to(facing: float) -> void:
 	dizzy_left = 0.0
 	immunity_left = 0.0
 	knock_left = 0.0
+	slow_left = 0.0
+	slow_factor = 1.0
 	dash_dir = Vector2.ZERO
 	knock_dir = Vector2.ZERO
+	slide_left = 0.0
+	slide_total = 0.0
+	slide_dir = Vector2.ZERO
+	slide_speed = 0.0
 	_verb = VERB_NONE
 	_verb_kind = ""
 
@@ -312,10 +406,12 @@ func get_interact_target_kind() -> String:
 	return _verb_kind
 
 
-## Priority: dizzy > throw > dash > carry > run > idle.
+## Priority: dizzy > slip > throw > dash > carry > run > idle.
 func get_pose() -> String:
 	if is_dizzy() or locomotion == Locomotion.KNOCKBACK:
 		return POSE_DIZZY
+	if locomotion == Locomotion.SLIDE:
+		return POSE_SLIP
 	if throw_pose_left > 0.0:
 		return POSE_THROW
 	if locomotion == Locomotion.DASH:
@@ -328,7 +424,7 @@ func get_pose() -> String:
 
 
 func _mode() -> String:
-	if locomotion == Locomotion.DASH or locomotion == Locomotion.KNOCKBACK:
+	if locomotion == Locomotion.DASH or locomotion == Locomotion.KNOCKBACK or locomotion == Locomotion.SLIDE:
 		return CastawayStep.MODE_BURST
 	return CastawayStep.MODE_WALK
 

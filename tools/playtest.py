@@ -9,9 +9,12 @@ game data folder go to <out>/data.
 Result shots wait until the result screen accepts input and its star animation has finished.
 Output (default <testdata>/playtest-<locale>, <testdata>/playtest-<locale>-<size> for other sizes): numbered PNGs named with the locale suffix, log.txt with EventBus
 events, announcer lines, audio bus peaks and one line per level "PLAYTEST level=… won=… stars=… bot_s=… timer_s=…
-time_left_s=… used=…%".
+time_left_s=… used=…% campaign_complete=…".
 used = share of the level timer the bot needed; a human needs roughly two to three times the bot time.
-Exit codes: 0 ok, 1 Godot failed or watchdog, 2 windowed Godot missing.
+--levels takes id prefixes that match a whole id part: l1 plays l1_* but not l10_*. A level built ahead of an unbuilt
+earlier one is opened by recorded wins in the redirected profile ("UNLOCK AHEAD <id>").
+A level that cannot start, times out or is not won ends the log with "FINISH FAILED <reasons>".
+Exit codes: 0 ok (last summary line "FINISH DONE"), 1 Godot failed, watchdog or FINISH FAILED, 2 windowed Godot missing.
 """
 import argparse
 import re
@@ -27,6 +30,8 @@ SCRIPT = "res://tools/playtest.gd"
 
 LOCALES = ("en", "de")
 DEFAULT_SIZE = "1920x1080"
+# Keeps the playtest window as sized by --resolution instead of the saved display mode.
+DISPLAY_KEEP = "--display=keep"
 SIZE_RE = re.compile(r"^\d+x\d+$")
 
 
@@ -44,16 +49,21 @@ def default_out(locale: str, size: str = DEFAULT_SIZE) -> Path:
 
 def build_args(out: Path, levels: str, every: float, locale: str = "en", size: str = DEFAULT_SIZE) -> list:
     """Godot arguments for the playtest script."""
-    user = [f"--out={out.as_posix()}", f"--every={every}", f"--locale={locale}"]
+    user = [f"--out={out.as_posix()}", f"--every={every}", f"--locale={locale}", DISPLAY_KEEP]
     if levels:
         user.append(f"--levels={levels}")
     return ["--path", str(REPO), "--resolution", size, "-s", SCRIPT, "--"] + user
 
 
+def exit_code(code: int, summary: list) -> int:
+    """Verdict of a run: 0 only when Godot exited with 0 and the last summary line is "FINISH DONE"."""
+    return 0 if code == 0 and summary and summary[-1] == "FINISH DONE" else 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=None, help="output folder (default <testdata>/playtest-<locale>)")
-    parser.add_argument("--levels", default="", help="comma-separated level id prefixes, e.g. l1,l3")
+    parser.add_argument("--levels", default="", help="comma-separated level id prefixes, e.g. l1,l3 (l1 does not select l10)")
     parser.add_argument("--every", type=float, default=9.0, help="seconds between in-level screenshots")
     parser.add_argument("--locale", choices=LOCALES, default="en", help="game language of the run")
     parser.add_argument("--size", type=window_size, default=DEFAULT_SIZE, help="window size WIDTHxHEIGHT")
@@ -71,7 +81,7 @@ def main(argv=None) -> int:
                if line.startswith(("PLAYTEST", "FINISH"))] if (out / "log.txt").is_file() else []
     print("\n".join(summary))
     print(f"Screenshots and log: {out}")
-    return 0 if code == 0 and summary and summary[-1] == "FINISH DONE" else 1
+    return exit_code(code, summary)
 
 
 if __name__ == "__main__":

@@ -31,9 +31,13 @@ Each reaction emits once per state entry. Every timer uses the physics delta, so
 
 ## Data
 
-`data/animals.json`: `{"format_version": 1, "animals": {<kind>: {sprite, sprite_scale, speed, wander_radius, flee_radius, flee_speed_factor, panic_duration, lure_item, lure_radius, follow_distance, herdable, swims, carry_weight, pitch, name_key}}}`. Kinds: chicken, duck, goat, pig, monkey, parrot, penguin (round animal sprites with outline). Ducks and penguins swim. The lure items are coconut (monkey), hat (goat) and bucket (pig, penguin).
+`data/animals.json`: `{"format_version": 1, "animals": {<kind>: {sprite, sprite_scale, speed, wander_radius, flee_radius, flee_speed_factor, panic_duration, lure_item, lure_radius, follow_distance, herdable, swims, carry_weight, pitch, name_key}}}`. Kinds: chicken, duck, goat, pig, monkey, parrot, penguin, frog (round animal sprites with outline) and crab (drawn in the same style by `tools/derive_mangrove_art.gd`). Ducks and penguins swim. The lure items are coconut (monkey), hat (goat) and bucket (pig, penguin).
 
-`data/items.json`: `{"format_version": 1, "items": {<kind>: {sprite, sprite_scale, carry_weight, wearable, swims, name_key}}}`. Kinds: coconut, hat (wearable), bucket, sand_pail (item-pack sprites, see `docs/asset_map.md`). Items never swim.
+Two optional animal keys (BI-28): `gait` (`"normal"` default or `"sideways"`: every wander target keeps only `sideways_vertical_share` of its vertical offset, so the animal scuttles left and right) and `pinch` (`{cooldown_s > 0, 0 < slow_factor < 1, 0 < slow_seconds <= 1.5, 0.2 <= hop_s <= 0.4}`): while the animal is free (never carried, flying or respawning, also not on the grab frame) and the castaway comes within `pinch_contact_px` + its body radius without dashing, it pinches him through `Castaway.pinch(kind, block)`; only an accepted pinch starts the cooldown. The crab uses both.
+
+`data/items.json`: `{"format_version": 1, "items": {<kind>: {sprite, sprite_scale, carry_weight, wearable, swims, name_key}}}`. Kinds: coconut, hat (wearable), bucket, sand_pail (item-pack sprites, see `docs/asset_map.md`) and banana_peel (BI-31, drawn by `tools/derive_crystal_art.gd`). Items never swim.
+
+One optional item key (BI-31): `slip` (`{slide_seconds, slide_speed, min_trigger_speed, respawn_seconds, spin_turns}`, every key required, 0 < `slide_seconds` <= 1.0, `slide_speed`, `min_trigger_speed` and `respawn_seconds` > 0, 1 <= `spin_turns` <= 4). A free item with a slip block (not held, flying, worn, hopping or spent) checks every physics tick through `SlipTrigger` whether a body runs onto it: the castaway first, then the free animals in tree order; contact is a distance of at most `slip_trigger_px` plus the body radius, and the body must move faster than `min_trigger_speed`. A body that already touches the item when it becomes free (it landed on or was dropped under the body) is blocked until it leaves. The body then gets `slip(dir, block)` along its movement: an animal slides (`AnimalBrain` state `slipping`, linear deceleration from `slide_speed`, at most 1 s, a wall hit ends it, the castaway is ignored meanwhile) and its body sprite spins `spin_turns` turns (the collision shape never rotates); the castaway drops his load, slides and spins with input ignored (`docs/castaway.md`). Busy bodies refuse (carried, flying, respawning, bonked or already slipping animals; a dashing, dizzy, knocked back, immune or sliding castaway) and the item stays. An accepted slip emits `fx_anchor_node` and `entity_slipped(kind, position)` (kind `castaway` for the castaway) and spends the item: it is hidden, not free and not grabbable (state `spent`) and returns home after `respawn_seconds` with `entity_respawned` (no `entity_lost`). Level restart and `reset_to_home` clear the spent state.
 
 `name_key` points to `i18n/entities.csv` (`entities.name_<kind>`). The cue keys for respawns are `entities.lost_water`, `entities.lost_bounds` and `entities.lost_stuck` (`EntityDefs.LOST_CUE_KEYS`, A9).
 
@@ -44,7 +48,8 @@ Each reaction emits once per state entry. Every timer uses the physics delta, so
 - sprites: the file exists, is imported, its name is not on the deny list, and its smaller side is at least 24 px at 720p;
 - that `name_key` has EN and DE text;
 - that `carry_weight` lies within the castaway `carry_weight_min..carry_weight_max`;
-- that `bonk_seconds + panic_duration ≤ reaction_max_seconds`.
+- that `bonk_seconds + panic_duration ≤ reaction_max_seconds`;
+- the optional `gait` and `pinch` keys of animals, the optional `slip` key of items and their bounds (a `slip` block on an animal or `gait`/`pinch` on an item is an unknown field).
 
 Its fixtures are in `tests/fixtures/entities/`. Every file holds `{"animals": …, "items": …}`; `valid_*` files must pass and `invalid_*` files must fail.
 
@@ -65,11 +70,15 @@ Its fixtures are in `tests/fixtures/entities/`. Every file holds `{"animals": �
 | `panic_turn_interval`, `lure_arrive_distance`, `settle_margin` | Panic turns, lure stop, how far inside a pen an animal must be to settle. |
 | `waddle_*`, `hop_*`, `idle_hop_interval`, `panic_hop_interval`, `wiggle_*`, `star_*`, `speed_line_amount`, `shadow_scale`, `item_bob_*` | Look (emote and puff timings live in `data/balance/feedback.json`, see `docs/feedback.md`). |
 
-The castaway balance has two more keys: `carry_weight_min` (0.5) and `carry_weight_max` (2.0).
+| `slip_trigger_px` (18) | Contact distance beyond the body radius at which a body runs onto a slip item (stays below the castaway `grab_radius` 96, so a grab from the front never steps on the peel). |
+| `sideways_vertical_share` (0.2), `pinch_contact_px` (44) | Sideways gait; pinch contact distance beyond the animal body radius (stays below the castaway `grab_radius` 96, so a grab from the front avoids the pinch). |
+
+The castaway balance has more keys: `carry_weight_min` (0.5), `carry_weight_max` (2.0), `pinch_max_seconds` (1.5, upper limit of a pinch slowdown) and `pinch_hop_height` (22).
 
 ## Contracts
 
 - **Grabbable extras:** `get_carry_weight()`, `is_free()`, `held_by()` (`"player"` or `""`), `worn_by`, `relocate_to(pos)`, `reset_to_home()`, `get_state_name()`, `is_animal()` and `is_swimmer()`. Animals also have `bonk(from_dir, cause) -> bool` and `panic(seconds)`. Items also have `wear_on(wearer, wearer_kind)`, `take_off()` and `nudge(dir)`. A worn item follows its wearer and is not free.
+- **Wind push (BI-32):** `Animal.wind_push(offset)` moves a free animal with `move_and_collide` (walls and water stop it) and returns the applied offset; `Item.wind_push(offset)` slides a loose item (no-op while held, worn, flying or hopping). EventEffects checks the target point and the goal zones first (`docs/levels.md`, wind gust).
 - **Home point:** the optional export `home_marker` (a Node2D), otherwise the start position. `uid` is an optional export; the registry fills in `<kind>_<n>` in tree order.
 - **Zone** (`Area2D`, layer zones, group `level_zone`): exports `zone_id` and `contains`. It has `contains_point(p)`, `contains_with_margin(p, margin)`, `clamp_inside(p, margin)`, `random_point(rng, margin)` and the static `area_contains(area, p)` (rectangle and circle shapes, global transform). `contains = true` marks a pen: an animal whose centre is `settle_margin` inside it stays inside on its own; only carrying takes it out (D5).
 - **Art groups:** `Animal` joins `actor` and `animal`, `Item` joins `actor` and `item` in `_ready` (drop shadow and sprite size rules of `docs/art_treatment.md`). The `Shadow` children use `DropShadow` (palette alpha), and `Item` gives its body the outline shader through `ArtPalette.apply_outline` (items pack). The respawn puff is played by the `FeedbackDirector`, whose effect layers are animated in `_process` and have physics interpolation off.
@@ -101,7 +110,7 @@ An entity that is free (not carried, flying or worn) and unreachable for `respaw
 
 ## Signals
 
-`animal_fled(kind)`, `animal_bonked(kind, cause)` (the cause is the thrown kind), `animal_panicked(kind)`, `animal_caught(kind)`, `animal_lured(kind)`, `entity_lost(kind, reason)` and `entity_respawned(kind, position)`. Animals do not use `object_bonked`, which stays the castaway's BONK hook (D9). Before each reaction signal and before `animal_caught` the animal emits `fx_anchor_node(kind, self)`, so the feedback can follow it. Animals and items implement the feedback hooks `fx_squash(sx, sy, seconds)` and `fx_recoil(offset, seconds)`, which are composed into their own sprite animation.
+`castaway_pinched(cause)` (the cause is the pinching kind; feedback: a PINCH popup above the castaway, sound `pinch`), `entity_slipped(kind, position)` (BI-31; feedback: a puff and a WHOOPS popup at the slipper, sound `slip`), `animal_fled(kind)`, `animal_bonked(kind, cause)` (the cause is the thrown kind), `animal_panicked(kind)`, `animal_caught(kind)`, `animal_lured(kind)`, `entity_lost(kind, reason)` and `entity_respawned(kind, position)`. Animals do not use `object_bonked`, which stays the castaway's BONK hook (D9). Before each reaction signal and before `animal_caught` the animal emits `fx_anchor_node(kind, self)`, so the feedback can follow it. Animals and items implement the feedback hooks `fx_squash(sx, sy, seconds)` and `fx_recoil(offset, seconds)`, which are composed into their own sprite animation.
 
 ## Test arena
 

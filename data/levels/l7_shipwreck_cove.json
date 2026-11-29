@@ -1,0 +1,150 @@
+{
+	"format_version": 1,
+	"id": "l7_shipwreck_cove",
+	"title_key": "level.l7_shipwreck_cove.title",
+	"theme": "shipwreck_cove",
+	"music": "level_1",
+	"seed": 7707,
+	"timer_seconds": 290,
+	"notes": "Default allocation (BI-29): the new barrel barrage rolls three barrels off the wreck onto the central deck path; each landing is marked by a growing ring 1.2 s ahead, knocks animals and items in reach away and makes the castaway drop his load. Required – three crabs into the rock pool, three chickens into the hen crate, two pigs into the galley, the penguin into the lifeboat; optional – the hat on a chicken; events – the barrel barrage, a tide surge over the wet shore, a gull squall that scatters the chickens, then the parrot steals the hat while the monkey throws coconuts (the last two overlap). Workload 10 units in 290 s (29.0 s per unit). Gag swap (vision PO assumption 1, docs/process/assumptions.md A1): the cannon volley of the backlog became the barrel barrage because a cannon breaks the content rules and the asset deny list.",
+	"tasks": [
+		{
+			"id": "crabs_to_rock_pool",
+			"required": true,
+			"title_key": "level.l7_shipwreck_cove.crabs_to_rock_pool.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "crab",
+					"zone": "rock_pool",
+					"count": 3
+				}
+			],
+			"hint_key": "level.l7_shipwreck_cove.crabs_to_rock_pool.hint",
+			"fail_key": "level.l7_shipwreck_cove.crabs_to_rock_pool.fail"
+		},
+		{
+			"id": "chickens_to_hen_crate",
+			"required": true,
+			"title_key": "level.l7_shipwreck_cove.chickens_to_hen_crate.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "chicken",
+					"zone": "hen_crate",
+					"count": 3
+				}
+			],
+			"hint_key": "level.l7_shipwreck_cove.chickens_to_hen_crate.hint",
+			"fail_key": "level.l7_shipwreck_cove.chickens_to_hen_crate.fail"
+		},
+		{
+			"id": "pigs_to_galley",
+			"required": true,
+			"title_key": "level.l7_shipwreck_cove.pigs_to_galley.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "pig",
+					"zone": "galley",
+					"count": 2
+				}
+			],
+			"hint_key": "level.l7_shipwreck_cove.pigs_to_galley.hint",
+			"fail_key": "level.l7_shipwreck_cove.pigs_to_galley.fail"
+		},
+		{
+			"id": "penguin_to_lifeboat",
+			"required": true,
+			"title_key": "level.l7_shipwreck_cove.penguin_to_lifeboat.title",
+			"conditions": [
+				{
+					"type": "in_zone",
+					"entity": "penguin",
+					"zone": "lifeboat"
+				}
+			],
+			"hint_key": "level.l7_shipwreck_cove.penguin_to_lifeboat.hint",
+			"fail_key": "level.l7_shipwreck_cove.penguin_to_lifeboat.fail"
+		},
+		{
+			"id": "hat_on_chicken",
+			"required": false,
+			"title_key": "level.l7_shipwreck_cove.hat_on_chicken.title",
+			"conditions": [
+				{
+					"type": "worn",
+					"item": "hat",
+					"wearer": "chicken"
+				}
+			],
+			"hint_key": "level.l7_shipwreck_cove.hat_on_chicken.hint",
+			"fail_key": "level.l7_shipwreck_cove.hat_on_chicken.fail"
+		}
+	],
+	"events": [
+		{
+			"id": "deck_spill",
+			"type": "barrel_barrage",
+			"window": [
+				14,
+				20
+			],
+			"duration_s": 8,
+			"params": {
+				"zone": "spill_deck",
+				"barrels": 3
+			}
+		},
+		{
+			"id": "tide_surge",
+			"type": "wave_wash",
+			"window": [
+				55,
+				70
+			],
+			"duration_s": 8,
+			"params": {
+				"zone": "wet_shore",
+				"strength": 1.0
+			}
+		},
+		{
+			"id": "gull_squall",
+			"type": "rain_panic",
+			"window": [
+				100,
+				106
+			],
+			"duration_s": 8,
+			"params": {
+				"kind": "chicken"
+			}
+		},
+		{
+			"id": "parrot_raid",
+			"type": "parrot_steal_hat",
+			"window": [
+				140,
+				146
+			],
+			"duration_s": 6,
+			"params": {
+				"flee_zone": "parrot_flee"
+			}
+		},
+		{
+			"id": "coconut_lob",
+			"type": "coconut_throw",
+			"window": [
+				143,
+				145
+			],
+			"duration_s": 4,
+			"params": {
+				"thrower_zone": "monkey_ledge",
+				"throws": 3
+			}
+		}
+	]
+}

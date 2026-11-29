@@ -3,7 +3,8 @@ extends Node2D
 ## Animal look: the round animal sprite with waddle tilt, hops, a wiggle while carried, a bob while waiting for the
 ## respawn and the flip towards the movement. Only the child sprites are animated, so a ThrowFlight may lift and
 ## squash this node freely. Speed lines and dizzy stars are siblings driven from here. Emotes, puffs and popups
-## come from the level's FeedbackDirector; its squash and recoil requests are composed into apply().
+## come from the level's FeedbackDirector; its squash and recoil requests are composed into apply(). A slip spin
+## (BI-31) turns only the body sprite; the collision shape never rotates.
 const WALKING := [AnimalBrain.State.WANDER, AnimalBrain.State.FLEE, AnimalBrain.State.PANIC,
 		AnimalBrain.State.LURED, AnimalBrain.State.SETTLED]
 
@@ -25,6 +26,9 @@ var _recoil_total := 0.0
 var _last_state: int = -1
 var _speed_lines: CPUParticles2D
 var _stars: DizzyStars
+var _spin_turns := 0.0
+var _spin_left := 0.0
+var _spin_total := 0.0
 
 @onready var body: Sprite2D = $Body
 
@@ -56,6 +60,7 @@ func reset_look() -> void:
 	_last_state = -1
 	waddle = 0.0
 	hop_offset = 0.0
+	_spin_left = 0.0
 	body.rotation = 0.0
 	body.position = Vector2.ZERO
 	body.flip_h = false
@@ -82,7 +87,7 @@ func apply(state: int, velocity: Vector2, facing_x: float, delta: float) -> void
 	_update_hop(state, speed01, delta)
 	if state == AnimalBrain.State.RESPAWNING:
 		hop_offset = (sin(_time * cfg.wiggle_frequency / 2.0) + 1.0) * cfg.hop_height / 2.0
-	body.rotation = waddle
+	body.rotation = waddle + _spin_step(state, delta)
 	body.position = Vector2(0.0, -hop_offset) + _fx_recoil_step(delta)
 	body.scale = _body_scale * _fx_squash_step(delta)
 	body.flip_h = facing_x < 0.0
@@ -92,6 +97,30 @@ func apply(state: int, velocity: Vector2, facing_x: float, delta: float) -> void
 		_speed_lines.direction = -velocity.normalized()
 	_stars.show_stars(state == AnimalBrain.State.BONKED)
 	_stars.tick(delta)
+
+
+## Spins the body sprite turns full turns within seconds, fast at first and easing out (visual only).
+func play_spin(turns: int, seconds: float) -> void:
+	if seconds <= 0.0 or turns <= 0:
+		return
+	_spin_turns = float(turns)
+	_spin_total = seconds
+	_spin_left = seconds
+
+
+func is_spinning() -> bool:
+	return _spin_left > 0.0
+
+
+func _spin_step(state: int, delta: float) -> float:
+	if _spin_left <= 0.0:
+		return 0.0
+	if state == AnimalBrain.State.CARRIED or state == AnimalBrain.State.FLIGHT:
+		_spin_left = 0.0
+		return 0.0
+	_spin_left = maxf(0.0, _spin_left - delta)
+	var share := 1.0 - _spin_left / _spin_total
+	return TAU * _spin_turns * (1.0 - (1.0 - share) * (1.0 - share))
 
 
 func _enter(state: int) -> void:

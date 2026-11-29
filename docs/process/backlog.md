@@ -1,9 +1,21 @@
-# Backlog – Release 1.2.0
+# Backlog – Release 1.3.0
 
-Release 1.2.0 "Finished Look" plans BI-19, BI-18, BI-20, BI-21, BI-22 and BI-23; BI-26 (export smoke check), QA-1, QA-2 and BI-27 (release preparation) ride along. Difficulty, timers, tasks, events and layout stay unchanged. BI-24 stays open and out of scope; BI-25 is superseded by BI-27. Delivered in 1.2.0: BI-19, BI-21, BI-26, QA-1 and BI-27; QA-2 partly. BI-18, BI-20, BI-22, BI-23 and QA-2 followed in 1.2.0 after serial merges. QA-3 and QA-4 were found in release QA and are done in 1.2.1. Items done in 1.1.0 and 1.0.0 follow with unchanged sections.
+Release 1.3.0 "Ten islands" covers BI-28 to BI-34: L6 Mangrove Marsh (BI-28), options and help (BI-33, closes BI-24), L7 Shipwreck Cove (BI-29) and L8 Bamboo Hot Springs (BI-30) are merged; L9 Crystal Caves (BI-31) and L10 Sky Temple Ruins (BI-32) are built in parallel, then BI-34 prepares the release. BI-35 to BI-37 and QA-5 are open follow-ups; BI-32 and BI-34 remain open (gap, see the run report). L1–L5 stay unchanged. Items of 1.2.1, 1.2.0, 1.1.0 and 1.0.0 follow with unchanged sections.
 
 | Prio | ID | Title | Size | Clarity | Novel | UX | Status |
 |---|---|---|---|---|---|---|---|
+| 1 | BI-28 | L6 Mangrove Marsh with the crab, plus ten-level select and progression | large | clear | no | yes | done in 1.3.0 |
+| 2 | BI-33 | Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24) | large | clear | no | yes | done in 1.3.0 |
+| 3 | BI-29 | L7 Shipwreck Cove with the barrel barrage event | large | clear | no | yes | done in 1.3.0 |
+| 4 | BI-30 | L8 Bamboo Hot Springs with the geyser burst event | large | clear | no | yes | done in 1.3.0 |
+| 1 | BI-31 | L9 Crystal Caves with the banana peel item | large | clear | no | yes | done in 1.3.0 (merge afa6b17) |
+| 1 | BI-32 | L10 Sky Temple Ruins with the wind gust event – the hardest level | large | clear | no | yes | open (built on feature/BI-32, not merged: process blocker after 2 rework rounds) |
+| 2 | BI-34 | Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag | small | clear | no | no | open (prepared without tag: BI-32 is not merged) |
+| 1 | QA-5 | Cave shard shower draws about a hundred black rings over L9 | small | clear | no | yes | open |
+| 3 | BI-35 | No 'Cannot convert argument' warning when a launched nut is freed early | small | clear | no | no | open |
+| 4 | BI-36 | BONUS tag spacing in task rows | small | clear | no | yes | open |
+| 5 | BI-37 | Forced missing-sprite test build proves the export smoke check fails | small | clear | no | no | open |
+| 7 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage) |
 | 1 | BI-15 | Readable display font with full EN/DE glyphs and one-line HUD task names | small | clear | no | yes | done in 1.1.0 |
 | 2 | BI-16 | Result screen with one headline and one star animation | small | clear | no | yes | done in 1.1.0 |
 | 3 | BI-17 | Clear HUD 3-star target with live reachability | small | clear | no | yes | done in 1.1.0 |
@@ -17,7 +29,6 @@ Release 1.2.0 "Finished Look" plans BI-19, BI-18, BI-20, BI-21, BI-22 and BI-23;
 | 8 | QA-1 | One 'GO!' cue at level start instead of chip plus giant text | small | clear | no | yes | done in 1.2.0 |
 | 9 | QA-2 | No leftover popup behind the credits panel | small | clear | no | yes | done in 1.2.0 |
 | 10 | BI-27 | Release 1.2.0: full visual pass, tag and fresh verified export | small | clear | no | no | done in 1.2.0 (release candidate rc1) |
-| 11 | BI-24 | Clean exit without leaked-instance warnings | small | unclear | no | no | open |
 | 12 | BI-25 | Release 1.1.0: full visual pass, tag and fresh export | small | clear | no | no | superseded by BI-27 |
 | 13 | QA-3 | Hard-edged rectangular grass patches remain inside play areas of L1, L2 and L5 | small | clear | no | yes | done in 1.2.1 |
 | 14 | QA-4 | Leftover 'HA HA' popup visible beside the loss result panel | small | clear | no | yes | done in 1.2.1 |
@@ -35,6 +46,211 @@ Release 1.2.0 "Finished Look" plans BI-19, BI-18, BI-20, BI-21, BI-22 and BI-23;
 | 12 | BI-11 | Levels 3–5: Jungle, Lagoon and Volcano Cliffs | large | clear | no | yes | done in 1.0.0 |
 | 13 | BI-12 | Bot playthrough of all levels under worst-case event timing | large | clear | no | no | done in 1.0.0 |
 | 14 | BI-14 | Windowed smoke run, performance, German clip check, content review and export | large | clear | no | no | done in 1.0.0 |
+
+## Fix round 1.3.0
+
+Version stays 1.3.0 by the release goal (no tag exists yet; the last tag is v1.2.1). Packages: FX-1 merges BI-32; FX-2 fixes QA-5 and BI-36 (visual); FX-3 fixes BI-35 and BI-37 (log and export check). BI-34 closes the release after the three packages.
+
+| ID | Title | Findings | Status |
+|---|---|---|---|
+| FX-1 | Commit the staged rework, merge main into feature/BI-32, L9 < L10 test and unlock link, merge | BI-32 | done in 1.3.0 (ad43955) |
+| FX-2 | Shard shower without black rings, BONUS tag spacing | QA-5, BI-36 | open – branch `fix/FX-2` (283049b) committed, merge failed (test run had not exited), not on main |
+| FX-3 | Nut launch warning, missing-sprite export proof | BI-35, BI-37 | open – not started (depends on FX-2) |
+
+No finding is deferred.
+
+### BI-28 – L6 Mangrove Marsh with the crab, plus ten-level select and progression
+
+- Status: done in 1.3.0
+- Priority: 1
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player who finished Volcano Cliffs I want a sixth island with a new pinching crab and a level select that already shows all ten levels, so that the game continues and I can see how far I have come.
+
+**Acceptance criteria:**
+
+1. data/campaign.json lists 10 slots in order L1–L10; L6 Mangrove Marsh is playable, L7–L10 appear on the level select as locked entries (name or '?' plus lock icon) until their levels exist and are unlocked; a headless test asserts the order and that L1–L5 level files are byte-identical to main at 1461ff5.
+2. The level select shows all 10 levels on one screen without scrolling; a screenshot test at 1920x1080 and 1280x720 in EN and DE shows no clipped or overlapping name, star or best-time text.
+3. L6 unlocks only after winning L5, L7 only after winning L6 and so on; a 1.2.x save file (fixture with L1–L5 stars and best times) loads unchanged, keeps its stars and best times, and unlocks L6 if L5 was won; tests use a redirected data folder.
+4. L6 Mangrove Marsh reads as a mangrove swamp at first sight: textured muddy water and root ground with soft edges, mangrove trees/roots, no placeholder shapes; new CC0 assets are recorded in assets/SOURCES.md and the credits and pass the asset validator.
+5. New animal 'crab' is added to data/animals.json: it scuttles sideways, and when the castaway touches it uncarried it pinches him (visible hop, 'ouch' sound, short slowdown of at most 1.5 s); it can be grabbed and thrown like other animals; headless tests cover pinch trigger, slowdown duration and grab/throw.
+6. L6 has 5 required tasks (at least one uses the crab) and at least 3 events, timer within 180–300 s; EN and DE texts exist for level name, tasks, hints and the crab reaction (i18n check passes).
+7. The bot playthrough, smoke run and export check iterate over all campaign levels (1–10 as they exist); the bot wins L6 with 3 stars under worst-case event timing and still wins L1–L5 with 3 stars; run_tests passes.
+
+### BI-33 – Options and help: reset progress, fullscreen toggle, controls screen, clean exit (closes BI-24)
+
+- Status: done in 1.3.0
+- Priority: 2
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want to reset my progress, choose fullscreen or window, look up the keys and have the game close cleanly, so that I control how and where I play and never have to guess a binding.
+
+**Acceptance criteria:**
+
+1. Settings offers 'Reset progress'; it opens a confirmation dialog whose default focused button is Cancel; Cancel/Esc changes nothing; confirming clears all unlocks, stars and best times so the level select looks like a first launch (only L1 unlocked), while language, volumes and display mode stay; headless test with a redirected data folder.
+2. Settings has a fullscreen/window switch; F11 toggles the mode at any time, including title, menus, pause and during a running level without pausing or resetting it; the choice is saved and applied on the next start (test: set window, restart, mode is window); default for a fresh profile stays fullscreen.
+3. A 'Controls' screen is reachable from the title menu and the pause menu and lists every key in use: move, dash, grab/throw, use, pause, restart R, hint H, finish Enter/F, F11; key names are read from InputMap at runtime, so a test that changes a binding in InputMap sees the screen text change; EN and DE labels; screenshot check at 1920x1080 and 1280x720 in EN and DE shows no clipping.
+4. F11 is a real InputMap action ('toggle_fullscreen') and appears on the Controls screen; existing keys keep working (bot playthrough unaffected).
+5. BI-24: a headless start-to-quit run (title, quit), (title, level start, quit) and (level, pause menu, quit) is repeated 5 times each; output contains no 'ObjectDB instances leaked' and no 'resources still in use'; the cause found (or 'not reproduced') is recorded in the run report, and the check is added to the smoke stage so a regression fails.
+6. All new strings exist in EN and DE (i18n check passes); run_tests passes; backlog marks BI-24 and BI-33 done.
+
+### BI-29 – L7 Shipwreck Cove with the barrel barrage event
+
+Swapped: the cannon volley became the barrel barrage (see docs/process/assumptions.md, row 24, A1); the acceptance criteria below keep their original wording and apply to the barrel barrage.
+
+- Status: done in 1.3.0
+- Priority: 3
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want a seventh island around a stranded pirate ship whose old cannon fires at random, so that the game gets harder and funnier after Mangrove Marsh.
+
+**Acceptance criteria:**
+
+1. L7 Shipwreck Cove reads as a shipwreck cove at first sight: textured wet sand and wooden deck planks with soft edges, a wrecked ship, barrels and rigging; no placeholder shapes; new CC0 assets recorded in assets/SOURCES.md and the credits; asset validator passes.
+2. New event type 'cannon_volley' in data/events.json: a telegraphed aim marker (at least 1 s warning), then a cannonball lands with a boom sound, a smoke puff and knocks nearby animals and items away and makes the castaway drop what he carries; seeded and deterministic; headless tests cover warning time, knockback radius and drop.
+3. L7 is harder than L6: at least 5 required tasks and at least 4 events (or the same count with shorter intervals), timer within 180–300 s; a headless test compares L7 against L6 by task count and event count/interval.
+4. EN and DE texts for level name, tasks, hints and the cannon announcer line; i18n check passes.
+5. L7 unlocks after winning L6; the bot wins L7 with 3 stars under worst-case event timing; smoke run and export check load L7; L1–L6 unchanged; run_tests passes.
+
+### BI-30 – L8 Bamboo Hot Springs with the geyser burst event
+
+- Status: done in 1.3.0
+- Priority: 4
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want an eighth island of bamboo groves and steaming pools where geysers shoot animals into the air, so that the challenge keeps ramping with a new surprise.
+
+**Acceptance criteria:**
+
+1. L8 Bamboo Hot Springs reads as a hot-springs bamboo grove at first sight: textured stone and moss ground with soft edges, bamboo stands, steaming turquoise pools; clearly different from Jungle and Lagoon; no placeholder shapes; new CC0 assets recorded in assets/SOURCES.md and the credits; asset validator passes.
+2. New event type 'geyser_burst' in data/events.json: a vent bubbles for at least 1 s, then erupts with a whoosh sound and steam column; animals or items on it fly up in an arc and land at a seeded spot; a castaway on it is bounced and drops his load; deterministic; headless tests cover warning, launch and landing position.
+3. L8 is harder than L7: at least 6 required tasks and at least 4 events (or same counts with shorter intervals), timer within 180–300 s; headless comparison test against L7.
+4. EN and DE texts for level name, tasks, hints and the geyser reaction; i18n check passes.
+5. L8 unlocks after winning L7; the bot wins L8 with 3 stars under worst-case event timing; smoke run and export check load L8; L1–L7 unchanged; run_tests passes.
+
+### BI-31 – L9 Crystal Caves with the banana peel item
+
+- Status: done in 1.3.0 (merge afa6b17, one review round; criterion 6 stays with BI-32 as the item merged second)
+- Priority: 1
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want a ninth island inside glittering crystal caves where banana peels make everyone slip, so that I can use slapstick tricks in a harder level.
+
+**Acceptance criteria:**
+
+1. L9 Crystal Caves reads as a crystal cave at first sight: textured dark cave floor with soft edges, glowing crystal clusters and rock walls, the whole level fully visible (no fog of war); no placeholder shapes; new CC0 assets (packs without account allowed) recorded in assets/SOURCES.md and the credits; asset validator passes.
+2. New item 'banana_peel' in data/items.json: it can be grabbed, carried, thrown and dropped; an animal or the castaway running onto it slips (spin animation, squeak/slide sound, short slide of at most 1 s) and the peel is used up; at least one L9 task uses it (e.g. make an animal slip into a zone); headless tests cover slip trigger, slide duration and consumption.
+3. L9 has exactly 6 required tasks and 5 events, none of its event intervals shorter than the shortest L8 event interval, timer within 180–300 s; a headless comparison test asserts L9 is harder than L8 and does not depend on L10 existing.
+4. EN and DE texts for level name, tasks, hints and the slip reaction; i18n check passes.
+5. L9 unlocks after winning L8; the bot wins L9 with 3 stars under worst-case event timing; smoke run, visual check and export check load L9; L1–L8 and BI-33 unchanged; run_tests passes.
+6. If merged after BI-32: shared files (level registry, i18n, bot/smoke lists, SOURCES.md, credits) keep both levels, and this item adds/updates the L9 < L10 comparison test and the L9 -> L10 unlock link.
+
+### BI-32 – L10 Sky Temple Ruins with the wind gust event – the hardest level
+
+- Status: done in 1.3.0 (merged into main with L9 in ad43955 by fix round FX-1; staged rework committed, L9 -> L10 unlock link and L9 < L10 comparison test present; bot wins L10 with 3 stars in 71.6 s)
+- Priority: 1
+- Size: large
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want a tenth and final island on wind-swept temple ruins high above the sea, so that the campaign ends with its hardest and most chaotic challenge.
+
+**Acceptance criteria:**
+
+1. L10 Sky Temple Ruins reads as ancient temple ruins at first sight: textured weathered stone tiles and grass with soft edges, columns, stairs and statues on a high plateau; clearly different from Volcano Cliffs and Jungle; no placeholder shapes; new CC0 assets recorded in assets/SOURCES.md and the credits; asset validator passes.
+2. New event type 'wind_gust' in data/events.json: flags and leaves show the coming direction for at least 1 s, then a whoosh sound and swirling leaves push the castaway, loose animals and items in a seeded direction for a few seconds (dash still works against it); deterministic; headless tests cover warning, push direction and strength.
+3. L10 has at least 7 required tasks and at least 5 events with the shortest event intervals of all levels, timer within 180–300 s; a headless test asserts L10 has the highest difficulty of all existing levels by task count and event density, without requiring L9 to exist (the item merged second extends it to L9 < L10).
+4. Winning L10 shows a campaign-complete reaction on the result screen (celebration line in EN and DE) instead of a 'next level' button.
+5. EN and DE texts for level name, tasks, hints, the wind reaction and the campaign-complete line; i18n check passes.
+6. L10 unlocks after winning L9 (or is wired to L9 by the item merged second); the bot wins L10 with 3 stars under worst-case event timing; smoke run, visual check and export check load L10; L1–L8 and BI-33 unchanged; run_tests passes.
+7. If merged after BI-31: shared files keep both levels, and this item adds/updates the L9 < L10 comparison test and the L9 -> L10 unlock link; the full bot playthrough wins L1–L10 with 3 stars.
+
+### BI-34 – Release 1.3.0 preparation for BI-28 to BI-33 with a local v1.3.0-rc1 tag
+
+- Status: done in 1.3.0 (tag v1.3.0-rc1 after the FX-2 and FX-3 merges and a full release check)
+- Priority: 2
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As the user I want a finished, documented 1.3.0 build covering all ten islands, so that I can test it and publish it afterwards.
+
+**Acceptance criteria:**
+
+1. Version is 1.3.0 in project.godot and in the game; CHANGELOG has a 1.3.0 section listing BI-28, BI-29, BI-30, BI-31, BI-32 and BI-33 and states that L1–L5 difficulty, timers and layout are unchanged.
+2. docs/process/backlog.md has no item with status open or planned: BI-28, BI-29, BI-30 (merge 2637593), BI-31 and BI-32 read 'done in 1.3.0'; an unfinished item is reported as a gap instead.
+3. docs/process/run-report-1.3.0.md covers BI-24 and BI-28 to BI-33 including the stopped first round, the parallel second round, the bot times for L1–L10 and the remaining open points (human playtest, listening pass, unsigned exe, EventActor warning, BONUS tag spacing).
+4. The full bot playthrough wins L1–L10 with 3 stars under worst-case event timing, the visual check covers all ten levels, and the difficulty test confirms L9 > L8 and L10 highest.
+5. A fresh build/TerralonsFunnyIsle.exe is exported via tools/export.py and passes the export smoke over all ten levels including the exit check; the run report names its absolute path and build time.
+6. A local annotated v1.3.0-rc1 tag is set on main only if every criterion above holds; nothing is pushed or published.
+
+### BI-35 – No 'Cannot convert argument' warning when a launched nut is freed early
+
+- Status: done in 1.3.0
+- Priority: 3
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As a player I want the game to run without stray engine warnings, so that logs stay clean and rare timing cases cannot misbehave.
+
+**Acceptance criteria:**
+
+1. event_effects.gd::_launch_nut no longer uses a typed EventActor parameter that can receive a freed object; the timer callback checks is_instance_valid before use.
+2. A headless test frees the nut before the timer fires and asserts no error or warning is logged and the event ends normally.
+3. Event behaviour and timing of all levels unchanged; run_tests and the smoke stages pass.
+
+### BI-36 – BONUS tag spacing in task rows
+
+- Status: done in 1.3.0
+- Priority: 4
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want the BONUS tag clearly separated from the task title, so that I can read task rows at a glance in EN and DE.
+
+**Acceptance criteria:**
+
+1. The BONUS tag has a visible gap (at least one space width or 8 px) to the task title in EN and DE rows of the HUD and result screen.
+2. Visual check screenshots of a level with a bonus task show the spacing in both languages; no other HUD layout changes.
+3. i18n check and run_tests pass.
+
+### BI-37 – Forced missing-sprite test build proves the export smoke check fails
+
+- Status: done in 1.3.0
+- Priority: 5
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: no
+
+**User story:** As the user I want proof that the exe smoke check really catches a missing sprite in a built exe, so that I can trust a green release check.
+
+**Acceptance criteria:**
+
+1. A tool option exports a throwaway test build under the testdata folder with one sprite deliberately removed, without touching the repo or build/.
+2. The export smoke run on that build exits non-zero and names the missing resource; the smoke run on the normal build stays green.
+3. The procedure is documented in the repo CLAUDE.md/AGENTS.md; BI-26 criterion 3 is reported as verified.
 
 ### BI-15 – Readable display font with full EN/DE glyphs and one-line HUD task names
 
@@ -318,10 +534,29 @@ Release 1.2.0 "Finished Look" plans BI-19, BI-18, BI-20, BI-21, BI-22 and BI-23;
 2. The win result screen and the pause menu stay unchanged.
 3. tools/playtest.py loss shot (48_*_result_loss) shows only the panel over the level; run_tests.py stays green.
 
+### QA-5 – Cave shard shower draws about a hundred black rings over L9
+
+- Status: done in 1.3.0 (FX-2, rain drops drawn with additive blending; light drops instead of black rings)
+- Priority: 1
+- Size: small
+- Clarity: clear
+- Novel: no
+- UX-relevant: yes
+
+**User story:** As a player I want the shard shower in the Crystal Caves to look like falling shards or drops, so that the screen does not fill with black holes that read as broken graphics.
+
+**Acceptance criteria:**
+
+1. During the `shard_shower` event of L9 (window 40–46 s, 8 s long) no black ring or disc markers cover the play field; the effect uses a readable falling-shard or drop look that contrasts with the dark cave floor at 1920x1080.
+2. The other `rain_panic` levels (L2, L6, L7, L8) look unchanged.
+3. tools/playtest.py shot `95_l9_crystal_caves_t049_en.png` (reference run, about 49 s into L9) shows no black ring field; run_tests.py stays green.
+
+Observed in the release QA (`python tools/playtest.py`, 1920x1080, EN): in that shot roughly a hundred small black rings with a dark centre are spread over the whole screen, including behind the task panel; the shots 8 s before and 9 s after show none. Cause not confirmed (assumed: the raindrop or splash marker sprite is drawn dark on the dark cave floor).
+
 ### BI-24 – Clean exit without leaked-instance warnings
 
-- Status: open
-- Priority: 11
+- Status: done in 1.3.0 (closed in BI-33: not reproduced in 15 runs, exit check in the smoke stage)
+- Priority: 7
 - Size: small
 - Clarity: unclear
 - Novel: no

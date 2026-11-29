@@ -77,6 +77,42 @@ static func key_name(action: StringName) -> String:
 	return ""
 
 
+## Every distinct key name of an action in binding order, localized through hud.key.* where a translation exists
+## (both Shift keys give one "Shift", Enter and keypad Enter one "Enter").
+static func key_names(action: StringName) -> PackedStringArray:
+	var out := PackedStringArray()
+	for event in key_events(action):
+		var text := display_name(event)
+		if text != "" and not out.has(text):
+			out.append(text)
+	return out
+
+
+## The key events of an action in binding order (other event types are skipped).
+static func key_events(action: StringName) -> Array[InputEventKey]:
+	var out: Array[InputEventKey] = []
+	if not InputMap.has_action(action):
+		return out
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			out.append(event as InputEventKey)
+	return out
+
+
+## The physical key code of a key event (its key code when no physical code is set).
+static func code_of(event: InputEventKey) -> Key:
+	return event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+
+
+## Localized name of one key event: hud.key.<raw lower> when translated, otherwise the raw key name.
+static func display_name(event: InputEventKey) -> String:
+	var raw := OS.get_keycode_string(code_of(event)).replace(" ", "_")
+	if raw == "":
+		return ""
+	var key := KEY_PREFIX + raw.to_lower()
+	return I18n.t(key) if I18n.has_key(key) else raw
+
+
 func _relabel() -> void:
 	if _label == null:
 		return

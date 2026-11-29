@@ -3,7 +3,7 @@ extends Node
 ## result lines that the tool parses. Modes: smoke (title and every level with screenshots, music, effects and an
 ## animation check), perf (60 s bot run on one level with raw frame times; with --perf-screen=title instead
 ## perf_menu_seconds on the title with the live menu backdrop) and clip (German clip check of every screen,
-## overlong fixture, castaway height per level at 1920x1080).
+## overlong fixture, castaway height per level at 1920x1080, then settings, the reset dialog and controls in English).
 ## Usage: Godot_v4.7.2-stable_win64.exe --path . --resolution 1920x1080 res://tests/scenes/smoke_probe.tscn --
 ##        --mode=smoke|perf|clip --size=1920x1080 --out=<dir> --data-dir=<dir> [--seed=12345] [--perf-screen=title]
 
@@ -13,6 +13,7 @@ const LevelDriver := preload("res://tests/support/level_driver.gd")
 const BotPlanner := preload("res://tests/support/bot_planner.gd")
 const BotPlans := preload("res://tests/support/bot_plans.gd")
 const ActionInput := preload("res://tests/support/action_input.gd")
+const UnlockAhead := preload("res://tests/support/unlock_ahead.gd")
 const CONFIG := "res://tests/fixtures/smoke/smoke.json"
 const OVERLONG := "res://tests/fixtures/smoke/overlong_de.json"
 const MAIN_SCENE := "res://scenes/main.tscn"
@@ -121,15 +122,25 @@ func _shots(screen_name: String) -> Array:
 	return images
 
 
+## Campaign ids whose level scene exists; levels not built yet are skipped.
 func _campaign_ids() -> Array:
-	return Progress.campaign().ids()
+	var campaign: Campaign = Progress.campaign()
+	return campaign.ids().filter(func(level_id): return bool(campaign.entry(level_id)["available"]))
 
 
+## Wins every campaign level before the last built one, unbuilt ones included, so a level built ahead of an earlier
+## one (L10 before L9) is unlocked too.
 func _unlock_all() -> void:
 	Progress.reset_for_tests()
-	var ids := _campaign_ids()
-	for i in ids.size() - 1:
-		Progress.record_win(ids[i], 3, 60.0)
+	var built := _campaign_ids()
+	if not built.is_empty():
+		_unlock_through(String(built[-1]), 3, 60.0)
+
+
+## Wins every campaign level before level_id that does not open its successor yet (unbuilt ones included).
+func _unlock_through(level_id: String, stars: int, seconds: float) -> void:
+	for id in UnlockAhead.wins_needed(Progress.campaign().ids(), level_id, Progress.is_unlocked):
+		Progress.record_win(id, stars, seconds)
 
 
 func _level_json(level_id: String) -> Dictionary:
@@ -349,21 +360,32 @@ class FrameRecorder extends Node:
 
 func _clip(node: Node, screen_name: String, viewport: Rect2 = Rect2()) -> Array[String]:
 	var rect := viewport if viewport.size != Vector2.ZERO else get_viewport().get_visible_rect()
-	var errors := ClipCheck.check_tree(node, "%s@%s" % [screen_name, _size_name()], "de", rect)
+	var errors := ClipCheck.check_tree(node, "%s@%s" % [screen_name, _size_name()], I18n.get_locale(), rect)
 	return errors
 
 
 func _report_clip(screen_name: String, errors: Array[String]) -> void:
-	print("CLIP screen=%s size=%s locale=de errors=%d" % [screen_name, _size_name(), errors.size()])
+	print("CLIP screen=%s size=%s locale=%s errors=%d" % [screen_name, _size_name(), I18n.get_locale(),
+			errors.size()])
 	for e in errors:
 		print("  clip: %s" % e)
 
 
-func _menu(screen: int, screen_name: String, came_from: int = FlowRules.Screen.NONE) -> void:
+func _menu(screen: int, screen_name: String, came_from: int = FlowRules.Screen.NONE) -> Node:
 	var node: Node = _main.call("show_screen", screen, came_from)
 	await _seconds(1.2)
-	(await _shot_image()).save_png(_shot_path("de_" + screen_name, "1"))
+	(await _shot_image()).save_png(_shot_path(I18n.get_locale() + "_" + screen_name, "1"))
 	_report_clip(screen_name, _clip(node, screen_name))
+	return node
+
+
+## Settings with the open reset dialog (the dialog replaces the panel).
+func _menu_confirm() -> void:
+	var node: Node = _main.call("show_screen", FlowRules.Screen.SETTINGS, FlowRules.Screen.TITLE)
+	node.call("open_confirm")
+	await _seconds(1.2)
+	(await _shot_image()).save_png(_shot_path(I18n.get_locale() + "_settings_confirm", "1"))
+	_report_clip("settings_confirm", _clip(node, "settings_confirm"))
 
 
 func _run_clip() -> void:
@@ -378,12 +400,18 @@ func _run_clip() -> void:
 	await _menu(FlowRules.Screen.LEVEL_SELECT, "level_select", FlowRules.Screen.TITLE)
 	await _menu(FlowRules.Screen.SETTINGS, "settings", FlowRules.Screen.TITLE)
 	await _menu(FlowRules.Screen.CREDITS, "credits", FlowRules.Screen.TITLE)
+	await _menu(FlowRules.Screen.CONTROLS, "controls", FlowRules.Screen.TITLE)
+	await _menu_confirm()
 	await _clip_intro(ids)
 	await _clip_level(ids[0])
 	await _clip_fixture()
 	if _size == Vector2i(1920, 1080):
 		await _measure_castaways(ids)
 	Settings.set_value(SettingsModel.KEY_LOCALE, "en")
+	await get_tree().process_frame
+	await _menu(FlowRules.Screen.SETTINGS, "settings", FlowRules.Screen.TITLE)
+	await _menu(FlowRules.Screen.CONTROLS, "controls", FlowRules.Screen.TITLE)
+	await _menu_confirm()
 
 
 func _clip_intro(ids: Array) -> void:
@@ -394,10 +422,7 @@ func _clip_intro(ids: Array) -> void:
 		if count > most:
 			most = count
 			best = level_id
-	var index := ids.find(best)
-	for i in index:
-		if not Progress.is_unlocked(ids[i + 1]):
-			Progress.record_win(ids[i], 1, 200.0)
+	_unlock_through(best, 1, 200.0)
 	if not _main.call("start_level_flow", best, true):
 		_fail("intro level %s did not start" % best)
 		return
@@ -443,6 +468,10 @@ func _clip_level(level_id: String) -> void:
 	await _seconds(1.2)
 	(await _shot_image()).save_png(_shot_path("de_pause", "1"))
 	_report_clip("pause", _clip(_main.call("current_screen_node"), "pause"))
+	await _menu(FlowRules.Screen.CONTROLS, "controls_pause", FlowRules.Screen.PAUSE)
+	await _menu(FlowRules.Screen.SETTINGS, "settings_pause", FlowRules.Screen.PAUSE)
+	_main.call("show_screen", FlowRules.Screen.PAUSE)
+	await get_tree().process_frame
 	_main.call("resume_game")
 	await get_tree().process_frame
 	EventBus.level_won.emit(level_id, 3)

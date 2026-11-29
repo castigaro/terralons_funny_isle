@@ -361,6 +361,36 @@ func test_no_text_overlap() -> void:
 	check_eq(errors, [] as Array[String], "overlap or clip problems")
 
 
+func test_campaign_complete_has_one_headline_and_no_overlap() -> void:
+	use_data_dir("headline_campaign")
+	var heading := {"en": "You finished the campaign!", "de": "Kampagne geschafft!"}
+	var errors: Array[String] = []
+	for locale in ["en", "de"]:
+		I18n.set_locale(locale)
+		for size in SIZES:
+			var node := await _host_result(size)
+			node.call("setup", {"won": true, "stars": 3, "time_left": 600.0, "new_best": true, "missing_keys": [],
+					"next_enabled": true, "campaign_complete": true})
+			node.advance_time(float(node.call("star_anim_total")))
+			node.advance_time(node.guard_s)
+			await frames(2)
+			var where := "campaign %s@%dx%d" % [locale, size.x, size.y]
+			var view := Rect2((node.get_parent() as Control).global_position, size)
+			for err in ClipCheck.text_overlaps(node, view):
+				errors.append("%s: %s" % [where, err])
+			errors.append_array(ClipCheck.check_tree(node, where, locale, view))
+			var headings := ClipCheck.visible_texts(node).filter(
+					func(n: Node) -> bool: return String(n.get("text")) == heading[locale])
+			check_eq(headings.size(), 1, "one headline %s" % where)
+			var heading_labels := node.find_children("*", "Label", true, false).filter(func(n: Node) -> bool:
+				return (n as Label).visible and (n as Label).theme_type_variation == MenuTheme.VARIATION_HEADING)
+			check_eq(heading_labels.size(), 1, "one heading variation %s" % where)
+			node.get_parent().queue_free()
+			await frames(1)
+	I18n.set_locale("en")
+	check_eq(errors, [] as Array[String], "overlap or clip problems")
+
+
 func test_text_overlaps_flags_overlap() -> void:
 	var host := Control.new()
 	host.size = Vector2(1280, 720)

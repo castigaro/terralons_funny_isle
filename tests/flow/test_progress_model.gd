@@ -95,3 +95,28 @@ func test_unlock_needs_the_predecessor_won() -> void:
 	m.record_win("b", 1, 50.0)
 	check_true(m.is_unlocked("c"), "c open after b")
 	check_false(m.is_unlocked("d"), "d needs c")
+
+
+func test_real_ten_level_campaign_unlocks_sequentially() -> void:
+	var ids: Array = (Campaign.load_file("res://data/campaign.json")["campaign"] as Campaign).ids()
+	check_eq(ids.size(), 10, "ten levels")
+	var m := ProgressModel.defaults(ids)
+	for i in 5:
+		m.record_win(ids[i], 3, 100.0)
+	check_true(m.is_unlocked("l6_mangrove_marsh"), "L5 won opens L6")
+	check_false(m.is_unlocked("l7_shipwreck_cove"), "L6 not won keeps L7 locked")
+	var res := m.record_win("l6_mangrove_marsh", 3, 150.0)
+	check_eq(res["unlocked_id"], "l7_shipwreck_cove", "L6 won opens L7")
+	check_false(m.is_unlocked("l8_bamboo_hot_springs"), "L8 still locked")
+	res = m.record_win("l7_shipwreck_cove", 3, 160.0)
+	check_eq(res["unlocked_id"], "l8_bamboo_hot_springs", "L7 won opens L8")
+	check_false(m.is_unlocked("l9_crystal_caves"), "L9 still locked")
+	check_false(m.is_unlocked("l10_sky_temple_ruins"), "L9 not won keeps L10 locked")
+	res = m.record_win("l8_bamboo_hot_springs", 3, 170.0)
+	check_eq(res["unlocked_id"], "l9_crystal_caves", "L8 won opens L9")
+	check_false(m.is_unlocked("l10_sky_temple_ruins"), "L10 still locked before L9 is won")
+	res = m.record_win("l9_crystal_caves", 3, 180.0)
+	check_eq(res["unlocked_id"], "l10_sky_temple_ruins", "L9 won opens L10")
+	check_true(m.is_unlocked("l10_sky_temple_ruins"), "L10 unlocked")
+	res = m.record_win("l10_sky_temple_ruins", 3, 190.0)
+	check_eq(res["unlocked_id"], "", "winning L10 unlocks nothing")

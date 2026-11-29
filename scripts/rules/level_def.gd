@@ -34,7 +34,7 @@ const MODIFIER_ONLY := {"before_event": [{"event": "event"}, {}]}
 const ENTITY_FIELDS := {"in_zone": ["entity"], "held": ["entity"], "delivered_to": ["entity"], "worn": ["item", "wearer"]}
 const PARAM_TYPES := ["string", "int", "float", "bool"]
 const EFFECTS := ["relocate_entities", "take_held", "take_worn", "stun_player", "panic_animals", "slippery_ground",
-		"steal_wearable"]
+		"steal_wearable", "drop_held_radius", "knockback_radius", "launch_radius", "wind_push"]
 
 static var _id_re: RegEx = null
 static var _anchor_re: RegEx = null

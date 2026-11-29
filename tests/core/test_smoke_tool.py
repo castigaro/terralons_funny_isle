@@ -98,6 +98,17 @@ class ParseProbeTest(unittest.TestCase):
         self.assertFalse(checks["clip 1920x1080 hud"])
         self.assertTrue(checks["clip 1920x1080 title"])
 
+    def test_english_clip_lines_get_their_own_checks(self):
+        text = fixture("probe_output.txt") + (
+            "CLIP screen=controls size=1920x1080 locale=en errors=1\n"
+            "  clip: controls@1920x1080 [en] /root/X: text 'Arrow keys' needs width 10.0, has 5.0\n"
+            "CLIP screen=controls size=1920x1080 locale=de errors=0\n")
+        parsed = smoke.parse_probe(text)
+        checks = {name: (ok, detail) for name, ok, detail in smoke.clip_checks("1920x1080", parsed, False)}
+        self.assertFalse(checks["clip 1920x1080 controls en"][0])
+        self.assertIn("Arrow keys", checks["clip 1920x1080 controls en"][1])
+        self.assertTrue(checks["clip 1920x1080 controls"][0])
+
     def test_clip_fails_without_fixture_detection(self):
         text = fixture("probe_output.txt").replace("CLIP_FIXTURE detected=6", "CLIP_FIXTURE detected=0")
         checks = {name: ok for name, ok, _ in smoke.clip_checks("1920x1080", smoke.parse_probe(text), False)}
@@ -121,6 +132,7 @@ class ProbeCmdTest(unittest.TestCase):
         self.assertEqual(cmd[idx + 1], "1280x720")
         self.assertIn("--log-file", cmd)
         self.assertIn(smoke.PROBE_SCENE, cmd)
+        self.assertGreater(cmd.index("--display=keep"), cmd.index("--"), "the probe keeps its own window")
         self.assertEqual(smoke.PROBE_SCENE, "res://tests/scenes/smoke_probe.tscn")
         root = base.as_posix()
         paths = [a.split("=", 1)[1] for a in cmd if a.startswith(("--out=", "--data-dir="))]
@@ -181,6 +193,26 @@ class FixtureDataTest(unittest.TestCase):
     def test_perf_level_is_in_the_campaign(self):
         cfg = json.loads(fixture("smoke.json"))
         self.assertIn(cfg["perf_level"], smoke.campaign_ids())
+
+    def test_campaign_ids_skip_unbuilt_levels(self):
+        import tempfile
+        base = common.TESTDATA / "unit_smoke"
+        base.mkdir(parents=True, exist_ok=True)
+        root = Path(tempfile.mkdtemp(prefix="campaign_", dir=str(base)))
+        (root / "data").mkdir()
+        (root / "scenes" / "levels").mkdir(parents=True)
+        ids = ["l1_a", "l2_b", "l3_c"]
+        (root / "data" / "campaign.json").write_text(json.dumps({"levels": [{"id": i} for i in ids]}), encoding="utf-8")
+        for built in ("l1_a", "l3_c"):
+            (root / "scenes" / "levels" / ("%s.tscn" % built)).write_text("", encoding="utf-8")
+        self.assertEqual(smoke.campaign_ids(root), ["l1_a", "l3_c"])
+
+    def test_real_campaign_ids_are_the_built_levels(self):
+        ids = smoke.campaign_ids()
+        self.assertEqual(ids[:5], ["l1_beach_camp", "l2_farm_meadow", "l3_jungle", "l4_lagoon", "l5_volcano_cliffs"])
+        self.assertIn("l10_sky_temple_ruins", ids)
+        l9_built = (common.REPO / "scenes" / "levels" / "l9_crystal_caves.tscn").exists()
+        self.assertEqual("l9_crystal_caves" in ids, l9_built)
 
     def test_overlong_fixture(self):
         data = json.loads(fixture("overlong_de.json"))

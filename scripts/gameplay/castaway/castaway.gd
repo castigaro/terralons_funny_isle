@@ -116,6 +116,52 @@ func bonk(cause: String, from_direction: Vector2) -> bool:
 	return true
 
 
+## A pinch by an animal of kind cause; params is its "pinch" block (slow_factor, slow_seconds, hop_s). The castaway
+## hops, walks slower for a moment and yelps; nothing is dropped. Returns false when ignored (dashing, dizzy,
+## immune or already slowed).
+func pinch(cause: String, params: Dictionary) -> bool:
+	if not _logic.apply_pinch(float(params.get("slow_factor", 1.0)), float(params.get("slow_seconds", 0.0))):
+		return false
+	visual.play_hop(float(params.get("hop_s", 0.0)))
+	visual.set_slowed_tint(_logic.slow_left)
+	EventBus.fx_anchor_node.emit(GROUP, self)
+	EventBus.castaway_pinched.emit(cause)
+	return true
+
+
+## A barrel or similar knock (BI-29): drops the carried thing and hops briefly; no dizzy, no slowdown. Returns the
+## dropped node or null.
+func knock(hop_seconds: float) -> Node2D:
+	var dropped := drop_carried()
+	visual.play_hop(hop_seconds)
+	return dropped
+
+
+func is_dashing() -> bool:
+	return _logic.is_dashing()
+
+
+## A slip on an item (BI-31): params is its "slip" block (slide_speed, slide_seconds, spin_turns). The castaway drops
+## his load at his feet, slides along dir and spins; input is ignored meanwhile. Returns false when ignored (dashing,
+## dizzy, knocked back, immune or already sliding).
+func slip(dir: Vector2, params: Dictionary) -> bool:
+	if not _logic.apply_slip(dir, float(params.get("slide_speed", 0.0)), float(params.get("slide_seconds", 0.0))):
+		return false
+	drop_carried()
+	visual.play_spin(int(params.get("spin_turns", 1)), _logic.slide_total)
+	_emit_verb()
+	return true
+
+
+func is_sliding() -> bool:
+	return _logic.is_sliding()
+
+
+## Collision radius of the body (contact checks of slip items).
+func body_radius() -> float:
+	return cfg.body_radius
+
+
 ## Drops the carried thing at the castaway's feet without a bonk (an event snatched it); returns it or null.
 func drop_carried() -> Node2D:
 	var dropped: Object = _logic.release_carried()
@@ -127,6 +173,24 @@ func drop_carried() -> Node2D:
 		dropped.call("on_released")
 	_emit_verb()
 	return dropped as Node2D
+
+
+## Sets the drift velocity of one source (a wind gust event id, BI-32); input and dash stay live.
+func set_wind(source: String, v: Vector2) -> void:
+	_logic.set_wind(source, v)
+
+
+func clear_wind(source: String) -> void:
+	_logic.clear_wind(source)
+
+
+func clear_all_wind() -> void:
+	_logic.clear_all_wind()
+
+
+## Sum of the drift velocities acting on the castaway.
+func wind_drift() -> Vector2:
+	return _logic.drift()
 
 
 ## Puts the castaway back to a spawn point with every state cleared (level start and instant restart).
@@ -152,8 +216,11 @@ func _physics_process(delta: float) -> void:
 	var step := _logic.step(input, delta, global_position, _world)
 	velocity = step.velocity
 	if step.mode == CastawayStep.MODE_WALK:
+		var drift := _logic.drift()
+		var own_speed := (step.velocity - drift).length()
 		move_and_slide()
-		_logic.set_walk_velocity(velocity)
+		# The logic keeps only its own share: drift never accumulates and a wall never boosts the walk.
+		_logic.set_walk_velocity((velocity - drift).limit_length(own_speed))
 	elif velocity != Vector2.ZERO:
 		if move_and_collide(velocity * delta) != null:
 			_logic.stop_motion()
@@ -220,7 +287,7 @@ func _safety_net() -> void:
 
 
 func _emit_steps(step: CastawayStep, delta: float) -> void:
-	if step.mode != CastawayStep.MODE_WALK or velocity == Vector2.ZERO:
+	if step.mode != CastawayStep.MODE_WALK or velocity == Vector2.ZERO or _logic.velocity == Vector2.ZERO:
 		_step_time = 0.0
 		return
 	_step_time += delta

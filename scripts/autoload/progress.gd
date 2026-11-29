@@ -75,6 +75,14 @@ func record_win(level_id: String, stars: int, completion_s: float) -> Dictionary
 	return result
 
 
+## Clears every unlock, star and best time of the current campaign (first-launch state: only the first level open)
+## and saves at once; settings.json is never touched. Returns the Error code of the save.
+func reset_progress() -> Error:
+	_model = ProgressModel.defaults(_campaign.ids())
+	_status = "ok"
+	return save()
+
+
 func save() -> Error:
 	return JsonStore.write_atomic(file_path(), _model.to_dict())
 

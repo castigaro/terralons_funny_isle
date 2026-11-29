@@ -15,6 +15,7 @@ const KEYS := [
 	"bob_amplitude", "bob_frequency", "lean_degrees", "dash_stretch", "landing_squash", "landing_squash_seconds",
 	"throw_punch_offset", "dizzy_wobble_degrees", "dizzy_wobble_frequency", "dust_amount", "step_interval",
 	"carry_weight_min", "carry_weight_max", "slippery_accel_factor", "slippery_friction_factor",
+	"pinch_max_seconds", "pinch_hop_height",
 ]
 
 var move_speed := 0.0
@@ -67,6 +68,10 @@ var carry_weight_max := 0.0
 ## Traction on slippery ground (mud): share of move_accel while steering and of move_decel while sliding out.
 var slippery_accel_factor := 1.0
 var slippery_friction_factor := 1.0
+## Upper limit of the walk slowdown after a pinch.
+var pinch_max_seconds := 0.0
+## Height of the hop the castaway makes when pinched.
+var pinch_hop_height := 0.0
 ## Keys that were missing in the source dictionary.
 var missing: Array = []
 

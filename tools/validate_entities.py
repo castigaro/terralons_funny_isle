@@ -36,10 +36,21 @@ ANIMAL_FIELDS = {
     "lure_radius": "number", "follow_distance": "number", "herdable": "bool", "swims": "bool",
     "carry_weight": "number", "pitch": "number", "name_key": "key",
 }
+# Optional animal fields: the gait and the pinch block (BI-28).
+ANIMAL_OPTIONAL = ("gait", "pinch")
+GAITS = ("normal", "sideways")
+PINCH_KEYS = ("cooldown_s", "slow_factor", "slow_seconds", "hop_s")
+PINCH_MAX_SLOW_SECONDS = 1.5
+PINCH_HOP_RANGE = (0.2, 0.4)
 ITEM_FIELDS = {
     "sprite": "sprite", "sprite_scale": "number", "carry_weight": "number", "wearable": "bool", "swims": "bool",
     "name_key": "key",
 }
+# Optional item field: the slip block (BI-31).
+ITEM_OPTIONAL = ("slip",)
+SLIP_KEYS = ("slide_seconds", "slide_speed", "min_trigger_speed", "respawn_seconds", "spin_turns")
+SLIP_MAX_SECONDS = 1.0
+SLIP_SPIN_RANGE = (1, 4)
 
 
 def is_number(value) -> bool:
@@ -126,7 +137,70 @@ def _check_sprite(value, fpath: str, ctx: dict, scale, errors: list) -> None:
                       % (fpath, min(size) * scale * SCALE_720P, MIN_SIDE_720P))
 
 
-def _check_entry(entry, fields: dict, path: str, item_kinds: set, ctx: dict, errors: list) -> bool:
+def _check_slip(entry: dict, path: str, errors: list) -> None:
+    """Optional item slip block: every key a number, 0 < slide_seconds <= 1.0, slide_speed, min_trigger_speed and
+    respawn_seconds > 0, 1 <= spin_turns <= 4."""
+    if "slip" not in entry:
+        return
+    block = entry["slip"]
+    if not isinstance(block, dict):
+        errors.append("%s.slip: must be an object" % path)
+        return
+    for key in block:
+        if key not in SLIP_KEYS:
+            errors.append("%s.slip.%s: unknown field" % (path, key))
+    missing = [key for key in SLIP_KEYS if not is_number(block.get(key))]
+    for key in missing:
+        errors.append("%s.slip.%s: must be a number" % (path, key))
+    if missing:
+        return
+    if not 0 < block["slide_seconds"] <= SLIP_MAX_SECONDS:
+        errors.append("%s.slip.slide_seconds: must lie in (0, %.1f]" % (path, SLIP_MAX_SECONDS))
+    for key in ("slide_speed", "min_trigger_speed", "respawn_seconds"):
+        if not block[key] > 0:
+            errors.append("%s.slip.%s: must be > 0" % (path, key))
+    if not SLIP_SPIN_RANGE[0] <= block["spin_turns"] <= SLIP_SPIN_RANGE[1]:
+        errors.append("%s.slip.spin_turns: must lie in %d..%d" % (path, SLIP_SPIN_RANGE[0], SLIP_SPIN_RANGE[1]))
+
+
+def _check_optional(entry: dict, path: str, errors: list, optional: tuple = ANIMAL_OPTIONAL) -> None:
+    if optional == ITEM_OPTIONAL:
+        _check_slip(entry, path, errors)
+    else:
+        _check_animal_optional(entry, path, errors)
+
+
+def _check_animal_optional(entry: dict, path: str, errors: list) -> None:
+    """Optional animal fields: gait one of GAITS; pinch with cooldown_s > 0, 0 < slow_factor < 1,
+    0 < slow_seconds <= 1.5 and 0.2 <= hop_s <= 0.4."""
+    if "gait" in entry and entry["gait"] not in GAITS:
+        errors.append("%s.gait: must be one of %s" % (path, ", ".join(GAITS)))
+    if "pinch" not in entry:
+        return
+    block = entry["pinch"]
+    if not isinstance(block, dict):
+        errors.append("%s.pinch: must be an object" % path)
+        return
+    for key in block:
+        if key not in PINCH_KEYS:
+            errors.append("%s.pinch.%s: unknown field" % (path, key))
+    missing = [key for key in PINCH_KEYS if not is_number(block.get(key))]
+    for key in missing:
+        errors.append("%s.pinch.%s: must be a number" % (path, key))
+    if missing:
+        return
+    if not block["cooldown_s"] > 0:
+        errors.append("%s.pinch.cooldown_s: must be > 0" % path)
+    if not 0 < block["slow_factor"] < 1:
+        errors.append("%s.pinch.slow_factor: must lie between 0 and 1" % path)
+    if not 0 < block["slow_seconds"] <= PINCH_MAX_SLOW_SECONDS:
+        errors.append("%s.pinch.slow_seconds: must lie in (0, %.1f]" % (path, PINCH_MAX_SLOW_SECONDS))
+    if not PINCH_HOP_RANGE[0] <= block["hop_s"] <= PINCH_HOP_RANGE[1]:
+        errors.append("%s.pinch.hop_s: must lie in %.1f..%.1f" % (path, PINCH_HOP_RANGE[0], PINCH_HOP_RANGE[1]))
+
+
+def _check_entry(entry, fields: dict, path: str, item_kinds: set, ctx: dict, errors: list,
+                 optional: tuple = ()) -> bool:
     if not isinstance(entry, dict):
         errors.append("%s: must be an object" % path)
         return False
@@ -135,8 +209,10 @@ def _check_entry(entry, fields: dict, path: str, item_kinds: set, ctx: dict, err
         if key not in entry:
             errors.append("%s.%s: missing" % (path, key))
     for key in entry:
-        if key not in fields:
+        if key not in fields and key not in optional:
             errors.append("%s.%s: unknown field" % (path, key))
+    if optional:
+        _check_optional(entry, path, errors, optional)
     messages = ctx.get("messages", {})
     for key, kind in fields.items():
         if key not in entry:
@@ -178,7 +254,7 @@ def validate_data(animals_data, items_data, ctx: dict) -> list:
     item_kinds = set(items)
     animals = _section(animals_data, "animals", "animals.json", errors)
     for kind, entry in items.items():
-        if _check_entry(entry, ITEM_FIELDS, "items.json: items.%s" % kind, item_kinds, ctx, errors):
+        if _check_entry(entry, ITEM_FIELDS, "items.json: items.%s" % kind, item_kinds, ctx, errors, ITEM_OPTIONAL):
             if entry.get("swims") is True:
                 errors.append("items.json: items.%s.swims: items cannot swim, swims must be false" % kind)
     ent = ctx.get("entities", {})
@@ -186,7 +262,7 @@ def validate_data(animals_data, items_data, ctx: dict) -> list:
         path = "animals.json: animals.%s" % kind
         if kind in item_kinds:
             errors.append("%s: kind %s is both an animal and an item" % (path, kind))
-        if not _check_entry(entry, ANIMAL_FIELDS, path, item_kinds, ctx, errors):
+        if not _check_entry(entry, ANIMAL_FIELDS, path, item_kinds, ctx, errors, ANIMAL_OPTIONAL):
             continue
         if "bonk_seconds" in ent and "reaction_max_seconds" in ent and is_number(entry.get("panic_duration")):
             if ent["bonk_seconds"] + entry["panic_duration"] > ent["reaction_max_seconds"]:

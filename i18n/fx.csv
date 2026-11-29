@@ -5,6 +5,10 @@ fx.splash,SPLASH!,KLATSCH!
 fx.whoosh,WHOOSH!,WUSCH!
 fx.poof,POOF!,PUFF!
 fx.oof,OOF!,UFF!
+fx.pinch,PINCH!,ZWICK!
+fx.klonk,KLONK!,KLONK!
+fx.blubb,BLUB!,BLUBB!
+fx.gust,GUST!,BÖE!
 fx.yoink,YOINK!,SCHNAPP!
 fx.plop,PLOP!,PLUMPS!
 fx.boing,BOING!,BOING!
@@ -16,3 +20,4 @@ fx.go,GO!,LOS!
 fx.aww,AWW!,HACH!
 fx.squawk,SQUAWK!,KRAH!
 fx.slip,WHEEE!,HUIII!
+fx.whoops,WHOOPS!,HUPSI!

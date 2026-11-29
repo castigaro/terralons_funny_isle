@@ -24,6 +24,21 @@ func test_next_after_result() -> void:
 	check_eq(FlowRules.next_after_result(c, p, ids[2], false)["target"], FlowRules.TARGET_RETRY, "last level lost")
 
 
+func test_campaign_complete_only_after_winning_the_last_level() -> void:
+	var c: Campaign = Campaign.load_file("res://tests/fixtures/flow/campaign_ten.json")["campaign"]
+	var ids := c.ids()
+	var p := ProgressModel.defaults(ids)
+	for id in ids:
+		p.record_win(id, 3, 10.0)
+	var last := FlowRules.next_after_result(c, p, ids[9], true)
+	check_true(FlowRules.is_campaign_complete(last, true), "winning the last level completes the campaign")
+	var ninth := FlowRules.next_after_result(c, p, ids[8], true)
+	check_false(FlowRules.is_campaign_complete(ninth, true), "winning level 9 does not")
+	var lost := FlowRules.next_after_result(c, p, ids[9], false)
+	check_false(FlowRules.is_campaign_complete(lost, false), "a loss on the last level does not")
+	check_false(FlowRules.is_campaign_complete({"target": FlowRules.TARGET_CREDITS}, false), "won is required")
+
+
 func test_back_targets() -> void:
 	check_eq(FlowRules.back_target(S.TITLE, S.NONE), S.NONE, "title")
 	check_eq(FlowRules.back_target(S.LEVEL_SELECT, S.TITLE), S.TITLE, "level select")
@@ -33,6 +48,15 @@ func test_back_targets() -> void:
 	check_eq(FlowRules.back_target(S.CREDITS, S.NONE), S.TITLE, "credits default")
 	check_eq(FlowRules.back_target(S.PAUSE, S.NONE), S.PLAYING, "pause")
 	check_eq(FlowRules.back_target(S.INTRO, S.NONE), S.NONE, "intro")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.PAUSE), S.PAUSE, "controls from pause")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.TITLE), S.TITLE, "controls from title")
+	check_eq(FlowRules.back_target(S.CONTROLS, S.NONE), S.TITLE, "controls default")
+
+
+func test_controls_is_appended_to_the_screen_enum() -> void:
+	check_eq(S.RESULT, 8, "existing values unchanged")
+	check_eq(S.CONTROLS, 9, "controls appended")
+	check_eq(S.CONTROLS, S.values().max(), "controls is the last value")
 
 
 func test_time_helpers() -> void:
