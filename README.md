@@ -1,6 +1,6 @@
 # Terralon's Funny Isle
 
-![Terralon's Funny Isle – nine island levels full of chickens, pigs, monkeys and penguins](docs/splash.png)
+![Terralon's Funny Isle – ten island levels full of chickens, pigs, monkeys and penguins](docs/splash.png)
 
 **[Download for Windows (latest release)](https://github.com/castigaro/terralons_funny_isle/releases/latest)** – unpack the ZIP and start `TerralonsFunnyIsle.exe`.
 
